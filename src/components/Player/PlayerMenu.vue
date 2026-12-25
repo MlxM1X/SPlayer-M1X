@@ -43,7 +43,7 @@ const { isFullscreen, toggle: toggleFullscreen } = useFullscreen();
   min-height: 80px;
   overflow: hidden;
   z-index: 100;
-  cursor: pointer;
+  cursor: default;
   .menu-content {
     display: flex;
     flex-direction: row;
@@ -68,18 +68,17 @@ const { isFullscreen, toggle: toggleFullscreen } = useFullscreen();
       justify-content: center;
       width: 40px;
       height: 40px;
-      border-radius: 8px;
+      border-radius: var(--ui-radius-small);
       transition:
         opacity 0.3s,
         background-color 0.3s,
         transform 0.3s;
-      cursor: pointer;
+      cursor: default;
       .n-icon {
-        font-size: 28px;
+        font-size: calc(28px * var(--ui-scale));
         color: rgb(var(--main-cover-color));
       }
       &:hover {
-        transform: scale(1.05);
         background-color: rgba(var(--main-cover-color), 0.14);
         opacity: 1;
       }

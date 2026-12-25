@@ -355,7 +355,7 @@ watch(
       :deep(.n-skeleton) {
         height: 30px;
         margin-top: 12px;
-        border-radius: 8px;
+        border-radius: var(--ui-radius-large);
         &:first-child {
           width: 60%;
           margin-top: 0;
@@ -365,10 +365,10 @@ watch(
       .description {
         margin-bottom: 8px;
         padding-left: 4px;
-        cursor: pointer;
+        cursor: default;
       }
       .name {
-        font-size: 30px;
+        font-size: calc(30px * var(--ui-scale));
         font-weight: bold;
         height: 48px;
         transition:
@@ -386,7 +386,7 @@ watch(
         }
       }
       .identify {
-        font-size: 16px;
+        font-size: calc(16px * var(--ui-scale));
         margin-bottom: 8px;
         padding-left: 4px;
       }
@@ -400,9 +400,9 @@ watch(
         .item {
           display: flex;
           align-items: center;
-          cursor: pointer;
+          cursor: default;
           .n-icon {
-            font-size: 20px;
+            font-size: calc(20px * var(--ui-scale));
             margin-right: 4px;
           }
         }
@@ -452,13 +452,13 @@ watch(
       }
       .data {
         .name {
-          font-size: 22px;
+          font-size: calc(22px * var(--ui-scale));
         }
         .menu {
           .n-button,
           .search {
             height: 32px;
-            --n-font-size: 13px;
+            --n-font-size: calc(13px * var(--ui-scale));
             --n-padding: 0 14px;
             --n-icon-size: 16px;
           }

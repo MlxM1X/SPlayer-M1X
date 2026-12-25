@@ -93,7 +93,7 @@ onMounted(getRadioTypeData);
     margin-top: 12px;
     .title {
       margin: 16px 0 20px 0;
-      font-size: 36px;
+      font-size: calc(36px * var(--ui-scale));
       font-weight: bold;
     }
   }

@@ -27,7 +27,7 @@
           class="cover"
         />
         <!-- 信息 -->
-        <n-flex size="small" class="info" vertical>
+        <n-flex :size="UI_TUNING.songInfoGap" class="info" vertical>
           <!-- 名称 -->
           <div class="name">
             <n-ellipsis
@@ -210,6 +210,7 @@ import { formatTimestamp, msToTime } from "@/utils/time";
 import { usePlayerController } from "@/core/player/PlayerController";
 import { useMobile } from "@/composables/useMobile";
 import { EXPLICIT_CONTENT_MARK } from "@/utils/meta";
+import { UI_TUNING } from "@/types/shared/ui";
 
 const props = defineProps<{
   // 歌曲
@@ -256,31 +257,28 @@ const albumName = computed(() => {
 
 <style lang="scss" scoped>
 .song-card {
-  height: 90px;
-  cursor: pointer;
+  height: var(--ui-song-row-height);
+  cursor: default;
   .song-content {
     display: flex;
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    padding: 8px 12px;
+    padding: 4px 12px;
     flex: 1;
-    border-radius: 12px;
-    border: 2px solid rgba(var(--primary), 0.12);
-    background-color: var(--surface-container-hex);
+    height: 100%;
+    border-radius: var(--ui-radius-large);
+    border: 1px solid transparent;
+    background-color: transparent;
     transition:
       transform 0.1s,
       background-color 0.3s var(--n-bezier),
       border-color 0.3s var(--n-bezier);
-    &.play {
-      border-color: rgba(var(--primary), 0.58);
-      background-color: rgba(var(--primary), 0.28);
-    }
     // &:active {
     //   transform: scale(0.99);
     // }
     &:hover {
-      border-color: rgba(var(--primary), 0.58);
+      background-color: var(--ui-hover-card);
       .num {
         .n-text,
         .n-icon {
@@ -288,7 +286,6 @@ const albumName = computed(() => {
         }
         .play {
           opacity: 1;
-          transform: scale(1);
         }
       }
       &.play {
@@ -298,10 +295,13 @@ const albumName = computed(() => {
           }
           .status {
             opacity: 1;
-            transform: scale(1);
           }
         }
       }
+    }
+    &.play,
+    &.play:hover {
+      background-color: rgba(var(--primary), var(--ui-playing-card-opacity));
     }
   }
   .num {
@@ -314,9 +314,7 @@ const albumName = computed(() => {
     font-weight: bold;
     margin-right: 12px;
     .n-icon {
-      transition:
-        opacity 0.3s,
-        transform 0.3s;
+      transition: opacity 0.3s;
       :deep(.svg-container) {
         color: var(--primary-hex);
       }
@@ -325,10 +323,7 @@ const albumName = computed(() => {
     .play {
       position: absolute;
       opacity: 0;
-      transform: scale(0.8);
-      transition:
-        opacity 0.3s,
-        transform 0.3s;
+      transition: opacity 0.3s;
       &:active {
         opacity: 0.6 !important;
       }
@@ -341,10 +336,10 @@ const albumName = computed(() => {
     align-items: center;
     padding: 4px 20px 4px 0;
     .cover {
-      width: 50px;
-      height: 50px;
-      min-width: 50px;
-      border-radius: 8px;
+      width: var(--ui-song-cover-size);
+      height: var(--ui-song-cover-size);
+      min-width: var(--ui-song-cover-size);
+      border-radius: var(--ui-radius-small);
       margin-right: 12px;
       display: flex;
       align-items: center;
@@ -358,23 +353,23 @@ const albumName = computed(() => {
         flex-direction: row;
         align-items: center;
         line-height: normal;
-        font-size: 16px;
+        font-size: calc(16px * var(--ui-scale));
       }
       .desc {
         min-width: 0;
         margin-top: 2px;
-        font-size: 13px;
+        font-size: calc(13px * var(--ui-scale));
         .n-tag {
           --n-height: 18px;
-          font-size: 10px;
-          cursor: pointer;
+          font-size: calc(10px * var(--ui-scale));
+          cursor: default;
           pointer-events: none;
           &:last-child {
             margin-right: 0;
           }
         }
         .quality {
-          font-size: 10px;
+          font-size: calc(10px * var(--ui-scale));
         }
         .cloud {
           padding: 0 10px;
@@ -385,7 +380,7 @@ const albumName = computed(() => {
             width: 100%;
           }
           .n-icon {
-            font-size: 12px;
+            font-size: calc(12px * var(--ui-scale));
             color: var(--n-text-color);
           }
         }
@@ -403,7 +398,7 @@ const albumName = computed(() => {
           display: inline;
           transition: opacity 0.3s;
           opacity: 0.6;
-          cursor: pointer;
+          cursor: default;
           &::after {
             content: "/";
             margin: 0 4px;
@@ -448,19 +443,19 @@ const albumName = computed(() => {
     width: 40px;
     .n-icon {
       color: var(--primary-hex);
-      transition: transform 0.3s;
-      cursor: pointer;
+      opacity: 0.72;
+      transition: opacity 0.3s;
       &:hover {
-        transform: scale(1.15);
+        opacity: 1;
       }
       &:active {
-        transform: scale(1);
+        opacity: 0.6;
       }
     }
   }
   .meta {
     width: 50px;
-    font-size: 13px;
+    font-size: calc(13px * var(--ui-scale));
     text-align: center;
     &.size {
       width: 60px;
@@ -487,7 +482,7 @@ const albumName = computed(() => {
           left: -8px;
           width: 100%;
           height: 100%;
-          border-radius: 8px;
+          border-radius: var(--ui-radius-large);
           background-color: rgba(var(--primary), 0.08);
           transition: opacity 0.3s;
         }

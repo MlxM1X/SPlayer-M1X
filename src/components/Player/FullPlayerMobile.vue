@@ -273,7 +273,7 @@ const contentTransform = computed(() => {
       display: flex;
       align-items: center;
       justify-content: center;
-      cursor: pointer;
+      cursor: default;
       transition: background-color 0.2s;
       flex-shrink: 0;
       &:active {
@@ -372,7 +372,7 @@ const contentTransform = computed(() => {
               width: 40px;
               height: 40px;
               border-radius: 50%;
-              cursor: pointer;
+              cursor: default;
               transition: background-color 0.2s;
               &:active {
                 background-color: rgba(255, 255, 255, 0.1);
@@ -396,7 +396,7 @@ const contentTransform = computed(() => {
           align-items: center;
           margin: 0 4px 30px;
           .time {
-            font-size: 12px;
+            font-size: calc(12px * var(--ui-scale));
             opacity: 0.6;
             width: 40px;
             text-align: center;
@@ -420,7 +420,7 @@ const contentTransform = computed(() => {
           }
           .mode-btn {
             opacity: 0.8;
-            cursor: pointer;
+            cursor: default;
             width: 40px;
             height: 40px;
             display: flex;
@@ -431,7 +431,7 @@ const contentTransform = computed(() => {
             }
           }
           .ctrl-btn {
-            cursor: pointer;
+            cursor: default;
             width: 50px;
             height: 50px;
             display: flex;
@@ -444,11 +444,11 @@ const contentTransform = computed(() => {
           .play-btn {
             width: 60px;
             height: 60px;
-            font-size: 26px;
+            font-size: calc(26px * var(--ui-scale));
             display: flex;
             align-items: center;
             justify-content: center;
-            cursor: pointer;
+            cursor: default;
             transition: transform 0.2s;
             background-color: rgba(var(--main-cover-color), 0.2);
             color: rgb(var(--main-cover-color));
@@ -482,11 +482,11 @@ const contentTransform = computed(() => {
           height: 50px;
           flex-shrink: 0;
           :deep(img) {
-            border-radius: 6px;
+            border-radius: var(--ui-radius-small);
             width: 100%;
             height: 100%;
           }
-          border-radius: 6px;
+          border-radius: var(--ui-radius-small);
           box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
         }
         .lyric-info {
@@ -496,12 +496,12 @@ const contentTransform = computed(() => {
           flex-direction: column;
           justify-content: center;
           .name {
-            font-size: 18px;
+            font-size: calc(18px * var(--ui-scale));
             font-weight: bold;
             margin-bottom: 2px;
           }
           .artist {
-            font-size: 13px;
+            font-size: calc(13px * var(--ui-scale));
             opacity: 0.6;
           }
         }
@@ -512,7 +512,7 @@ const contentTransform = computed(() => {
           width: 40px;
           height: 40px;
           border-radius: 50%;
-          cursor: pointer;
+          cursor: default;
           transition: background-color 0.2s;
           margin-left: 4px;
           &:active {
@@ -553,7 +553,7 @@ const contentTransform = computed(() => {
       background-color: rgba(255, 255, 255, 0.2);
       transition: all 0.3s;
       pointer-events: auto;
-      cursor: pointer;
+      cursor: default;
       &::after {
         content: "";
         position: absolute;
@@ -565,7 +565,7 @@ const contentTransform = computed(() => {
       &.active {
         background-color: rgb(var(--main-cover-color));
         width: 16px;
-        border-radius: 4px;
+        border-radius: var(--ui-radius-small);
         opacity: 0.8;
       }
     }

@@ -257,7 +257,7 @@ onMounted(() => {
       margin-right: 4px;
       .n-text {
         position: absolute;
-        font-size: 12px;
+        font-size: calc(12px * var(--ui-scale));
         color: var(--primary-hex);
         line-height: normal;
         margin-top: 4px;
@@ -265,7 +265,7 @@ onMounted(() => {
       }
     }
     .name {
-      font-size: 18px;
+      font-size: calc(18px * var(--ui-scale));
       font-weight: bold;
     }
   }
@@ -287,7 +287,7 @@ onMounted(() => {
     margin: 0;
     display: flex;
     align-items: center;
-    cursor: pointer;
+    cursor: default;
     .n-icon {
       opacity: 0;
       transform: translateX(4px);

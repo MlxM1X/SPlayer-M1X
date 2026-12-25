@@ -381,6 +381,18 @@ const routes: Array<RouteRecordRaw> = [
     meta: { needApp: true },
     component: () => import("@/views/DesktopLyric/index.vue"),
   },
+  // 独立设置窗口
+  {
+    path: "/settings-window",
+    name: "settings-window",
+    component: () => import("@/views/SettingsWindow.vue"),
+  },
+  // 独立弹出窗口宿主
+  {
+    path: "/popup-window",
+    name: "popup-window",
+    component: () => import("@/views/PopupWindow.vue"),
+  },
   // 404
   {
     path: "/:pathMatch(.*)*",

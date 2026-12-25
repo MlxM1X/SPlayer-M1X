@@ -162,6 +162,7 @@
 
 <script setup lang="ts">
 import { LyricWord } from "@applemusic-like-lyrics/lyric";
+import { APP_NAME } from "@shared";
 import { calculateLyricIndex, getSafeEndTime } from "@/utils/calc";
 import { LyricConfig, LyricData, RenderLine } from "@/types/desktop-lyric";
 import defaultDesktopLyricConfig from "@/assets/data/lyricConfig";
@@ -312,7 +313,7 @@ const renderLyricLines = computed<RenderLine[]>(() => {
       : lyricData.lrcData;
   // 无歌曲名且无歌词
   if (!lyricData.playName && !lyrics?.length) {
-    return placeholder("SPlayer Desktop Lyric");
+    return placeholder(`${APP_NAME} Desktop Lyric`);
   }
   // 加载中
   if (lyricData.lyricLoading && !lyrics?.length) return placeholder("歌词加载中...");
@@ -821,7 +822,7 @@ onBeforeUnmount(() => {
   color: #fff;
   background-color: transparent;
   padding: 12px;
-  border-radius: 12px;
+  border-radius: var(--ui-radius-large);
   overflow: hidden;
   transition: background-color 0.3s;
   cursor: default;
@@ -854,15 +855,15 @@ onBeforeUnmount(() => {
       justify-content: center;
       flex: 0 0 auto;
       padding: 6px;
-      border-radius: 8px;
+      border-radius: var(--ui-radius-large);
       will-change: transform;
       transition:
         opacity 0.3s,
         background-color 0.3s,
         transform 0.3s;
-      cursor: pointer;
+      cursor: default;
       .n-icon {
-        font-size: 24px;
+        font-size: calc(24px * var(--ui-scale));
       }
       &.lock-btn {
         pointer-events: auto;
@@ -901,7 +902,7 @@ onBeforeUnmount(() => {
         line-height: normal;
       }
       .artist {
-        font-size: 12px;
+        font-size: calc(12px * var(--ui-scale));
         opacity: 0.6;
       }
       &.center,
@@ -913,7 +914,7 @@ onBeforeUnmount(() => {
       }
       &.has-background-mask {
         background-color: var(--mask-bg-color);
-        border-radius: 8px;
+        border-radius: var(--ui-radius-large);
         padding: 4px 12px;
         width: fit-content;
         max-width: 100%;
@@ -963,7 +964,7 @@ onBeforeUnmount(() => {
       &.has-background-mask {
         .scroll-content {
           background-color: var(--mask-bg-color);
-          border-radius: 6px;
+          border-radius: var(--ui-radius-small);
           padding: 2px 8px;
           display: inline-block;
         }

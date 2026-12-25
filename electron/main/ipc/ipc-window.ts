@@ -7,6 +7,7 @@ import { processProtocolFromCommand } from "../utils/protocol";
 import mainWindow from "../windows/main-window";
 import loadWindow from "../windows/load-window";
 import loginWindow from "../windows/login-window";
+import settingsWindow from "../windows/settings-window";
 import { processLog } from "../logger";
 
 /** 是否已首次启动 */
@@ -245,25 +246,32 @@ const initWindowsIpc = (): void => {
     const mainWin = mainWindow.getWin();
     if (!mainWin) return;
     mainWin?.webContents.openDevTools({
-      title: "SPlayer DevTools",
+      title: "SPlayer-M1X DevTools",
       mode: isDev ? "right" : "detach",
     });
   });
 
   // 开启登录窗口
-  ipcMain.on("open-login-web", () => {
-    const mainWin = mainWindow.getWin();
-    if (!mainWin) return;
-    loginWindow.create(mainWin);
+  ipcMain.on("open-login-web", (event) => {
+    // 网页登录挂在发起它的登录窗口上；Cookie 登录监听也在这个窗口
+    const parent = BrowserWindow.fromWebContents(event.sender) || mainWindow.getWin();
+    if (!parent) return;
+    loginWindow.create(parent);
   });
 
   // 开启设置
   ipcMain.on("open-setting", (_, type, scrollTo) => {
-    const mainWin = mainWindow.getWin();
-    if (!mainWin) return;
-    mainWin?.show();
-    mainWin?.focus();
-    mainWin?.webContents.send("openSetting", type, scrollTo);
+    settingsWindow.show(type, scrollTo);
+  });
+
+  // 设置窗口渲染进程已注册导航监听
+  ipcMain.on("settings-window-ready", () => {
+    settingsWindow.handleReady();
+  });
+
+  // 主窗口更换或清除背景后通知已预建的设置窗口刷新缓存
+  ipcMain.on("settings-background-preview-changed", () => {
+    settingsWindow.getWin()?.webContents.send("settings-background-preview-changed");
   });
 };
 

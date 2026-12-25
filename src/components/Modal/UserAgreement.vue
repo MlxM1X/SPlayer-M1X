@@ -5,18 +5,21 @@
     <n-scrollbar class="scrollbar">
       <n-flex class="date" justify="center">
         <n-tag round>生效日期：2024 年 7 月 16 日</n-tag>
-        <n-tag type="warning" round>更新日期：2025 年 12 月 10 日</n-tag>
-        <n-tag type="info" round>协议版本：v2.0</n-tag>
+        <n-tag type="warning" round>更新日期：2026 年 12 月 24 日</n-tag>
+        <n-tag type="info" round>协议版本：v2.1</n-tag>
       </n-flex>
       <n-alert type="warning" title="重要声明">
-        SPlayer 是一款完全免费且开源的音乐播放软件，遵循 AGPL-3.0 开源协议发布。
-        本软件永远不会向用户收取任何费用。如果您是从第三方渠道付费购买本软件，
-        您可能遇到了诈骗，请立即停止使用并举报。
+        {{ APP_NAME }} 是一款基于 SPlayer 的免费开源音乐播放软件修改版，遵循 AGPL-3.0
+        开源协议发布。原项目版权归 {{ ORIGINAL_AUTHOR }} 及贡献者所有，本改版由 {{ APP_AUTHOR }}
+        维护。本软件永远不会向用户收取任何费用。如果您是从第三方渠道付费购买本软件，您可能遇到了诈骗，请立即停止使用并举报。
       </n-alert>
       <n-p>
-        欢迎使用 SPlayer（以下简称"本软件"）。本软件是一个本地音乐播放软件，可能会调用第三方 API
-        来增强其功能。请在使用本软件前仔细阅读本用户协议。本协议是您（以下简称"用户"）与 SPlayer
-        开发团队（以下简称"开发者"）之间的法律协议。一旦您下载、安装或使用本软件，即表示您同意接受本协议的所有条款和条件。
+        欢迎使用 {{ APP_NAME }}（以下简称"本软件"）。本软件是基于 SPlayer（原作者
+        {{ ORIGINAL_AUTHOR }}）的本地改版音乐播放软件，可能会调用第三方 API
+        来增强其功能。请在使用本软件前仔细阅读本用户协议。本协议是您（以下简称"用户"）与本改版维护者
+        {{
+          APP_AUTHOR
+        }}（以下简称"开发者"）之间的法律协议。一旦您下载、安装或使用本软件，即表示您同意接受本协议的所有条款和条件。
       </n-p>
       <n-h3 prefix="bar"> 软件使用 </n-h3>
       <n-ol>
@@ -27,7 +30,10 @@
       <n-h3 prefix="bar"> 开源许可 </n-h3>
       <n-ol>
         <n-li>本软件是基于 AGPL-3.0 许可发布的开源软件。</n-li>
-        <n-li>用户在使用、修改和分发 SPlayer 时，必须遵守 AGPL-3.0 许可的条款和条件。</n-li>
+        <n-li>
+          用户在使用、修改和分发 {{ APP_NAME }} 或上游 SPlayer 时，必须遵守 AGPL-3.0
+          许可的条款和条件。
+        </n-li>
         <n-li>
           AGPL-3.0 许可的详细信息可以在以下链接找到：
           <n-a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank">
@@ -126,6 +132,7 @@
 </template>
 
 <script setup lang="ts">
+import { APP_AUTHOR, APP_NAME, ORIGINAL_AUTHOR } from "@shared";
 import { isElectron } from "@/utils/env";
 import { useSettingStore } from "@/stores";
 import { CURRENT_AGREEMENT_VERSION } from "@/constants/agreement";
@@ -172,15 +179,15 @@ const closeApp = () => {
     text-align: center;
   }
   .n-p {
-    font-size: 16px;
+    font-size: calc(16px * var(--ui-scale));
     text-indent: 2em;
   }
   .n-ol {
-    font-size: 16px;
+    font-size: calc(16px * var(--ui-scale));
   }
   .n-card {
-    --n-font-size: 18px;
-    --n-border-radius: 12px;
+    --n-font-size: calc(18px * var(--ui-scale));
+    --n-border-radius: var(--ui-radius-large);
     margin-top: 20px;
     margin-bottom: 20px;
   }

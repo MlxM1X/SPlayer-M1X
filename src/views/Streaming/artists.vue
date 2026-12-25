@@ -110,9 +110,9 @@ watch(
   }
   .artist-item {
     margin-bottom: 8px;
-    border-radius: 8px;
+    border-radius: var(--ui-radius-large);
     border: 2px solid rgba(var(--primary), 0.12);
-    cursor: pointer;
+    cursor: default;
     :deep(.n-card__content) {
       display: flex;
       flex-direction: column;
@@ -123,7 +123,7 @@ watch(
     }
     .name {
       font-weight: bold;
-      font-size: 16px;
+      font-size: calc(16px * var(--ui-scale));
     }
     .num {
       margin-top: 2px;

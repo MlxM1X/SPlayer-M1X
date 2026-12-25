@@ -365,7 +365,7 @@ onUnmounted(() => {
     height: 60px;
     margin: 20px 0;
     .name {
-      font-size: 28px;
+      font-size: calc(28px * var(--ui-scale));
       font-weight: bold;
       line-height: 30px;
       margin-bottom: 8px;
@@ -376,7 +376,7 @@ onUnmounted(() => {
         display: flex;
         align-items: center;
         .n-icon {
-          font-size: 18px;
+          font-size: calc(18px * var(--ui-scale));
           margin-right: 6px;
         }
       }
@@ -385,13 +385,13 @@ onUnmounted(() => {
   .player {
     position: relative;
     width: 100%;
-    border-radius: 12px;
+    border-radius: var(--ui-radius-large);
     overflow: hidden;
     :deep(.plyr) {
       height: 100%;
       width: 100%;
       max-height: 520px;
-      border-radius: 12px;
+      border-radius: var(--ui-radius-large);
       .plyr__control {
         &.plyr__control--overlaid {
           opacity: 1;
@@ -421,7 +421,7 @@ onUnmounted(() => {
       display: flex;
       align-items: center;
       margin-left: 8px;
-      cursor: pointer;
+      cursor: default;
       .cover {
         margin-right: 12px;
         width: 40px;
@@ -430,18 +430,18 @@ onUnmounted(() => {
       .name {
         display: inline-flex;
         flex-direction: column;
-        font-size: 16px;
+        font-size: calc(16px * var(--ui-scale));
         font-weight: bold;
         &::after {
           content: "查看详情";
-          font-size: 12px;
+          font-size: calc(12px * var(--ui-scale));
           font-weight: normal;
           opacity: 0.6;
         }
       }
     }
     .n-button {
-      border-radius: 8px;
+      border-radius: var(--ui-radius-large);
     }
   }
   .desc {
@@ -451,7 +451,7 @@ onUnmounted(() => {
       margin: 12px 0;
     }
     :deep(.n-ellipsis) {
-      cursor: pointer;
+      cursor: default;
     }
     .tags {
       margin-top: 4px;
@@ -466,7 +466,7 @@ onUnmounted(() => {
         margin-bottom: 0;
         .num {
           margin-left: 6px;
-          font-size: 14px;
+          font-size: calc(14px * var(--ui-scale));
           line-height: 18px;
         }
       }

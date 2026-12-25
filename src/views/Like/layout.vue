@@ -105,20 +105,20 @@ watch(
     margin-bottom: 20px;
     height: 40px;
     .keyword {
-      font-size: 30px;
+      font-size: calc(30px * var(--ui-scale));
       font-weight: bold;
       margin-right: 12px;
       line-height: normal;
     }
     .status {
-      font-size: 15px;
+      font-size: calc(15px * var(--ui-scale));
       font-weight: normal;
       line-height: 30px;
       .item {
         display: flex;
         align-items: center;
         opacity: 0.9;
-        cursor: pointer;
+        cursor: default;
         .n-icon {
           margin-right: 4px;
         }

@@ -214,13 +214,13 @@ onBeforeUnmount(() => {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 12px;
+    font-size: calc(12px * var(--ui-scale));
     background-color: rgba(var(--main-cover-color), 0.14);
     backdrop-filter: blur(10px);
-    border-radius: 8px;
+    border-radius: var(--ui-radius-small);
     border: 1px solid rgba(var(--main-cover-color), 0.12);
     transition: background-color 0.3s;
-    cursor: pointer;
+    cursor: default;
     &::after {
       content: "s";
       margin-left: 2px;
@@ -234,17 +234,16 @@ onBeforeUnmount(() => {
     align-items: center;
     justify-content: center;
     padding: 6px;
-    border-radius: 8px;
+    border-radius: var(--ui-radius-small);
     transition:
       background-color 0.3s,
       transform 0.3s;
-    cursor: pointer;
+    cursor: default;
     .n-icon {
-      font-size: 30px;
+      font-size: calc(30px * var(--ui-scale));
       color: rgb(var(--main-cover-color));
     }
     &:hover {
-      transform: scale(1.1);
       background-color: rgba(var(--main-cover-color), 0.14);
     }
     &:active {
@@ -255,11 +254,11 @@ onBeforeUnmount(() => {
 .offset-menu {
   width: 180px;
   .title {
-    font-size: 14px;
+    font-size: calc(14px * var(--ui-scale));
     line-height: normal;
   }
   .tip {
-    font-size: 12px;
+    font-size: calc(12px * var(--ui-scale));
     opacity: 0.6;
   }
   :deep(.n-input) {

@@ -1,9 +1,9 @@
 <!-- 通用列表详情 -->
 <template>
-  <div :class="['list-detail', { small: listScrolling }]">
+  <div class="list-detail small">
     <Transition name="fade">
       <div v-if="detailData" class="detail">
-        <div class="cover" v-if="!settingStore.hiddenCovers.list">
+        <div class="cover" v-if="!settingStore.hiddenCovers.list" data-hand-cursor>
           <n-image
             :src="detailData.coverSize?.m || detailData.cover"
             :previewed-img-props="{ style: { borderRadius: '8px' } }"
@@ -34,36 +34,28 @@
           </div>
         </div>
         <div class="data">
-          <n-h2 class="name text-hidden">
-            <n-ellipsis
-              v-if="config.titleType === 'ellipsis'"
-              :line-clamp="1"
-              :tooltip="{ placement: 'bottom' }"
-            >
-              {{ titleText }}
-            </n-ellipsis>
-            <template v-else>
-              {{ titleText }}
-              <!-- 隐私歌单 -->
-              <n-popover v-if="detailData?.privacy === 10" :show-arrow="false" placement="right">
-                <template #trigger>
-                  <SvgIcon :depth="3" name="EyeLock" size="22" />
-                </template>
-                <n-text>隐私歌单</n-text>
-              </n-popover>
-            </template>
-          </n-h2>
-          <n-collapse-transition :show="!listScrolling" class="collapse">
-            <!-- 简介 -->
-            <n-text
-              v-if="detailData.description && settingStore.playlistPageElements.description"
-              class="description text-hidden"
-              @click="handleDescriptionClick"
-            >
-              {{ detailData.description }}
-            </n-text>
-            <!-- 信息 -->
-            <n-flex class="meta">
+          <div class="heading">
+            <n-h2 class="name text-hidden">
+              <n-ellipsis
+                v-if="config.titleType === 'ellipsis'"
+                :line-clamp="1"
+                :tooltip="{ placement: 'bottom' }"
+              >
+                {{ titleText }}
+              </n-ellipsis>
+              <template v-else>
+                {{ titleText }}
+                <!-- 隐私歌单 -->
+                <n-popover v-if="detailData?.privacy === 10" :show-arrow="false" placement="right">
+                  <template #trigger>
+                    <SvgIcon :depth="3" name="EyeLock" size="22" />
+                  </template>
+                  <n-text>隐私歌单</n-text>
+                </n-popover>
+              </template>
+            </n-h2>
+            <!-- 标题右侧信息 -->
+            <div class="inline-meta">
               <!-- 艺术家/创建者 -->
               <div
                 v-if="
@@ -109,11 +101,6 @@
                   {{ detailData.creator?.name || "未知用户名" }}
                 </n-text>
               </div>
-              <!-- 歌曲数量 -->
-              <div v-if="config.showCount" class="item">
-                <SvgIcon name="Music" :depth="3" />
-                <n-text>{{ detailData.count }}</n-text>
-              </div>
               <!-- 更新时间 -->
               <div
                 v-if="detailData.updateTime && settingStore.playlistPageElements.time"
@@ -130,26 +117,8 @@
                 <SvgIcon name="Time" :depth="3" />
                 <n-text>{{ formatTimestamp(detailData.createTime) }}</n-text>
               </div>
-              <!-- 标签 -->
-              <div
-                v-if="detailData.tags?.length && settingStore.playlistPageElements.tags"
-                class="item hidden"
-              >
-                <SvgIcon name="Tag" :depth="3" />
-                <n-flex class="tags">
-                  <n-tag
-                    v-for="(item, index) in detailData.tags"
-                    :key="index"
-                    :bordered="false"
-                    round
-                    @click="handleTagClick(item)"
-                  >
-                    {{ item }}
-                  </n-tag>
-                </n-flex>
-              </div>
-            </n-flex>
-          </n-collapse-transition>
+            </div>
+          </div>
           <n-flex class="menu" justify="space-between">
             <n-flex class="left" align="flex-end">
               <!-- 播放按钮 -->
@@ -228,7 +197,7 @@
       <div v-else class="detail">
         <n-skeleton class="cover" />
         <div class="data">
-          <n-skeleton :repeat="4" text />
+          <n-skeleton :repeat="2" text />
         </div>
       </div>
     </Transition>
@@ -242,7 +211,7 @@ import { coverLoaded, formatNumber } from "@/utils/helper";
 import { removeBrackets, formatCommentCount } from "@/utils/format";
 import { renderToolbar } from "@/utils/meta";
 import { formatTimestamp } from "@/utils/time";
-import { openDescModal, openJumpArtist } from "@/utils/modal";
+import { openJumpArtist } from "@/utils/modal";
 import { useSettingStore } from "@/stores";
 
 interface ListDetailConfig {
@@ -286,7 +255,6 @@ const emit = defineEmits<{
   "tab-change": [value: "songs" | "comments"];
 }>();
 
-const router = useRouter();
 const settingStore = useSettingStore();
 
 // 当前 tab
@@ -317,23 +285,6 @@ const handleSearch = (val: string) => {
   emit("update:searchValue", val);
 };
 
-// 处理标签点击
-const handleTagClick = (tag: string) => {
-  router.push({
-    name: "discover-playlists",
-    query: { cat: tag },
-  });
-};
-
-// 处理描述点击
-const handleDescriptionClick = () => {
-  if (props.detailData?.description) {
-    const title =
-      props.titleText || (props.config.titleType === "ellipsis" ? "专辑简介" : "节目简介");
-    openDescModal(props.detailData.description, title);
-  }
-};
-
 // 处理 tab 切换
 const handleTabChange = (value: "songs" | "comments") => {
   currentTab.value = value;
@@ -348,7 +299,7 @@ const handleTabChange = (value: "songs" | "comments") => {
   .detail {
     position: absolute;
     display: flex;
-    height: 240px;
+    height: calc(240px * var(--ui-scale));
     width: 100%;
     padding: 12px 0 24px 0;
     will-change: height, opacity;
@@ -363,7 +314,7 @@ const handleTabChange = (value: "songs" | "comments") => {
       height: 100%;
       aspect-ratio: 1/1;
       margin-right: 20px;
-      border-radius: 8px;
+      border-radius: var(--ui-radius-large);
       transition:
         opacity 0.3s,
         margin 0.3s,
@@ -375,7 +326,7 @@ const handleTabChange = (value: "songs" | "comments") => {
         transition: opacity 0.35s ease-in-out;
       }
       .cover-img {
-        border-radius: 8px;
+        border-radius: var(--ui-radius-large);
         overflow: hidden;
         z-index: 1;
         transition:
@@ -403,7 +354,7 @@ const handleTabChange = (value: "songs" | "comments") => {
         left: 0;
         height: 30%;
         width: 100%;
-        border-radius: 8px;
+        border-radius: var(--ui-radius-large);
         overflow: hidden;
         z-index: 1;
         background: linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0));
@@ -421,7 +372,7 @@ const handleTabChange = (value: "songs" | "comments") => {
         transition: opacity 0.3s;
         .n-icon {
           color: #fff;
-          font-size: 16px;
+          font-size: calc(16px * var(--ui-scale));
           margin-right: 4px;
         }
       }
@@ -437,42 +388,52 @@ const handleTabChange = (value: "songs" | "comments") => {
       padding-right: 60px;
       :deep(.n-skeleton) {
         margin-bottom: 12px;
-        border-radius: 8px;
+        border-radius: var(--ui-radius-large);
         height: 32px;
       }
-      .description {
-        margin-bottom: 8px;
-        cursor: pointer;
+      .heading {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        min-width: 0;
       }
       .name {
-        font-size: 30px;
+        font-size: calc(30px * var(--ui-scale));
         font-weight: bold;
         margin-bottom: 12px;
         transition:
           font-size 0.3s var(--n-bezier),
           color 0.3s var(--n-bezier);
         .n-icon {
-          cursor: pointer;
+          cursor: default;
           transform: translateY(2px);
         }
       }
-      .collapse {
-        position: absolute;
-        left: 0;
-        top: 60px;
-        margin-bottom: 12px;
+      .heading .name {
+        flex: 0 1 auto;
+        min-width: 0;
+        margin-bottom: 0;
       }
-      .meta {
+      .inline-meta {
+        display: flex;
+        flex: none;
+        align-items: center;
+        gap: 12px;
+        font-size: calc(13px * var(--ui-scale));
+        color: var(--n-text-color-3);
+        white-space: nowrap;
+        :deep(.n-text) {
+          color: inherit;
+        }
         .item {
           display: flex;
           align-items: center;
           .n-icon {
-            font-size: 20px;
+            font-size: calc(20px * var(--ui-scale));
             margin-right: 4px;
           }
           .ar {
             display: inline-flex;
-            cursor: pointer;
             &::after {
               content: "/";
               margin: 0 4px;
@@ -483,24 +444,8 @@ const handleTabChange = (value: "songs" | "comments") => {
               }
             }
           }
-          .tags {
-            margin-left: 4px;
-            .n-tag {
-              font-size: 13px;
-              padding: 0 16px;
-              line-height: 0;
-              cursor: pointer;
-              transition:
-                transform 0.3s,
-                background-color 0.3s,
-                color 0.3s;
-              &:hover {
-                background-color: rgba(var(--primary), 0.14);
-              }
-              &:active {
-                transform: scale(0.95);
-              }
-            }
+          .artists {
+            max-width: 220px;
           }
         }
       }
@@ -510,32 +455,32 @@ const handleTabChange = (value: "songs" | "comments") => {
         bottom: 0;
         width: 100%;
         :deep(.n-button) {
-          height: 40px;
+          height: calc(40px * var(--ui-scale));
           transition: all 0.3s var(--n-bezier);
         }
         .more {
-          width: 40px;
+          width: calc(40px * var(--ui-scale));
         }
         .search {
-          height: 40px;
-          width: 130px;
+          height: calc(40px * var(--ui-scale));
+          width: calc(130px * var(--ui-scale));
           display: flex;
           align-items: center;
           border-radius: 25px;
           transition: all 0.3s var(--n-bezier);
           &.n-input--focus {
-            width: 200px;
+            width: calc(200px * var(--ui-scale));
           }
         }
         .tabs {
-          width: 200px;
+          width: calc(200px * var(--ui-scale));
           --n-tab-border-radius: 25px !important;
           :deep(.n-tabs-rail) {
             outline: 1px solid var(--n-tab-color-segment);
           }
           .count {
             line-height: normal;
-            font-size: 12px;
+            font-size: calc(12px * var(--ui-scale));
             margin-left: 2px;
             transform: translateY(-4px);
           }
@@ -553,23 +498,20 @@ const handleTabChange = (value: "songs" | "comments") => {
       }
     }
     @media (max-width: 768px) {
-      height: 180px;
+      height: calc(180px * var(--ui-scale));
       .cover {
         margin-right: 12px;
       }
       .data {
         padding-right: 20px;
         .name {
-          font-size: 22px;
+          font-size: calc(22px * var(--ui-scale));
           margin-bottom: 8px;
-        }
-        .collapse {
-          top: 42px;
         }
         .menu {
           :deep(.n-button) {
             height: 34px;
-            --n-font-size: 13px;
+            --n-font-size: calc(13px * var(--ui-scale));
             --n-padding: 0 14px;
             --n-icon-size: 16px;
           }
@@ -579,7 +521,7 @@ const handleTabChange = (value: "songs" | "comments") => {
   }
   &.small {
     .detail {
-      height: 120px;
+      height: calc(120px * var(--ui-scale));
       .cover {
         margin-right: 12px;
         .cover-mask,
@@ -589,17 +531,17 @@ const handleTabChange = (value: "songs" | "comments") => {
       }
       .data {
         .name {
-          font-size: 22px;
+          font-size: calc(22px * var(--ui-scale));
         }
         .menu {
           :deep(.n-button),
           .search,
           .tabs {
-            height: 32px;
-            --n-font-size: 13px;
+            height: calc(32px * var(--ui-scale));
+            --n-font-size: calc(13px * var(--ui-scale));
             --n-padding: 0 14px;
             --n-icon-size: 16px;
-            --n-tab-font-size: 13px;
+            --n-tab-font-size: calc(13px * var(--ui-scale));
             --n-tab-padding: 2px 0;
           }
         }

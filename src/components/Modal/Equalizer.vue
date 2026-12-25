@@ -138,7 +138,7 @@ watch(enabled, () => applyEq());
       align-items: center;
       .eq-freq {
         height: 20px;
-        font-size: 12px;
+        font-size: calc(12px * var(--ui-scale));
         opacity: 0.75;
         margin-bottom: 6px;
       }
@@ -149,7 +149,7 @@ watch(enabled, () => applyEq());
         width: 46px;
         text-align: center;
         margin-top: 6px;
-        font-size: 12px;
+        font-size: calc(12px * var(--ui-scale));
         opacity: 0.8;
         white-space: nowrap;
       }

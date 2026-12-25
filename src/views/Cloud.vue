@@ -214,13 +214,13 @@ onMounted(getAllCloudMusic);
     margin-bottom: 20px;
     height: 40px;
     .keyword {
-      font-size: 30px;
+      font-size: calc(30px * var(--ui-scale));
       font-weight: bold;
       margin-right: 12px;
       line-height: normal;
     }
     .status {
-      font-size: 15px;
+      font-size: calc(15px * var(--ui-scale));
       font-weight: normal;
       line-height: 30px;
       .item {
@@ -234,13 +234,13 @@ onMounted(getAllCloudMusic);
       .n-progress {
         --n-fill-color: var(--primary-hex);
         margin-left: 4px;
-        cursor: pointer;
+        cursor: default;
         :deep(.n-progress-graph) {
           width: 80px;
         }
         .space {
           display: inline-block;
-          font-size: 12px;
+          font-size: calc(12px * var(--ui-scale));
           transform: translateX(-5px);
           opacity: 0;
           transition:

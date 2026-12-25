@@ -1,5 +1,5 @@
 import { ipcMain } from "electron";
-import { checkUpdate, startDownloadUpdate, installUpdate } from "../update";
+import { checkUpdate, startDownloadUpdate, installUpdate, getUpdateLogs } from "../update";
 import mainWindow from "../windows/main-window";
 
 const initUpdateIpc = () => {
@@ -15,6 +15,9 @@ const initUpdateIpc = () => {
 
   // 安装已下载的更新
   ipcMain.on("install-update", () => installUpdate());
+
+  // 获取发布日志（私有仓库由主进程按需携带令牌）
+  ipcMain.handle("get-update-logs", () => getUpdateLogs());
 };
 
 export default initUpdateIpc;

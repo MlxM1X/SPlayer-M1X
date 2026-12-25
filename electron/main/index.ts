@@ -1,5 +1,6 @@
 import { electronApp } from "@electron-toolkit/utils";
-import { app, BrowserWindow, session } from "electron";
+import { APP_ID } from "@shared";
+import { app, BrowserWindow, dialog, session } from "electron";
 import { existsSync, mkdirSync } from "fs";
 import { join } from "path";
 import initAppServer from "../server";
@@ -10,11 +11,13 @@ import { MpvService } from "./services/MpvService";
 import { SocketService } from "./services/SocketService";
 import { unregisterShortcuts } from "./shortcut";
 import { initTray, MainTray } from "./tray";
-import { isMac } from "./utils/config";
+import { appName, isMac, port } from "./utils/config";
 import { trySendCustomProtocol } from "./utils/protocol";
 import { initSingleLock } from "./utils/single-lock";
 import loadWindow from "./windows/load-window";
 import mainWindow from "./windows/main-window";
+import settingsWindow from "./windows/settings-window";
+import popupWindows from "./windows/popup-window";
 import { setAppQuitting } from "./utils/lifecycle";
 import { closeTaskbarLyricWindow } from "./windows/taskbar-lyric-window";
 
@@ -31,6 +34,21 @@ if (process.env.PORTABLE_EXECUTABLE_DIR) {
   if (!existsSync(userDataPath)) mkdirSync(userDataPath, { recursive: true });
   app.setPath("userData", userDataPath);
 }
+
+// 启动失败时提示用户并退出，避免无窗口进程占用单实例锁
+const showStartupError = (error: unknown): void => {
+  processLog.error("应用启动失败", error);
+  const code =
+    typeof error === "object" && error !== null && "code" in error
+      ? String((error as { code?: unknown }).code)
+      : "";
+  const message =
+    code === "EADDRINUSE"
+      ? `本地服务端口 ${port} 已被占用。\n如果旧 SPlayer 正在运行，请先退出它；或关闭占用端口 ${port} 的其他程序后重试。`
+      : `应用初始化失败：${error instanceof Error ? error.message : String(error)}\n请查看日志获取详情。`;
+  dialog.showErrorBox(`${appName} 启动失败`, message);
+  app.exit(1);
+};
 
 // 主进程
 class MainProcess {
@@ -65,51 +83,58 @@ class MainProcess {
     app.commandLine.appendSwitch("disable-backgrounding-occluded-windows");
 
     // 程序单例锁
-    initSingleLock();
+    if (!initSingleLock()) return;
     // 监听应用事件
     this.handleAppEvents();
     // Electron 初始化完成后
     // 某些 API 只有在此事件发生后才能使用
-    app.whenReady().then(async () => {
-      processLog.info("🚀 Application Process Startup");
+    app
+      .whenReady()
+      .then(async () => {
+        processLog.info("🚀 Application Process Startup");
 
-      // 配置 COOP/COEP/CORP 头，FFmpeg 需要
-      session.defaultSession.webRequest.onHeadersReceived((details, callback) => {
-        const responseHeaders = { ...details.responseHeaders };
-        const url = new URL(details.url);
+        // 配置 COOP/COEP/CORP 头，FFmpeg 需要
+        session.defaultSession.webRequest.onHeadersReceived((details, callback) => {
+          const responseHeaders = { ...details.responseHeaders };
+          const url = new URL(details.url);
 
-        // 桌面歌词窗口需要透明背景，必须排除严格的安全策略
-        if (url.searchParams.get("win") === "desktop-lyric") {
+          // 桌面歌词窗口需要透明背景，必须排除严格的安全策略
+          if (url.searchParams.get("win") === "desktop-lyric") {
+            callback({ responseHeaders });
+            return;
+          }
+
+          // 同样可以解决 CORS 限制，但为了避免安全问题，等真有需要的时候再开
+          // responseHeaders["Access-Control-Allow-Origin"] = ["*"];
+          // responseHeaders["Access-Control-Allow-Headers"] = ["*"];
+
+          // COOP/COEP/CORP 配置
+          responseHeaders["Cross-Origin-Opener-Policy"] = ["same-origin"];
+          responseHeaders["Cross-Origin-Embedder-Policy"] = ["require-corp"];
+          responseHeaders["Cross-Origin-Resource-Policy"] = ["cross-origin"];
+
           callback({ responseHeaders });
-          return;
-        }
+        });
 
-        // 同样可以解决 CORS 限制，但为了避免安全问题，等真有需要的时候再开
-        // responseHeaders["Access-Control-Allow-Origin"] = ["*"];
-        // responseHeaders["Access-Control-Allow-Headers"] = ["*"];
-
-        // COOP/COEP/CORP 配置
-        responseHeaders["Cross-Origin-Opener-Policy"] = ["same-origin"];
-        responseHeaders["Cross-Origin-Embedder-Policy"] = ["require-corp"];
-        responseHeaders["Cross-Origin-Resource-Policy"] = ["cross-origin"];
-
-        callback({ responseHeaders });
-      });
-
-      // 设置应用程序名称
-      electronApp.setAppUserModelId("com.imsyy.splayer");
-      // 启动主服务进程
-      await initAppServer();
-      // 启动窗口
-      this.loadWindow = loadWindow.create();
-      this.mainWindow = mainWindow.create();
-      // 注册其他服务
-      this.mainTray = initTray(this.mainWindow!);
-      // 注册 IPC 通信
-      initIpc();
-      // 自动启动 WebSocket
-      SocketService.tryAutoStart();
-    });
+        // 设置应用程序名称
+        electronApp.setAppUserModelId(APP_ID);
+        // 启动主服务进程
+        await initAppServer();
+        // 启动窗口
+        this.loadWindow = loadWindow.create();
+        this.mainWindow = mainWindow.create();
+        // 注册其他服务
+        this.mainTray = initTray(this.mainWindow!);
+        // 注册 IPC 通信
+        initIpc();
+        // 预建隐藏的设置窗口，首次点击时即时显示
+        settingsWindow.prewarm();
+        // 主题配置同样预建隐藏新窗口，首次打开即时显示原生动画
+        popupWindows.prewarm("theme-config");
+        // 自动启动 WebSocket
+        SocketService.tryAutoStart();
+      })
+      .catch(showStartupError);
   }
   // 应用程序事件
   handleAppEvents() {

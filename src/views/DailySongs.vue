@@ -86,8 +86,8 @@ const moreOptions = computed<DropdownOption[]>(() => [
   },
 ]);
 
+// KeepAlive 下首次挂载也会触发 onActivated，只注册一次避免重复请求与渲染卡顿
 onActivated(updateDailySongsData);
-onMounted(updateDailySongsData);
 </script>
 
 <style lang="scss" scoped>
@@ -100,12 +100,15 @@ onMounted(updateDailySongsData);
     height: 300px;
     margin-bottom: 20px;
     .name {
-      font-size: 55px;
+      font-size: calc(55px * var(--ui-scale));
       font-weight: bold;
+      letter-spacing: 12px;
+      transform-origin: center center;
+      will-change: transform, opacity;
       animation: fade-spacing 1s cubic-bezier(0.4, 0, 0.2, 1) forwards;
     }
     .tip {
-      font-size: 16px;
+      font-size: calc(16px * var(--ui-scale));
       margin-top: 6px;
       opacity: 0;
       animation: fade-down 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;

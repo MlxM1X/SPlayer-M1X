@@ -29,7 +29,7 @@ export interface DiscordConfigPayload {
  *
  * 不打开详细信息面板时，在用户名下方显示的小字
  */
-export type DiscordDisplayMode = /** Listening to SPlayer */
+export type DiscordDisplayMode = /** Listening to SPlayer-M1X */
 'Name'|
 /** Listening to Rick Astley */
 'State'|

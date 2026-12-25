@@ -268,6 +268,10 @@ import themeColor from "@/assets/data/themeColor.json";
 import { getCoverColor, getCoverColorData } from "@/utils/color";
 import { useBlobURLManager } from "@/core/resource/BlobURLManager";
 import type { ThemeColorType } from "@/types/color";
+import {
+  createSettingsBackgroundPreview,
+  notifySettingsBackgroundPreviewChanged,
+} from "@/utils/backgroundPreview";
 
 const musicStore = useMusicStore();
 const settingStore = useSettingStore();
@@ -331,6 +335,15 @@ const handleFileSelect = async (event: Event) => {
   }
   try {
     await dataStore.saveBackgroundImage(file);
+    if (isImage) {
+      // 选择背景时就生成低分辨率模糊缓存，设置窗口打开时直接使用
+      try {
+        const preview = await createSettingsBackgroundPreview(file);
+        await dataStore.saveSettingsBackgroundPreview(preview);
+      } catch (error) {
+        console.warn("生成设置窗口背景缓存失败:", error);
+      }
+    }
     // 生成 Blob URL
     const arrayBuffer = await file.arrayBuffer();
     // 强制清理旧的 URL，确保生成新的
@@ -360,6 +373,7 @@ const handleFileSelect = async (event: Event) => {
     settingStore.themeFollowCover = false;
     settingStore.themeGlobalColor = true;
     window.$message.success("背景设置成功");
+    notifySettingsBackgroundPreviewChanged();
   } catch (error) {
     console.error("Error setting background:", error);
     window.$message.error("背景设置失败");
@@ -375,6 +389,7 @@ const clearBackgroundImage = async () => {
     statusStore.backgroundImageUrl = null;
     statusStore.themeBackgroundMode = "color";
     statusStore.backgroundConfig.themeColor = null;
+    notifySettingsBackgroundPreviewChanged();
     window.$message.success("已恢复颜色模式");
   } catch (error) {
     console.error("Error clearing background image:", error);
@@ -389,7 +404,7 @@ const clearBackgroundImage = async () => {
   flex-direction: column;
   gap: 12px;
   .set-item {
-    border-radius: 8px;
+    border-radius: var(--ui-radius-large);
     :deep(.n-card__content) {
       display: flex;
       align-items: center;
@@ -400,10 +415,10 @@ const clearBackgroundImage = async () => {
       display: flex;
       flex-direction: column;
       .name {
-        font-size: 14px;
+        font-size: calc(14px * var(--ui-scale));
       }
       .tip {
-        font-size: 12px;
+        font-size: calc(12px * var(--ui-scale));
         margin-top: 2px;
       }
     }
@@ -422,7 +437,7 @@ const clearBackgroundImage = async () => {
   }
   .section-title {
     display: block;
-    font-size: 13px;
+    font-size: calc(13px * var(--ui-scale));
     margin-bottom: 12px;
   }
   .color-grid {
@@ -435,8 +450,8 @@ const clearBackgroundImage = async () => {
       align-items: center;
       gap: 6px;
       padding: 8px;
-      border-radius: 8px;
-      cursor: pointer;
+      border-radius: var(--ui-radius-large);
+      cursor: default;
       transition:
         background-color 0.3s,
         box-shadow 0.3s;
@@ -461,7 +476,7 @@ const clearBackgroundImage = async () => {
         transition: background-color 0.3s;
         color: #fff;
         &.custom-trigger {
-          cursor: pointer;
+          cursor: default;
           overflow: hidden;
           .color-picker-overlay {
             position: absolute;
@@ -470,12 +485,12 @@ const clearBackgroundImage = async () => {
             width: 100%;
             height: 100%;
             opacity: 0;
-            cursor: pointer;
+            cursor: default;
           }
         }
       }
       .color-name {
-        font-size: 12px;
+        font-size: calc(12px * var(--ui-scale));
         text-align: center;
       }
     }

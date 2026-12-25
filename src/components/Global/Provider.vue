@@ -41,6 +41,7 @@ import {
 import { useSettingStore, useStatusStore } from "@/stores";
 import { setColorSchemes, MONOTONOUS_THEME } from "@/utils/color";
 import { useCustomCode } from "@/composables/useCustomCode";
+import { UI_TUNING } from "@/types/shared/ui";
 // import { rgbToHex } from "@imsyy/color-utils";
 import themeColor from "@/assets/data/themeColor.json";
 
@@ -137,9 +138,46 @@ const changeGlobalTheme = () => {
       surface: `rgb(${surfaceContainerRGB})`,
     };
 
+    // 全站控件按 UI_TUNING.scale 缩放文字与常用控件高度
+    const uiSize = (px: number) => `${Math.round(px * UI_TUNING.scale * 100) / 100}px`;
+    const smallRadius = `${UI_TUNING.radiusSmall}px`;
+    const baseButtonStyle = { borderRadiusLarge: `${UI_TUNING.radiusLarge}px` };
+    const baseMenuStyle = { itemHeight: uiSize(42) };
+    const baseSwitchStyle = {
+      railHeightSmall: uiSize(18),
+      railHeightMedium: uiSize(22),
+      railHeightLarge: uiSize(26),
+      railWidthSmall: uiSize(32),
+      railWidthMedium: uiSize(40),
+      railWidthLarge: uiSize(48),
+      buttonHeightSmall: uiSize(14),
+      buttonHeightMedium: uiSize(18),
+      buttonHeightLarge: uiSize(22),
+      buttonWidthSmall: uiSize(14),
+      buttonWidthMedium: uiSize(18),
+      buttonWidthLarge: uiSize(22),
+      buttonWidthPressedSmall: uiSize(20),
+      buttonWidthPressedMedium: uiSize(24),
+      buttonWidthPressedLarge: uiSize(28),
+    };
     // 通用样式基座
     const commonBase = {
       fontFamily,
+      fontSize: uiSize(14),
+      fontSizeMini: uiSize(12),
+      fontSizeTiny: uiSize(12),
+      fontSizeSmall: uiSize(14),
+      fontSizeMedium: uiSize(14),
+      fontSizeLarge: uiSize(15),
+      fontSizeHuge: uiSize(16),
+      heightMini: uiSize(16),
+      heightTiny: uiSize(22),
+      heightSmall: uiSize(28),
+      heightMedium: uiSize(34),
+      heightLarge: uiSize(40),
+      heightHuge: uiSize(46),
+      borderRadius: smallRadius,
+      borderRadiusSmall: smallRadius,
       primaryColor: colors.primary,
       primaryColorHover: colors.primary78,
       primaryColorPressed: toRGBA(primaryRGB, 0.26),
@@ -152,6 +190,9 @@ const changeGlobalTheme = () => {
      */
     const getComponentStyles = (isGlobal: boolean) => ({
       Slider: {
+        railHeight: uiSize(4),
+        railWidthVertical: uiSize(4),
+        handleSize: uiSize(18),
         handleColor: colors.primary,
         fillColor: colors.primary,
         fillColorHover: colors.primary,
@@ -171,10 +212,14 @@ const changeGlobalTheme = () => {
         colorSegment: colors.surface,
         tabColorSegment: colors.primary12,
       },
+      Button: baseButtonStyle,
+      Menu: baseMenuStyle,
+      Switch: baseSwitchStyle,
       ...(isGlobal
         ? {
             Card: { borderColor: colors.primary09 },
             Button: {
+              ...baseButtonStyle,
               textColorHover: colors.primary78,
               textColorFocus: colors.primary58,
               colorPrimary: toRGBA(primaryRGB, 0.9),
@@ -182,7 +227,7 @@ const changeGlobalTheme = () => {
               colorPressedPrimary: toRGBA(primaryRGB, 0.8),
               colorFocusPrimary: colors.primary,
             },
-            Switch: { railColorActive: toRGBA(primaryRGB, 0.8) },
+            Switch: { ...baseSwitchStyle, railColorActive: toRGBA(primaryRGB, 0.8) },
             Input: {
               color: toRGBA(primaryRGB, 0.1),
               colorFocus: colors.surface,
@@ -204,7 +249,7 @@ const changeGlobalTheme = () => {
               headerBorderBottom: `1px solid ${colors.primary09}`,
               footerBorderTop: `1px solid ${colors.primary09}`,
             },
-            Menu: { dividerColor: colors.primary09 },
+            Menu: { ...baseMenuStyle, dividerColor: colors.primary09 },
             Progress: { railColor: toRGBA(primaryRGB, 0.16) },
             Popover: {
               color: colors.surface,

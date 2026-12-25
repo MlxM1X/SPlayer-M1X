@@ -53,7 +53,7 @@ const changeType = (index: number) => (plTypeChoose.value = index);
 .type {
   margin-top: 20px;
   .n-tag {
-    font-size: 14px;
+    font-size: calc(14px * var(--ui-scale));
     padding: 0 16px;
     &.choose {
       background-color: rgba(var(--primary), 0.14);

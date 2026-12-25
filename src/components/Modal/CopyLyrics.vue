@@ -160,15 +160,15 @@ const handleCopy = async () => {
   }
 
   .lyric-content {
-    font-size: 14px;
+    font-size: calc(14px * var(--ui-scale));
     line-height: 1.6;
 
     .translation {
-      font-size: 12px;
+      font-size: calc(12px * var(--ui-scale));
     }
 
     .romaji {
-      font-size: 12px;
+      font-size: calc(12px * var(--ui-scale));
       font-style: italic;
     }
   }
@@ -180,7 +180,7 @@ const handleCopy = async () => {
 
 .footer {
   .footer-title {
-    font-size: 13px;
+    font-size: calc(13px * var(--ui-scale));
     margin-bottom: 4px;
   }
 

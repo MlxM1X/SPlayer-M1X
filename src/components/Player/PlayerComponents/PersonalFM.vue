@@ -133,9 +133,11 @@ onMounted(() => songManager.initPersonalFM());
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 16px;
+  border-radius: var(--ui-radius-large);
+  border: none;
+  transition: background-color 0.15s;
   overflow: hidden;
-  cursor: pointer;
+  cursor: default;
   :deep(.n-card__content) {
     display: flex;
     align-items: center;
@@ -146,7 +148,7 @@ onMounted(() => songManager.initPersonalFM());
     width: 160px;
     height: 160px;
     min-width: 160px;
-    border-radius: 8px;
+    border-radius: var(--ui-radius-large);
     margin-right: 20px;
     display: flex;
     align-items: center;
@@ -168,14 +170,14 @@ onMounted(() => songManager.initPersonalFM());
       line-height: normal;
     }
     .name {
-      font-size: 22px;
+      font-size: calc(22px * var(--ui-scale));
       font-weight: bold;
     }
     .artists {
       margin-top: 2px;
-      font-size: 14px;
+      font-size: calc(14px * var(--ui-scale));
       .n-icon {
-        font-size: 18px;
+        font-size: calc(18px * var(--ui-scale));
         margin-right: 4px;
         transform: translateY(3px);
       }
@@ -195,9 +197,9 @@ onMounted(() => songManager.initPersonalFM());
       }
     }
     .album {
-      font-size: 14px;
+      font-size: calc(14px * var(--ui-scale));
       .n-icon {
-        font-size: 18px;
+        font-size: calc(18px * var(--ui-scale));
         margin-right: 4px;
         transform: translateY(3px);
       }
@@ -227,9 +229,8 @@ onMounted(() => songManager.initPersonalFM());
         transition:
           background-color 0.3s,
           transform 0.3s;
-        cursor: pointer;
+        cursor: default;
         &:hover {
-          transform: scale(1.1);
           background-color: rgba(var(--primary), 0.08);
         }
         &:active {
@@ -243,12 +244,12 @@ onMounted(() => songManager.initPersonalFM());
       justify-content: center;
       text-align: center;
       .name {
-        font-size: 24px;
+        font-size: calc(24px * var(--ui-scale));
         margin-bottom: 6px;
       }
       .artists {
         margin-top: 0;
-        font-size: 15px;
+        font-size: calc(15px * var(--ui-scale));
         opacity: 0.8;
       }
       .menu {
@@ -282,7 +283,7 @@ onMounted(() => songManager.initPersonalFM());
     }
   }
   &:hover {
-    border-color: rgba(var(--primary), 0.6);
+    background-color: var(--ui-hover-card);
   }
   @media (max-width: 1200px) and (min-width: 769px) {
     .radio {
@@ -298,7 +299,7 @@ onMounted(() => songManager.initPersonalFM());
     }
     .info {
       .name {
-        font-size: 16px;
+        font-size: calc(16px * var(--ui-scale));
       }
       .album {
         display: none;
@@ -309,7 +310,7 @@ onMounted(() => songManager.initPersonalFM());
           width: 36px;
           height: 36px;
           .n-icon {
-            font-size: 28px !important;
+            font-size: calc(28px * var(--ui-scale)) !important;
           }
         }
         .menu-icon {

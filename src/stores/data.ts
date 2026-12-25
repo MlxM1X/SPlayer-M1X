@@ -15,6 +15,7 @@ import { cloneDeep, isEmpty } from "lodash-es";
 import { isLogin } from "@/utils/auth";
 import { formatCategoryList } from "@/utils/format";
 import localforage from "localforage";
+import { UI_TUNING } from "@/types/shared/ui";
 
 interface ListState {
   playList: SongType[];
@@ -76,6 +77,12 @@ const backgroundDB = localforage.createInstance({
   description: "Background image data",
   storeName: "background",
 });
+
+// 预览键带上尺寸与模糊度，调参后不会误读旧缓存
+const getSettingsPreviewKey = () => {
+  const { maxSide, blurPx } = UI_TUNING.settingsBackgroundPreview;
+  return `settings-preview-${maxSide}-${blurPx}`;
+};
 
 export const useDataStore = defineStore("data", {
   state: (): ListState => ({
@@ -526,9 +533,28 @@ export const useDataStore = defineStore("data", {
     async clearBackgroundImage(): Promise<void> {
       try {
         await backgroundDB.removeItem("image");
+        await backgroundDB.removeItem(getSettingsPreviewKey());
+        await backgroundDB.removeItem("settings-preview");
       } catch (error) {
         console.error("Error clearing background image:", error);
         throw error;
+      }
+    },
+    /** 读取设置窗口的预模糊背景缓存 */
+    async getSettingsBackgroundPreview(): Promise<Blob | null> {
+      try {
+        return (await backgroundDB.getItem<Blob>(getSettingsPreviewKey())) || null;
+      } catch (error) {
+        console.error("Error getting settings background preview:", error);
+        return null;
+      }
+    },
+    /** 保存设置窗口的预模糊背景缓存 */
+    async saveSettingsBackgroundPreview(blob: Blob): Promise<void> {
+      try {
+        await backgroundDB.setItem(getSettingsPreviewKey(), blob);
+      } catch (error) {
+        console.error("Error saving settings background preview:", error);
       }
     },
   },

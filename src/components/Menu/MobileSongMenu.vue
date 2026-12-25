@@ -82,7 +82,7 @@ defineExpose({ open });
 
 <style lang="scss" scoped>
 .mobile-song-menu {
-  border-radius: 16px 16px 0 0;
+  border-radius: var(--ui-radius-large) var(--ui-radius-large) 0 0;
   overflow: hidden;
   .menu-header {
     display: flex;
@@ -92,7 +92,7 @@ defineExpose({ open });
     .cover {
       width: 48px;
       height: 48px;
-      border-radius: 8px;
+      border-radius: var(--ui-radius-large);
       flex-shrink: 0;
       overflow: hidden;
     }
@@ -104,12 +104,12 @@ defineExpose({ open });
       justify-content: center;
       gap: 4px;
       .name {
-        font-size: 16px;
+        font-size: calc(16px * var(--ui-scale));
         font-weight: 600;
         line-height: normal;
       }
       .artist {
-        font-size: 13px;
+        font-size: calc(13px * var(--ui-scale));
         opacity: 0.6;
       }
     }

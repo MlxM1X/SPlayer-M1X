@@ -46,7 +46,7 @@
                   <n-text
                     :type="item.status === 'failed' ? 'error' : undefined"
                     :depth="item.status === 'failed' ? undefined : '3'"
-                    style="font-size: 12px"
+                    style="font-size: calc(12px * var(--ui-scale))"
                   >
                     {{
                       item.status === "downloading"
@@ -56,7 +56,11 @@
                           : "下载失败"
                     }}
                   </n-text>
-                  <n-text v-if="item.status === 'downloading'" depth="3" style="font-size: 12px">
+                  <n-text
+                    v-if="item.status === 'downloading'"
+                    depth="3"
+                    style="font-size: calc(12px * var(--ui-scale))"
+                  >
                     {{ item.transferred }} / {{ item.totalSize }}
                   </n-text>
                 </n-flex>
@@ -173,7 +177,7 @@ const handleRemoveDownload = (id: number) => {
         display: flex;
         align-items: center;
         padding: 12px;
-        border-radius: 12px;
+        border-radius: var(--ui-radius-large);
         border: 2px solid rgba(var(--primary), 0.12);
         background-color: var(--surface-container-hex);
         margin-bottom: 12px;
@@ -206,7 +210,7 @@ const handleRemoveDownload = (id: number) => {
             overflow: hidden;
             width: 50px;
             height: 50px;
-            border-radius: 8px;
+            border-radius: var(--ui-radius-large);
             margin-right: 12px;
             min-width: 50px;
           }
@@ -224,13 +228,13 @@ const handleRemoveDownload = (id: number) => {
               overflow: hidden;
 
               .name-text {
-                font-size: 16px;
+                font-size: calc(16px * var(--ui-scale));
                 margin-right: 8px;
               }
             }
 
             .artists {
-              font-size: 12px;
+              font-size: calc(12px * var(--ui-scale));
             }
           }
         }
@@ -251,7 +255,7 @@ const handleRemoveDownload = (id: number) => {
           justify-content: center;
           min-width: 120px;
           .n-button {
-            border-radius: 8px;
+            border-radius: var(--ui-radius-large);
           }
         }
       }

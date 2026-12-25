@@ -98,12 +98,12 @@ const goDownload = () => {
     margin-bottom: 20px;
 
     .n-tag {
-      border-radius: 6px;
+      border-radius: var(--ui-radius-small);
     }
 
     .time {
       margin-left: auto;
-      font-size: 13px;
+      font-size: calc(13px * var(--ui-scale));
     }
   }
 

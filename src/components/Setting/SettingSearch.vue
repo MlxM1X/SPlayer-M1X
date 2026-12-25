@@ -111,14 +111,14 @@ const handleSelect = (value: string | number) => {
   z-index: 100;
   .search-input {
     width: 100%;
-    border-radius: 8px;
+    border-radius: var(--ui-radius-large);
   }
   .search-result {
     position: absolute;
     top: 46px;
     left: 0;
     width: 100%;
-    border-radius: 8px;
+    border-radius: var(--ui-radius-large);
     z-index: 101;
     .empty {
       padding: 16px;
@@ -126,23 +126,23 @@ const handleSelect = (value: string | number) => {
     }
     .result-item {
       padding: 12px 16px;
-      cursor: pointer;
+      cursor: default;
       transition: background-color 0.2s;
       &:hover {
         background-color: var(--n-close-color-hover);
       }
       .group-label {
-        font-size: 12px;
+        font-size: calc(12px * var(--ui-scale));
         opacity: 0.5;
         margin-bottom: 2px;
       }
       .label {
-        font-size: 14px;
+        font-size: calc(14px * var(--ui-scale));
         font-weight: 500;
         margin-bottom: 4px;
       }
       .desc {
-        font-size: 12px;
+        font-size: calc(12px * var(--ui-scale));
         opacity: 0.6;
         white-space: nowrap;
         overflow: hidden;

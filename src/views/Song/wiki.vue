@@ -110,10 +110,10 @@
                   size="small"
                   embedded
                   :bordered="false"
-                  style="border-radius: 8px; height: 100%"
+                  style="border-radius: var(--ui-radius-large); height: 100%"
                 >
                   <template #header-extra>
-                    <n-text depth="3" style="font-size: 12px">
+                    <n-text depth="3" style="font-size: calc(12px * var(--ui-scale))">
                       {{ viewModel.story.firstListen.season }}
                     </n-text>
                   </template>
@@ -122,7 +122,7 @@
                     {{ viewModel.story.firstListen.date }}
                   </div>
                   <template #footer v-if="viewModel.story.firstListen.meetDurationDesc">
-                    <n-text depth="3" style="font-size: 12px">
+                    <n-text depth="3" style="font-size: calc(12px * var(--ui-scale))">
                       {{ viewModel.story.firstListen.meetDurationDesc }}
                     </n-text>
                   </template>
@@ -134,13 +134,13 @@
                   size="small"
                   embedded
                   :bordered="false"
-                  style="border-radius: 8px; height: 100%"
+                  style="border-radius: var(--ui-radius-large); height: 100%"
                 >
                   <div class="card-content main-text">
                     累计播放 {{ viewModel.story.totalPlay.playCount }} 次
                   </div>
                   <template #footer>
-                    <n-text depth="3" style="font-size: 12px">{{
+                    <n-text depth="3" style="font-size: calc(12px * var(--ui-scale))">{{
                       viewModel.story.totalPlay.text
                     }}</n-text>
                   </template>
@@ -152,11 +152,11 @@
                   size="small"
                   embedded
                   :bordered="false"
-                  style="border-radius: 8px; height: 100%"
+                  style="border-radius: var(--ui-radius-large); height: 100%"
                 >
                   <div class="card-content main-text">{{ viewModel.story.likeSong.text }}</div>
                   <template #footer v-if="viewModel.story.likeSong.redDesc">
-                    <n-text depth="3" style="font-size: 12px">{{
+                    <n-text depth="3" style="font-size: calc(12px * var(--ui-scale))">{{
                       viewModel.story.likeSong.redDesc
                     }}</n-text>
                   </template>
@@ -174,7 +174,7 @@
                   size="small"
                   embedded
                   :bordered="false"
-                  style="border-radius: 8px; height: 100%"
+                  style="border-radius: var(--ui-radius-large); height: 100%"
                 >
                   <n-flex v-if="item.tags && item.tags.length" size="small">
                     <n-tag v-for="tag in item.tags" :key="tag" :bordered="false" round size="small">
@@ -238,7 +238,7 @@
                   size="small"
                   embedded
                   :bordered="false"
-                  style="border-radius: 8px; height: 100%"
+                  style="border-radius: var(--ui-radius-large); height: 100%"
                 >
                   <n-flex align="center">
                     <n-image
@@ -557,7 +557,7 @@ onBeforeRouteUpdate((to) => {
       .cover-img {
         position: relative;
         z-index: 1;
-        border-radius: 8px;
+        border-radius: var(--ui-radius-large);
         width: 100%;
         height: 100%;
         overflow: hidden;
@@ -571,7 +571,7 @@ onBeforeRouteUpdate((to) => {
         filter: blur(12px) opacity(0.6);
         transform: scale(0.92, 0.96);
         z-index: 0;
-        border-radius: 8px;
+        border-radius: var(--ui-radius-large);
         object-fit: cover;
       }
     }
@@ -582,7 +582,7 @@ onBeforeRouteUpdate((to) => {
       height: 100%;
       padding-right: 60px;
       .name {
-        font-size: 30px;
+        font-size: calc(30px * var(--ui-scale));
         font-weight: bold;
         margin: 0 0 12px 0;
         line-height: 1.2;
@@ -591,19 +591,19 @@ onBeforeRouteUpdate((to) => {
         display: flex;
         flex-direction: column;
         gap: 8px;
-        font-size: 14px;
+        font-size: calc(14px * var(--ui-scale));
         opacity: 0.8;
         .item {
           display: flex;
           align-items: center;
           flex-wrap: nowrap;
           .n-icon {
-            font-size: 20px;
+            font-size: calc(20px * var(--ui-scale));
             margin-right: 4px;
             flex-shrink: 0;
           }
           .clickable-text {
-            cursor: pointer;
+            cursor: default;
             &:hover {
               color: var(--primary-hex);
             }
@@ -622,10 +622,10 @@ onBeforeRouteUpdate((to) => {
         @media (max-width: 768px) {
           :deep(.n-button) {
             height: 34px;
-            font-size: 13px;
+            font-size: calc(13px * var(--ui-scale));
             padding: 0 14px;
             .n-icon {
-              font-size: 16px;
+              font-size: calc(16px * var(--ui-scale));
             }
           }
         }
@@ -667,7 +667,7 @@ onBeforeRouteUpdate((to) => {
   text-overflow: ellipsis;
 }
 .main-text {
-  font-size: 16px;
+  font-size: calc(16px * var(--ui-scale));
   font-weight: bold;
 }
 </style>

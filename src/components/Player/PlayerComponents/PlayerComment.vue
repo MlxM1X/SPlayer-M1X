@@ -291,16 +291,16 @@ onMounted(() => {
     height: 90px;
     margin: 0 60px 12px;
     padding: 0 16px;
-    border-radius: 12px;
+    border-radius: var(--ui-radius-large);
     background-color: rgba(var(--main-cover-color), 0.08);
     .cover-img {
       width: 60px;
       height: 60px;
-      border-radius: 12px;
+      border-radius: var(--ui-radius-large);
       margin-right: 4px;
     }
     .title {
-      font-size: 20px;
+      font-size: calc(20px * var(--ui-scale));
       font-weight: bold;
     }
     .artist {
@@ -314,9 +314,9 @@ onMounted(() => {
         width: 40px;
         height: 40px;
         background-color: rgba(var(--main-cover-color), 0.08);
-        border-radius: 8px;
+        border-radius: var(--ui-radius-large);
         transition: background-color 0.3s;
-        cursor: pointer;
+        cursor: default;
         &:hover {
           background-color: rgba(var(--main-cover-color), 0.29);
         }
@@ -372,14 +372,14 @@ onMounted(() => {
     .title {
       display: flex;
       align-items: center;
-      font-size: 22px;
+      font-size: calc(22px * var(--ui-scale));
       font-weight: bold;
       .n-icon {
         margin-right: 6px;
       }
       .count {
         margin-left: 6px;
-        font-size: 14px;
+        font-size: calc(14px * var(--ui-scale));
         font-weight: normal;
         opacity: 0.6;
       }

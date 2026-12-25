@@ -1,5 +1,5 @@
 <template>
-  <div class="setting">
+  <div :class="['setting', { standalone }]">
     <!-- 移动端遮罩层 -->
     <Transition name="fade">
       <div v-if="showLeftMenu" class="mobile-overlay" @click="showLeftMenu = false" />
@@ -35,9 +35,9 @@
         <div class="power">
           <n-text class="author" :depth="2" @click="toGithub">
             <SvgIcon name="Github" :size="20" />
-            {{ packageJson.author }}
+            {{ APP_AUTHOR }}
           </n-text>
-          <n-text class="name">SPlayer</n-text>
+          <n-text class="name">{{ APP_NAME }}</n-text>
           <n-tag v-if="isNightly" class="version" size="small" type="primary" round>
             Nightly · {{ displayVersion }}
           </n-tag>
@@ -129,6 +129,7 @@
 
 <script setup lang="ts">
 import type { MenuOption, NScrollbar, SelectOption } from "naive-ui";
+import { APP_AUTHOR, APP_NAME } from "@shared";
 import { SettingItem, SettingGroup } from "@/types/settings";
 import type { SettingType } from "@/types/main";
 import { useMobile } from "@/composables/useMobile";
@@ -145,7 +146,12 @@ import { useKeyboardSettings } from "./config/keyboard";
 import { useLocalSettings } from "./config/local";
 import { useNetworkSettings } from "./config/network";
 
-const props = defineProps<{ type: SettingType; scrollTo?: string }>();
+const props = withDefaults(
+  defineProps<{ type: SettingType; scrollTo?: string; standalone?: boolean }>(),
+  {
+    standalone: false,
+  },
+);
 
 const playConfig = usePlaySettings();
 const generalConfig = useGeneralSettings();
@@ -369,15 +375,15 @@ onMounted(() => {
   .set-left {
     display: flex;
     flex-direction: column;
-    width: 280px;
+    width: calc(280px * var(--ui-scale));
     height: 100%;
-    padding: 20px;
+    padding: calc(20px * var(--ui-scale));
     background-color: var(--surface-container-hex);
     .title {
       height: 60px;
       margin: 10px 0 20px 10px;
       .n-h1 {
-        font-size: 26px;
+        font-size: calc(26px * var(--ui-scale));
         font-weight: bold;
         margin-top: 0;
         line-height: normal;
@@ -403,7 +409,7 @@ onMounted(() => {
         flex-direction: row;
         align-items: center;
         margin-bottom: 4px;
-        cursor: pointer;
+        cursor: default;
         .n-icon {
           margin-right: 4px;
         }
@@ -445,7 +451,7 @@ onMounted(() => {
         padding: 20px 12px 16px;
         gap: 12px;
         .n-h1 {
-          font-size: 24px;
+          font-size: calc(24px * var(--ui-scale));
           font-weight: bold;
           margin-bottom: 0;
           line-height: normal;
@@ -453,6 +459,12 @@ onMounted(() => {
         }
       }
     }
+  }
+  &.standalone {
+    width: 100%;
+    max-width: none !important;
+    height: 100vh;
+    min-height: 100vh;
   }
 }
 </style>
@@ -491,15 +503,18 @@ onMounted(() => {
       gap: 8px;
     }
     .n-collapse-transition {
-      margin-bottom: 12px;
+      margin-bottom: 6px;
       &:last-child {
         margin-bottom: 0;
       }
     }
     .set-item {
       width: 100%;
-      border-radius: 8px;
-      margin-bottom: 12px;
+      border-radius: var(--ui-radius-large);
+      border: none !important;
+      background-color: var(--ui-hover-card) !important;
+      box-shadow: none !important;
+      margin-bottom: 6px;
       transition: margin 0.3s;
       &:last-child {
         margin-bottom: 0;
@@ -509,14 +524,14 @@ onMounted(() => {
         flex-direction: row;
         align-items: center;
         justify-content: space-between;
-        padding: 16px;
+        padding: calc(16px * var(--ui-scale));
       }
       .label {
         display: flex;
         flex-direction: column;
         padding-right: 20px;
         .name {
-          font-size: 16px;
+          font-size: calc(16px * var(--ui-scale));
           display: inline-flex;
           align-items: center;
           gap: 6px;
@@ -553,17 +568,17 @@ onMounted(() => {
   }
   .n-menu {
     padding-bottom: 0;
-    .n-menu-item {
-      &:first-child {
-        margin-top: 0;
-      }
+    .n-menu-item,
+    .n-submenu,
+    .n-menu-item-group-title {
+      margin-top: 0;
     }
     .n-menu-item-content {
       &::before {
         left: 0px;
         right: 0;
         width: 100%;
-        border-radius: 6px;
+        border-radius: var(--ui-radius-small);
       }
     }
   }

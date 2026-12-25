@@ -56,7 +56,7 @@ const settingStore = useSettingStore();
   }
   :deep(.n-list-item__main) {
     .n-thing-main__description {
-      font-size: 13px;
+      font-size: calc(13px * var(--ui-scale));
       opacity: 0.6;
     }
   }

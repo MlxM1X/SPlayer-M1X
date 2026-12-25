@@ -19,6 +19,7 @@
           v-if="!settingStore.hiddenCovers.player"
           :key="musicStore.playSong.cover"
           class="cover"
+          data-hand-cursor
           @click.stop="statusStore.showFullPlayer = true"
         >
           <n-image
@@ -52,7 +53,6 @@
               "
               :speed="0.2"
               class="name"
-              style="cursor: pointer"
               @click.stop="settingStore.hiddenCovers.player && (statusStore.showFullPlayer = true)"
             />
             <!-- 倍速 -->
@@ -436,9 +436,9 @@ const showCreatorTip = () => window.$message.info("暂不支持查看主播主�
 .main-player {
   position: fixed;
   left: 0;
-  bottom: -90px;
-  height: 80px;
-  padding: 0 15px;
+  bottom: calc(-90px * var(--ui-scale));
+  height: var(--ui-player-height);
+  padding: 0 calc(15px * var(--ui-scale));
   width: 100%;
   background-color: var(--surface-container-hex);
   display: grid;
@@ -452,12 +452,12 @@ const showCreatorTip = () => window.$message.info("暂不支持查看主播主�
   .player-slider {
     position: absolute;
     width: 100%;
-    height: 16px;
-    top: -8px;
+    height: calc(16px * var(--ui-scale));
+    top: calc(-8px * var(--ui-scale));
     left: 0;
     margin: 0;
-    --n-rail-height: 3px;
-    --n-handle-size: 14px;
+    --n-rail-height: calc(3px * var(--ui-scale));
+    --n-handle-size: calc(14px * var(--ui-scale));
   }
   .play-data {
     position: relative;
@@ -467,24 +467,24 @@ const showCreatorTip = () => window.$message.info("暂不支持查看主播主�
     overflow: hidden;
     height: 100%;
     max-width: 640px;
-    padding-left: 68px;
+    padding-left: calc(68px * var(--ui-scale));
     .cover {
       position: absolute;
       display: flex;
       align-items: center;
       justify-content: center;
       left: 0;
-      width: 56px;
-      height: 56px;
-      min-width: 56px;
-      border-radius: 8px;
+      width: calc(56px * var(--ui-scale));
+      height: calc(56px * var(--ui-scale));
+      min-width: calc(56px * var(--ui-scale));
+      border-radius: var(--ui-radius-large);
       overflow: hidden;
       margin-right: 12px;
       transition: opacity 0.2s;
-      cursor: pointer;
+      cursor: default;
       :deep(img) {
-        width: 56px;
-        height: 56px;
+        width: calc(56px * var(--ui-scale));
+        height: calc(56px * var(--ui-scale));
         opacity: 0;
         transition:
           transform 0.3s,
@@ -526,7 +526,7 @@ const showCreatorTip = () => window.$message.info("暂不支持查看主播主�
         align-items: center;
         .name {
           font-weight: bold;
-          font-size: 16px;
+          font-size: calc(16px * var(--ui-scale));
           flex: 0 1 auto;
           width: auto;
           min-width: 0;
@@ -539,19 +539,19 @@ const showCreatorTip = () => window.$message.info("暂不支持查看主播主�
         .like {
           color: var(--primary-hex);
           margin-left: 8px;
-          transition: transform 0.3s;
-          cursor: pointer;
+          opacity: 0.72;
+          transition: opacity 0.3s;
           flex-shrink: 0;
           &:hover {
-            transform: scale(1.15);
+            opacity: 1;
           }
           &:active {
-            transform: scale(1);
+            opacity: 0.6;
           }
         }
         .more {
           margin-left: 8px;
-          cursor: pointer;
+          cursor: default;
           flex-shrink: 0;
         }
       }
@@ -580,7 +580,7 @@ const showCreatorTip = () => window.$message.info("暂不支持查看主播主�
           .ar-item {
             display: inline-flex;
             transition: color 0.3s;
-            cursor: pointer;
+            cursor: default;
             white-space: nowrap;
 
             &::after {
@@ -609,19 +609,16 @@ const showCreatorTip = () => window.$message.info("暂不支持查看主播主�
     }
   }
   .play-control {
-    margin: 0 60px;
+    margin: 0 calc(60px * var(--ui-scale));
     .play-pause {
-      --n-width: 44px;
-      --n-height: 44px;
+      --n-width: calc(44px * var(--ui-scale));
+      --n-height: calc(44px * var(--ui-scale));
       margin: 0 4px;
       transition:
         background-color 0.3s,
         transform 0.3s;
       .n-icon {
         transition: opacity 0.1s ease-in-out;
-      }
-      &:hover {
-        transform: scale(1.1);
       }
       &:active {
         transform: scale(1);
@@ -631,20 +628,19 @@ const showCreatorTip = () => window.$message.info("暂不支持查看主播主�
       display: flex;
       align-items: center;
       justify-content: center;
-      width: 38px;
-      height: 38px;
+      width: calc(38px * var(--ui-scale));
+      height: calc(38px * var(--ui-scale));
       border-radius: 50%;
       will-change: transform;
       transition:
         background-color 0.3s,
         transform 0.3s;
-      cursor: pointer;
+      cursor: default;
       margin: 0 2px;
       .n-icon {
         color: var(--primary-hex);
       }
       &:hover {
-        transform: scale(1.1);
         background-color: rgba(var(--primary), 0.16);
       }
       &:active {
@@ -659,14 +655,14 @@ const showCreatorTip = () => window.$message.info("暂不支持查看主播主�
       margin-right: 8px;
       .n-tag {
         justify-content: center;
-        font-size: 12px;
+        font-size: calc(12px * var(--ui-scale));
       }
     }
     .time {
-      cursor: pointer;
+      cursor: default;
       display: flex;
       align-items: center;
-      font-size: 12px;
+      font-size: calc(12px * var(--ui-scale));
       .n-text {
         color: var(--primary-hex);
         opacity: 0.8;

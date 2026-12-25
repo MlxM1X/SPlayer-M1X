@@ -211,9 +211,9 @@ onMounted(() => {
   padding: 0;
   .switch-card {
     width: 100%;
-    border-radius: 8px;
+    border-radius: var(--ui-radius-large);
     .n-text {
-      font-size: 16px;
+      font-size: calc(16px * var(--ui-scale));
     }
   }
 
@@ -225,7 +225,7 @@ onMounted(() => {
   }
   .set-item {
     width: 100%;
-    border-radius: 8px;
+    border-radius: var(--ui-radius-large);
     margin-bottom: 12px;
     transition: margin 0.3s;
     &:last-child {
@@ -243,7 +243,7 @@ onMounted(() => {
       flex-direction: column;
       padding-right: 20px;
       .name {
-        font-size: 16px;
+        font-size: calc(16px * var(--ui-scale));
       }
     }
     .n-flex {

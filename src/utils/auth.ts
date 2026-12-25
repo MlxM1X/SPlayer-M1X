@@ -485,11 +485,14 @@ const setUserLikeDataLoop = async <T>(
   return allData;
 };
 
+let dailySongsUpdating = false;
+
 /**
  * 更新每日推荐
  * @param refresh 是否强制刷新
  */
 export const updateDailySongsData = async (refresh = false) => {
+  if (dailySongsUpdating) return;
   try {
     const musicStore = useMusicStore();
     if (!isLogin()) {
@@ -499,6 +502,7 @@ export const updateDailySongsData = async (refresh = false) => {
     const { timestamp, list } = musicStore.dailySongsData;
     // 是否需要刷新
     if (!refresh && list.length > 0 && timestamp && !isBeforeSixAM(timestamp)) return;
+    dailySongsUpdating = true;
     // 获取每日推荐
     const result = await dailyRecommend("songs");
     const songsData = formatSongsList(result.data.dailySongs);
@@ -508,6 +512,8 @@ export const updateDailySongsData = async (refresh = false) => {
   } catch (error) {
     console.error("❌ Error updating daily songs data:", error);
     throw error;
+  } finally {
+    dailySongsUpdating = false;
   }
 };
 

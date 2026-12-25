@@ -260,6 +260,6 @@ watch(lyricPlayerRef, (player) => {
   align-items: center;
   justify-content: center;
   color: var(--amll-lp-color, #efefef);
-  font-size: 22px;
+  font-size: calc(22px * var(--ui-scale));
 }
 </style>

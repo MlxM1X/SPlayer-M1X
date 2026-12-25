@@ -293,11 +293,11 @@ onDeactivated(() => {
     width: 280px;
     height: 100%;
     background-color: var(--surface-container-hex);
-    border-radius: 12px;
+    border-radius: var(--ui-radius-large);
     padding: 10px;
     .n-tree {
       .n-tree-node-wrapper {
-        --n-node-border-radius: 6px;
+        --n-node-border-radius: var(--ui-radius-small);
       }
     }
   }

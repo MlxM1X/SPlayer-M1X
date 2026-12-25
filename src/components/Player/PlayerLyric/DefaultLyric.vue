@@ -637,7 +637,7 @@ onBeforeUnmount(() => {
       filter 0.35s,
       opacity 0.35s,
       transform 0.5s cubic-bezier(0.25, 0.1, 0.25, 1);
-    cursor: pointer;
+    cursor: default;
     width: 100%;
     .content {
       display: block;
@@ -760,7 +760,7 @@ onBeforeUnmount(() => {
       top: 0;
       width: 100%;
       height: 100%;
-      border-radius: 8px;
+      border-radius: var(--ui-radius-large);
       background-color: rgba(var(--main-cover-color), 0.14);
       opacity: 0;
       z-index: 0;
@@ -895,6 +895,6 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 22px;
+  font-size: calc(22px * var(--ui-scale));
 }
 </style>

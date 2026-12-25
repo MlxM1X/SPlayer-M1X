@@ -460,7 +460,7 @@ onUnmounted(() => {
 
   .set-item {
     width: 100%;
-    border-radius: 8px;
+    border-radius: var(--ui-radius-large);
     margin-bottom: 12px;
     transition: margin 0.3s;
     &:last-child {
@@ -484,7 +484,7 @@ onUnmounted(() => {
         align-items: center;
       }
       .name {
-        font-size: 16px;
+        font-size: calc(16px * var(--ui-scale));
       }
     }
     .n-flex {

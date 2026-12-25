@@ -89,13 +89,13 @@ const cleanHistory = () => {
     margin-top: 12px;
     margin-bottom: 20px;
     .keyword {
-      font-size: 30px;
+      font-size: calc(30px * var(--ui-scale));
       font-weight: bold;
       margin-right: 8px;
       line-height: normal;
     }
     .size {
-      font-size: 15px;
+      font-size: calc(15px * var(--ui-scale));
       font-weight: normal;
       line-height: 30px;
     }

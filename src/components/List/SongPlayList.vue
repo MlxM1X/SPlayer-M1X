@@ -19,7 +19,7 @@
         <VirtualScroll
           v-if="dataStore.playList.length"
           ref="playListRef"
-          :item-height="80"
+          :item-height="SONG_ITEM_HEIGHT"
           :item-fixed="true"
           :items="playListData"
           :default-scroll-index="statusStore.playIndex"
@@ -171,11 +171,13 @@ import { usePlayerController } from "@/core/player/PlayerController";
 import { useDataStore, useSettingStore, useStatusStore } from "@/stores";
 import { removeBrackets } from "@/utils/format";
 import { useDragSort } from "@/composables/List/useDragSort";
+import { UI_TUNING } from "@/types/shared/ui";
 
 const dataStore = useDataStore();
 const statusStore = useStatusStore();
 const settingStore = useSettingStore();
 const player = usePlayerController();
+const SONG_ITEM_HEIGHT = Math.round(UI_TUNING.songRowHeight * UI_TUNING.queueRowHeightRatio);
 
 const playListRef = ref<InstanceType<typeof VirtualScroll> | null>(null);
 
@@ -230,7 +232,7 @@ const {
   flex-direction: column;
   .count {
     margin-top: 8px;
-    font-size: 12px;
+    font-size: calc(12px * var(--ui-scale));
   }
 }
 .playlist-list {
@@ -251,7 +253,7 @@ const {
 
   .song-node {
     position: relative;
-    padding: 8px 0;
+    padding: 0;
 
     .drop-line {
       position: absolute;
@@ -277,14 +279,15 @@ const {
     align-items: center;
     justify-content: space-between;
     flex-direction: row;
-    min-height: 64px;
+    height: var(--ui-queue-row-height);
+    min-height: var(--ui-queue-row-height);
     overflow: hidden;
-    border-radius: 8px;
+    border-radius: var(--ui-radius-large);
     margin-bottom: 0;
     padding: 0 12px;
     border: 1px solid transparent;
-    background-color: rgba(var(--primary), 0.08);
-    cursor: pointer;
+    background-color: transparent;
+    cursor: default;
     transition:
       transform 0.3s,
       border-color 0.3s,
@@ -294,7 +297,7 @@ const {
     &.is-dragging {
       opacity: 0.3;
       transform: scale(0.95);
-      border-color: rgba(var(--primary), 0.5);
+      border-color: transparent;
     }
 
     .drag-handle {
@@ -324,7 +327,7 @@ const {
       margin-right: 8px;
       .num {
         &.big {
-          font-size: 12px;
+          font-size: calc(12px * var(--ui-scale));
         }
       }
     }
@@ -335,8 +338,9 @@ const {
       justify-content: center;
       width: 100%;
       height: 100%;
-      padding: 8px 0;
+      padding: 0;
       .artists {
+        margin-top: var(--ui-queue-info-gap-adjust);
         display: -webkit-box;
         line-clamp: 1;
         -webkit-box-orient: vertical;
@@ -344,7 +348,7 @@ const {
         overflow: hidden;
         word-break: break-all;
         .ar {
-          font-size: 12px;
+          font-size: calc(12px * var(--ui-scale));
           display: inline-flex;
           &::after {
             content: "/";
@@ -363,19 +367,19 @@ const {
       align-items: center;
       justify-content: center;
       padding: 8px;
-      border-radius: 8px;
+      border-radius: var(--ui-radius-small);
       transition: background-color 0.3s;
-      cursor: pointer;
+      cursor: default;
       &:hover {
         background-color: rgba(var(--primary), 0.29);
       }
     }
     &.on {
-      border-color: var(--primary-hex);
-      background-color: rgba(var(--primary), 0.29);
+      border-color: transparent;
+      background-color: rgba(var(--primary), var(--ui-playing-card-opacity));
     }
-    &:hover {
-      border-color: var(--primary-hex);
+    &:not(.on):hover {
+      background-color: var(--ui-hover-card);
     }
   }
 }
@@ -383,7 +387,7 @@ const {
   height: 40px;
   .n-button {
     width: 100%;
-    border-radius: 8px;
+    border-radius: var(--ui-radius-large);
   }
 }
 
@@ -401,7 +405,7 @@ const {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: 14px;
+  font-size: calc(14px * var(--ui-scale));
   font-weight: 500;
   color: rgba(var(--text-color), 0.3);
 
@@ -424,7 +428,8 @@ const {
 
 <style lang="scss">
 #main-playlist {
-  --n-border-radius: 12px;
+  --n-border-radius: 0px;
+  border-radius: 0 !important;
   .n-drawer-header {
     height: 70px;
   }
@@ -471,12 +476,8 @@ const {
         }
       }
       .song-item {
-        background-color: rgba(var(--main-cover-color), 0.08);
         &.on {
-          border-color: rgb(var(--main-cover-color));
-        }
-        &:hover {
-          border-color: rgb(var(--main-cover-color));
+          background-color: rgba(var(--main-cover-color), var(--ui-playing-card-opacity));
         }
         .num {
           color: rgba(var(--main-cover-color), 0.52);
@@ -484,5 +485,9 @@ const {
       }
     }
   }
+}
+
+.n-drawer-container:has(#main-playlist) > .n-drawer-mask {
+  backdrop-filter: none !important;
 }
 </style>

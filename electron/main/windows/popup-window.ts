@@ -1,0 +1,236 @@
+import { app, BrowserWindow, ipcMain, screen, shell } from "electron";
+import { appName, mainWinUrl } from "../utils/config";
+import { processLog } from "../logger";
+import { createWindow } from "./index";
+import mainWindow from "./main-window";
+
+type PopupMeta = {
+  title: string;
+  width: number;
+  height: number;
+  minWidth?: number;
+  minHeight?: number;
+  blocking?: boolean;
+  prewarm?: boolean;
+};
+
+// 设置相关子窗口与需要独立显示的弹窗
+const POPUP_META: Record<string, PopupMeta> = {
+  "theme-config": { title: "主题配置", width: 560, height: 720, prewarm: true },
+  login: { title: "账号登录", width: 440, height: 600, blocking: true },
+  "login-cookie": { title: "Cookie 登录", width: 440, height: 520, blocking: true },
+  "login-uid": { title: "UID 登录", width: 440, height: 420, blocking: true },
+  "user-agreement": { title: "用户协议", width: 820, height: 720, blocking: true },
+  "playlist-page-manager": { title: "歌单界面配置", width: 520, height: 600 },
+  "fullscreen-player-manager": { title: "全屏播放器配置", width: 520, height: 600 },
+  "context-menu-manager": { title: "右键菜单配置", width: 520, height: 640 },
+  "font-manager": { title: "字体设置", width: 720, height: 700 },
+  "custom-code": { title: "自定义代码注入", width: 720, height: 680 },
+  "sidebar-hide-manager": { title: "侧边栏显示管理", width: 520, height: 600 },
+  "home-page-section-manager": { title: "首页栏目配置", width: 520, height: 600 },
+  "cover-manager": { title: "封面显示配置", width: 520, height: 600 },
+  "song-unlock-manager": { title: "音源管理", width: 520, height: 560 },
+  "amll-server": { title: "AMLL TTML DB 服务器配置", width: 620, height: 560 },
+  "exclude-comment": { title: "评论排除", width: 620, height: 640 },
+  "exclude-lyric": { title: "歌词排除", width: 620, height: 640 },
+  "local-music-directory": { title: "目录管理", width: 620, height: 560 },
+};
+
+type PopupState = {
+  key: string;
+  meta: PopupMeta;
+  win: BrowserWindow;
+  loaded: boolean;
+  pendingShow: boolean;
+  payload: unknown;
+  owner: BrowserWindow | null;
+};
+
+class PopupWindows {
+  private states = new Map<string, PopupState>();
+  private bounds = new Map<string, Electron.Rectangle>();
+  private initPayloads = new Map<number, { key: string; payload: unknown }>();
+  private blockingIds = new Set<number>();
+  private quitting = false;
+
+  constructor() {
+    app.on("before-quit", () => {
+      this.quitting = true;
+    });
+    ipcMain.handle("popup-window:init", (event) => this.initPayloads.get(event.sender.id) || null);
+    ipcMain.on("popup-window:ready", (event) => {
+      const state = this.findState(event.sender.id);
+      if (!state) return;
+      state.loaded = true;
+      if (state.pendingShow) {
+        state.pendingShow = false;
+        this.reveal(state);
+      }
+    });
+    ipcMain.on("popup-window:close", (event) => {
+      this.findState(event.sender.id)?.win.close();
+    });
+    ipcMain.on("popup-window:event", (event, eventName: string, data: unknown) => {
+      const state = this.findState(event.sender.id);
+      if (state) {
+        this.getOwner(state)?.webContents.send("popup-window:event", state.key, eventName, data);
+      }
+    });
+    ipcMain.on("popup-window:open", (event, key: string, payload: unknown) => {
+      this.show(String(key), payload, BrowserWindow.fromWebContents(event.sender));
+    });
+  }
+
+  private findState(webContentsId: number): PopupState | undefined {
+    for (const state of this.states.values()) {
+      if (!state.win.isDestroyed() && state.win.webContents.id === webContentsId) return state;
+    }
+    return undefined;
+  }
+
+  private getBounds(key: string, meta: PopupMeta): Electron.Rectangle {
+    const remembered = this.bounds.get(key);
+    if (remembered) return { ...remembered };
+    const main = mainWindow.getWin();
+    const mainBounds = main?.getBounds();
+    const display = mainBounds ? screen.getDisplayMatching(mainBounds) : screen.getPrimaryDisplay();
+    const workArea = display.workArea;
+    const width = Math.min(meta.width, workArea.width);
+    const height = Math.min(meta.height, workArea.height);
+    return {
+      width,
+      height,
+      x: mainBounds
+        ? Math.round(mainBounds.x + (mainBounds.width - width) / 2)
+        : Math.round(workArea.x + (workArea.width - width) / 2),
+      y: mainBounds
+        ? Math.round(mainBounds.y + (mainBounds.height - height) / 2)
+        : Math.round(workArea.y + (workArea.height - height) / 2),
+    };
+  }
+
+  private getOwner(state: PopupState): BrowserWindow | null {
+    if (state.owner && !state.owner.isDestroyed()) return state.owner;
+    return mainWindow.getWin();
+  }
+
+  private create(
+    key: string,
+    meta: PopupMeta,
+    payload: unknown,
+    owner?: BrowserWindow | null,
+  ): PopupState | null {
+    const bounds = this.getBounds(key, meta);
+    const parent = owner && !owner.isDestroyed() ? owner : mainWindow.getWin();
+    const win = createWindow({
+      ...bounds,
+      title: `${appName} ${meta.title}`,
+      frame: true,
+      titleBarStyle: "default",
+      autoHideMenuBar: true,
+      show: false,
+      resizable: true,
+      center: false,
+      minWidth: meta.minWidth ?? Math.min(360, bounds.width),
+      minHeight: meta.minHeight ?? Math.min(260, bounds.height),
+      backgroundColor: "#18181c",
+      ...(meta.blocking && parent ? { parent, modal: true } : {}),
+    });
+    if (!win) return null;
+    const webContentsId = win.webContents.id;
+    const state: PopupState = {
+      key,
+      meta,
+      win,
+      loaded: false,
+      pendingShow: false,
+      payload,
+      owner: owner && !owner.isDestroyed() ? owner : null,
+    };
+    this.states.set(key, state);
+    this.initPayloads.set(webContentsId, { key, payload: payload ?? null });
+    win.on("page-title-updated", (event) => event.preventDefault());
+    win.on("close", () => {
+      if (!this.quitting) this.bounds.set(key, win.getNormalBounds());
+    });
+    const blockerId = meta.blocking ? this.registerBlocker(win) : null;
+    win.on("closed", () => {
+      this.initPayloads.delete(webContentsId);
+      if (blockerId !== null) this.unregisterBlocker(blockerId);
+      if (this.states.get(key) === state) this.states.delete(key);
+      this.getOwner(state)?.webContents.send("popup-window:event", key, "close");
+      if (meta.prewarm && !this.quitting) {
+        setImmediate(() => {
+          if (!this.states.has(key)) this.create(key, meta, undefined);
+        });
+      }
+    });
+    win.webContents.setWindowOpenHandler(({ url }) => {
+      if (url.startsWith("https://") || url.startsWith("http://")) shell.openExternal(url);
+      return { action: "deny" };
+    });
+    win.webContents.on("will-navigate", (event, url) => {
+      if (!url.startsWith(mainWinUrl)) {
+        event.preventDefault();
+        if (url.startsWith("https://") || url.startsWith("http://")) shell.openExternal(url);
+      }
+    });
+    win.loadURL(`${mainWinUrl}#/popup-window?key=${encodeURIComponent(key)}`).catch((error) => {
+      processLog.error(`[PopupWindow] 加载失败: ${key}`, error);
+    });
+    return state;
+  }
+
+  private reveal(state: PopupState): void {
+    const win = state.win;
+    if (win.isDestroyed()) return;
+    if (win.isMinimized()) win.restore();
+    win.show();
+    win.focus();
+  }
+
+  show(key: string, payload?: unknown, owner?: BrowserWindow | null): void {
+    const meta = POPUP_META[key];
+    if (!meta) return;
+    const existing = this.states.get(key);
+    if (existing && !existing.win.isDestroyed()) {
+      existing.payload = payload;
+      existing.owner = owner && !owner.isDestroyed() ? owner : existing.owner;
+      this.initPayloads.set(existing.win.webContents.id, { key, payload: payload ?? null });
+      if (existing.loaded) this.reveal(existing);
+      else existing.pendingShow = true;
+      return;
+    }
+    const state = this.create(key, meta, payload, owner);
+    if (state) state.pendingShow = true;
+  }
+
+  prewarm(key: string): void {
+    const meta = POPUP_META[key];
+    if (meta && !this.states.has(key)) this.create(key, meta, undefined);
+  }
+
+  registerBlocker(win: BrowserWindow): number {
+    if (win.isDestroyed()) return -1;
+    this.blockingIds.add(win.id);
+    this.syncMainBlocked();
+    return win.id;
+  }
+
+  unregisterBlocker(winOrId: BrowserWindow | number): void {
+    const id = typeof winOrId === "number" ? winOrId : winOrId.id;
+    if (this.blockingIds.delete(id)) this.syncMainBlocked();
+  }
+
+  private syncMainBlocked(): void {
+    const main = mainWindow.getWin();
+    if (!main || main.isDestroyed()) return;
+    const blocked = this.blockingIds.size > 0;
+    // 只用 modal 关系禁用父窗口并广播模糊状态；不手动 setEnabled，避免 Windows 产生仅在非前台才可见的延迟闪烁
+    if (!main.webContents.isDestroyed()) {
+      main.webContents.send("main-window:blocked", blocked);
+    }
+  }
+}
+
+export default new PopupWindows();

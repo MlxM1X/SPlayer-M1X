@@ -289,7 +289,7 @@ onBeforeUnmount(() => {
   position: absolute;
   bottom: 0;
   width: 100%;
-  height: 80px;
+  height: var(--ui-player-height);
   overflow: hidden;
   .control-content {
     width: 100%;
@@ -302,24 +302,23 @@ onBeforeUnmount(() => {
   .right {
     opacity: 1;
     height: 100%;
-    padding: 0 30px;
+    padding: 0 calc(30px * var(--ui-scale));
     transition: opacity 0.3s;
     :deep(.menu-icon) {
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 8px;
-      border-radius: 8px;
+      border-radius: var(--ui-radius-small);
       transition:
         background-color 0.3s,
         transform 0.3s;
-      cursor: pointer;
+      cursor: default;
       .n-icon {
-        font-size: 24px;
+        font-size: calc(24px * var(--ui-scale));
         color: rgb(var(--main-cover-color));
       }
       &:hover {
-        transform: scale(1.1);
         background-color: rgba(var(--main-cover-color), 0.14);
       }
       &:active {
@@ -343,6 +342,11 @@ onBeforeUnmount(() => {
         color: rgb(var(--main-cover-color));
         background-color: transparent !important;
         border-color: rgba(var(--main-cover-color), 0.1) !important;
+        &:hover {
+          color: #fff !important;
+          border-color: #fff !important;
+          box-shadow: inset 0 0 0 1px #fff;
+        }
       }
     }
   }
@@ -361,20 +365,19 @@ onBeforeUnmount(() => {
         display: flex;
         align-items: center;
         justify-content: center;
-        width: 38px;
-        height: 38px;
+        width: calc(38px * var(--ui-scale));
+        height: calc(38px * var(--ui-scale));
         border-radius: 50%;
         will-change: transform;
         transition:
           background-color 0.3s,
           transform 0.3s;
-        cursor: pointer;
+        cursor: default;
         margin: 0 4px;
         .n-icon {
           color: rgb(var(--main-cover-color));
         }
         &:hover {
-          transform: scale(1.1);
           background-color: rgba(var(--main-cover-color), 0.14);
         }
         &:active {
@@ -382,13 +385,13 @@ onBeforeUnmount(() => {
         }
       }
       .play-pause {
-        --n-width: 44px;
-        --n-height: 44px;
+        --n-width: calc(44px * var(--ui-scale));
+        --n-height: calc(44px * var(--ui-scale));
         --n-color: rgba(var(--main-cover-color), 0.14);
         --n-color-hover: rgba(var(--main-cover-color), 0.2);
         --n-color-focus: rgba(var(--main-cover-color), 0.2);
         --n-color-pressed: rgba(var(--main-cover-color), 0.12);
-        margin: 0 12px;
+        margin: 0 calc(12px * var(--ui-scale));
         transition:
           background-color 0.3s,
           transform 0.3s;
@@ -398,9 +401,6 @@ onBeforeUnmount(() => {
         }
         :deep(.n-base-loading) {
           color: rgb(var(--main-cover-color));
-        }
-        &:hover {
-          transform: scale(1.1);
         }
         &:active {
           transform: scale(1);
@@ -413,12 +413,12 @@ onBeforeUnmount(() => {
       align-items: center;
       width: 100%;
       max-width: 480px;
-      font-size: 12px;
+      font-size: calc(12px * var(--ui-scale));
       position: relative;
       .n-slider {
         margin: 6px 8px;
-        --n-handle-size: 12px;
-        --n-rail-height: 4px;
+        --n-handle-size: calc(12px * var(--ui-scale));
+        --n-rail-height: calc(4px * var(--ui-scale));
       }
       .time-container {
         position: relative;
@@ -433,7 +433,7 @@ onBeforeUnmount(() => {
           right: 0;
           white-space: nowrap;
           opacity: 0.6;
-          cursor: pointer;
+          cursor: default;
         }
 
         .automix-label {

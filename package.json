@@ -1,16 +1,23 @@
 {
-  "name": "splayer",
-  "productName": "SPlayer",
-  "desktopName": "top.imsyy.SPlayer",
+  "name": "splayer-m1x",
+  "productName": "SPlayer-M1X",
+  "desktopName": "com.morr1x.splayer-m1x",
   "version": "3.1.1",
   "packageManager": "pnpm@10.28.1",
-  "description": "A minimalist music player",
+  "description": "SPlayer-M1X - 基于 SPlayer 的本地改版音乐播放器",
   "main": "./out/main/index.js",
   "author": "imsyy",
-  "home": "https://imsyy.top",
-  "github": "https://github.com/SPlayer-Dev/SPlayer",
+  "contributors": [
+    {
+      "name": "Morr1X莫锂",
+      "url": "https://github.com/MlxM1X"
+    }
+  ],
+  "copyright": "Copyright © imsyy 2023; Modifications Copyright © 2026 Morr1X莫锂",
+  "home": "https://github.com/MlxM1X/Splayer-M1X",
+  "github": "https://github.com/MlxM1X/Splayer-M1X",
   "blog": "https://blog.imsyy.top",
-  "repository": "github:SPlayer-Dev/SPlayer",
+  "repository": "github:MlxM1X/Splayer-M1X",
   "license": "AGPL-3.0",
   "license-file": "LICENSE",
   "engines": {
@@ -27,7 +34,8 @@
     "typecheck": "pnpm typecheck:node && pnpm typecheck:web",
     "build:native": "tsx scripts/build-native.ts",
     "start": "electron-vite preview",
-    "dev": "pnpm build:native -- --dev && tsx scripts/dev.ts",
+    "dev": "tsx scripts/dev.ts",
+    "dev:rebuild": "pnpm build:native -- --dev && tsx scripts/dev.ts",
     "build": "rimraf dist && pnpm build:native && pnpm typecheck && electron-vite build",
     "postinstall": "electron-builder install-app-deps",
     "build:web": "pnpm build",

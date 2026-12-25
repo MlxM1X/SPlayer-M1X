@@ -1,3 +1,11 @@
+> [!IMPORTANT]
+>
+> # SPlayer-M1X 改版声明
+>
+> 本仓库是 [SPlayer](https://github.com/SPlayer-Dev/SPlayer) 的修改版，由 Morr1X莫锂（[@MlxM1X](https://github.com/MlxM1X)）维护。
+> 原作者 imsyy 及所有贡献者的版权、署名、许可信息和上游链接均予保留；本修改版继续按 **AGPL-3.0** 发布。
+> 修改范围、版权归属及分发时的源码提供义务见 [NOTICE.md](NOTICE.md)。项目仓库为 [MlxM1X/Splayer-M1X](https://github.com/MlxM1X/Splayer-M1X)（当前为私有仓库）。
+
 > [!CAUTION]
 >
 > # 本项目进入维护模式
@@ -8,8 +16,8 @@
 
 <div align="center">
 <img alt="logo" height="100" width="100" src="public/icons/favicon.png" />
-<h2> SPlayer </h2>
-<p> 一个简约的音乐播放器 </p>
+<h2> SPlayer-M1X </h2>
+<p> 基于 SPlayer 的简约音乐播放器改版 </p>
 
 [API Docs](https://splayer.imsyy.top/api.html) | [开发版](https://github.com/imsyy/SPlayer/actions) | [发行版](https://splayer.imsyy.top/download.html)
 

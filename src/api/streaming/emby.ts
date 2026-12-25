@@ -3,6 +3,7 @@
  * 基于 Jellyfin 实现，因为两者 API 高度兼容
  */
 
+import { APP_NAME } from "@shared";
 import { SongType } from "@/types/main";
 import type {
   StreamingServerConfig,
@@ -20,10 +21,10 @@ import type {
 const getHeaders = (config: StreamingServerConfig): HeadersInit => {
   // Emby 使用 X-Emby-Authorization 头
   const authParts = [
-    `MediaBrowser Client="SPlayer"`,
+    `MediaBrowser Client="${APP_NAME}"`,
     `Version="1.0.0"`,
-    `Device="SPlayer Web"`,
-    `DeviceId="splayer-web-client"`,
+    `Device="${APP_NAME} Web"`,
+    `DeviceId="splayer-m1x-web-client"`,
   ];
 
   if (config.accessToken) {
@@ -105,7 +106,7 @@ export const getAudioStreamUrl = (config: StreamingServerConfig, itemId: string)
   const baseUrl = config.url.endsWith("/") ? config.url.slice(0, -1) : config.url;
   const params = new URLSearchParams({
     UserId: config.userId || "",
-    DeviceId: "splayer-web-client",
+    DeviceId: "splayer-m1x-web-client",
     MaxStreamingBitrate: "140000000",
     Container: "opus,webm|opus,ts|mp3,aac,m4a|aac,m4b|aac,flac,webma,webm|webma,wav,ogg",
     TranscodingContainer: "ts",

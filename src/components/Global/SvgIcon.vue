@@ -1,10 +1,12 @@
 <template>
-  <n-icon v-if="name" :size="size" :color="color" :depth="depth" role="img" aria-hidden="true">
+  <n-icon v-if="name" :size="iconSize" :color="color" :depth="depth" role="img" aria-hidden="true">
     <div ref="svgContainer" :style="containerStyle" class="svg-container" v-html="svgContent"></div>
   </n-icon>
 </template>
 
 <script setup lang="ts">
+import { UI_TUNING } from "@/types/shared/ui";
+
 interface Props {
   name: string;
   size?: string | number;
@@ -14,6 +16,11 @@ interface Props {
 }
 
 const props = defineProps<Props>();
+
+// 图标与全站控件按同一密度缩放，外部传字符串时保留原值
+const iconSize = computed(() =>
+  typeof props.size === "number" ? +(props.size * UI_TUNING.scale).toFixed(2) : props.size,
+);
 
 /**
  * 使用 Vite 的 import.meta.glob 预读取所有图标

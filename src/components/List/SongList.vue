@@ -85,7 +85,7 @@
           <!-- 虚拟列表 -->
           <VirtualScroll
             ref="listRef"
-            :item-height="90"
+            :item-height="SONG_ITEM_HEIGHT"
             :item-fixed="true"
             :items="virtualListItems"
             :height="`calc(100% - 40px)`"
@@ -204,6 +204,7 @@ import { sortFieldOptions, sortOrderOptions } from "@/utils/meta";
 import { usePlayerController } from "@/core/player/PlayerController";
 import { useMobile } from "@/composables/useMobile";
 import { useDragSort } from "@/composables/List/useDragSort";
+import { UI_TUNING } from "@/types/shared/ui";
 import SongListMenu from "@/components/Menu/SongListMenu.vue";
 import MobileSongMenu from "@/components/Menu/MobileSongMenu.vue";
 import VirtualScroll from "@/components/UI/VirtualScroll.vue";
@@ -264,6 +265,8 @@ const emit = defineEmits<{
   // 拖拽重排序
   reorder: [fromIndex: number, toIndex: number];
 }>();
+
+const SONG_ITEM_HEIGHT = UI_TUNING.songRowHeight;
 
 const musicStore = useMusicStore();
 const statusStore = useStatusStore();
@@ -457,7 +460,7 @@ const onScroll = (e: Event) => {
   const target = e.target as HTMLElement;
   const top = target.scrollTop;
   scrollTop.value = top;
-  scrollIndex.value = Math.floor(top / 90);
+  scrollIndex.value = Math.floor(top / SONG_ITEM_HEIGHT);
 
   // 触底检测
   const scrollHeight = target.scrollHeight;
@@ -556,7 +559,7 @@ onBeforeUnmount(() => {
 <style lang="scss" scoped>
 .song-list {
   height: 100%;
-  border-radius: 12px 0 0 12px;
+  border-radius: var(--ui-radius-large) 0 0 var(--ui-radius-large);
   overflow: hidden;
   // 离场时脱离文档流，避免新旧内容同时存在时布局跳动
   &.fade-leave-active {
@@ -564,10 +567,6 @@ onBeforeUnmount(() => {
     left: 0;
     right: 0;
     pointer-events: none;
-  }
-  .song-card {
-    padding-bottom: 12px;
-    // padding-right: 4px;
   }
   // 悬浮顶栏
   .list-header {
@@ -600,7 +599,7 @@ onBeforeUnmount(() => {
       display: flex;
       align-items: center;
       padding: 4px 20px 4px 0;
-      cursor: pointer;
+      cursor: default;
       .sort {
         margin-left: 6px;
         &::after {
@@ -619,7 +618,7 @@ onBeforeUnmount(() => {
           left: -8px;
           width: 100%;
           height: 100%;
-          border-radius: 8px;
+          border-radius: var(--ui-radius-large);
           background-color: rgba(var(--primary), 0.08);
           transition: opacity 0.3s;
         }
@@ -682,7 +681,7 @@ onBeforeUnmount(() => {
     }
     .n-divider {
       margin: 0;
-      font-size: 14px;
+      font-size: calc(14px * var(--ui-scale));
       opacity: 0.6;
     }
   }
@@ -690,9 +689,9 @@ onBeforeUnmount(() => {
   &.loading {
     margin-top: 20px;
     :deep(.n-skeleton) {
-      height: 72px;
-      margin-bottom: 12px;
-      border-radius: 12px;
+      height: var(--ui-song-row-height);
+      margin-bottom: 0;
+      border-radius: var(--ui-radius-small);
     }
   }
   // 空列表
@@ -781,7 +780,7 @@ onBeforeUnmount(() => {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: 14px;
+  font-size: calc(14px * var(--ui-scale));
   font-weight: 500;
   color: rgba(var(--text-color), 0.3);
 }
@@ -793,7 +792,7 @@ onBeforeUnmount(() => {
     display: flex;
     flex-direction: column;
     .label {
-      font-size: 12px;
+      font-size: calc(12px * var(--ui-scale));
       opacity: 0.6;
       margin-bottom: 8px;
       padding-left: 4px;
@@ -801,9 +800,9 @@ onBeforeUnmount(() => {
     .n-radio-group {
       width: 120px;
       .n-radio {
-        --n-font-size: 13px;
+        --n-font-size: calc(13px * var(--ui-scale));
         padding: 4px 8px;
-        border-radius: 4px;
+        border-radius: var(--ui-radius-small);
         transition: background-color 0.3s;
         &:hover {
           background-color: var(--n-color-target);

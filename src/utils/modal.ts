@@ -6,9 +6,35 @@ import { isArray, isFunction } from "lodash-es";
 import { useDataStore, useSettingStore } from "@/stores";
 import router from "@/router";
 import type { StreamingServerConfig as StreamingServerConfigType } from "@/types/streaming";
+import { isElectron } from "./env";
 
 // 单例弹窗管理：跟踪已打开的弹窗类型
 const openedModals = new Set<string>();
+let pendingLoginSuccess: (() => void) | undefined;
+
+// Electron 中设置相关的弹窗和登录等改在独立原生窗口显示
+const openPopupWindow = (key: string, payload?: unknown): boolean => {
+  if (!isElectron) return false;
+  window.electron.ipcRenderer.send("popup-window:open", key, payload);
+  return true;
+};
+
+if (
+  isElectron &&
+  !location.hash.includes("popup-window") &&
+  !location.hash.includes("settings-window")
+) {
+  window.electron.ipcRenderer.on("popup-window:event", (_event, key: string, eventName: string) => {
+    if (key !== "login") return;
+    if (eventName === "success") {
+      const callback = pendingLoginSuccess;
+      pendingLoginSuccess = undefined;
+      callback?.();
+    } else if (eventName === "close") {
+      pendingLoginSuccess = undefined;
+    }
+  });
+}
 
 /**
  * 检查弹窗是否已打开，若已打开则显示提示
@@ -44,6 +70,7 @@ export const openUserAgreement = async () => {
   const needReAgree = settingStore.userAgreementVersion !== CURRENT_AGREEMENT_VERSION;
   // 如果已经同意了当前版本，则不需要再弹窗
   if (!needReAgree) return;
+  if (openPopupWindow("user-agreement")) return;
   const { default: UserAgreement } = await import("@/components/Modal/UserAgreement.vue");
   const modal = window.$modal.create({
     preset: "card",
@@ -70,6 +97,7 @@ export const openUserAgreement = async () => {
 
 /** 打开歌单界面配置弹窗 */
 export const openPlaylistPageManager = async () => {
+  if (openPopupWindow("playlist-page-manager")) return;
   const { default: PlaylistPageManager } =
     await import("@/components/Modal/Setting/PlaylistPageManager.vue");
   window.$modal.create({
@@ -86,6 +114,7 @@ export const openPlaylistPageManager = async () => {
 
 /** 打开全屏播放器配置弹窗 */
 export const openFullscreenPlayerManager = async () => {
+  if (openPopupWindow("fullscreen-player-manager")) return;
   const { default: FullscreenPlayerManager } =
     await import("@/components/Modal/Setting/FullscreenPlayerManager.vue");
   window.$modal.create({
@@ -102,6 +131,7 @@ export const openFullscreenPlayerManager = async () => {
 
 /** 打开右键菜单配置弹窗 */
 export const openContextMenuManager = async () => {
+  if (openPopupWindow("context-menu-manager")) return;
   const { default: ContextMenuManager } =
     await import("@/components/Modal/Setting/ContextMenuManager.vue");
   window.$modal.create({
@@ -124,6 +154,11 @@ export const openUserLogin = async (
   disableUid: boolean = false,
 ) => {
   if (showTip) window.$message.warning("请登录后使用");
+  if (isElectron) {
+    pendingLoginSuccess = onSuccess;
+    openPopupWindow("login", { force, disableUid });
+    return;
+  }
   const { default: Login } = await import("@/components/Modal/Login/Login.vue");
   const modal = window.$modal.create({
     preset: "card",
@@ -334,6 +369,11 @@ export const openDownloadSongs = async (songs: SongType[]): Promise<void> => {
 
 // 打开设置
 export const openSetting = async (type: SettingType = "general", scrollTo?: string) => {
+  // Electron 中设置是独立的原生窗口，由主进程负责显示和复用
+  if (isElectron) {
+    window.electron.ipcRenderer.send("open-setting", type, scrollTo);
+    return;
+  }
   if (isModalOpen("setting", "设置页面已打开")) return;
   setModalOpen("setting");
   const { default: MainSetting } = await import("@/components/Setting/MainSetting.vue");
@@ -455,6 +495,7 @@ export const openDescModal = (content: string, title: string = "歌单简介") =
 
 /** 打开音源管理弹窗 */
 export const openSongUnlockManager = async () => {
+  if (openPopupWindow("song-unlock-manager")) return;
   const { default: SongUnlockManager } =
     await import("@/components/Modal/Setting/SongUnlockManager.vue");
   window.$modal.create({
@@ -471,6 +512,7 @@ export const openSongUnlockManager = async () => {
 
 /** 打开侧边栏显示管理弹窗 */
 export const openSidebarHideManager = async () => {
+  if (openPopupWindow("sidebar-hide-manager")) return;
   const { default: SidebarHideManager } =
     await import("@/components/Modal/Setting/SidebarHideManager.vue");
   window.$modal.create({
@@ -487,6 +529,7 @@ export const openSidebarHideManager = async () => {
 
 /** 打开封面显示配置弹窗 */
 export const openCoverManager = async () => {
+  if (openPopupWindow("cover-manager")) return;
   const { default: CoverManager } = await import("@/components/Modal/Setting/CoverManager.vue");
   window.$modal.create({
     preset: "card",
@@ -502,6 +545,7 @@ export const openCoverManager = async () => {
 
 /** 打开首页栏目配置弹窗 */
 export const openHomePageSectionManager = async () => {
+  if (openPopupWindow("home-page-section-manager")) return;
   const { default: HomePageSectionManager } =
     await import("@/components/Modal/Setting/HomePageSectionManager.vue");
   window.$modal.create({
@@ -553,6 +597,7 @@ export const openCopySongInfo = async (songId: number) => {
 
 /** 打开 AMLL 服务器配置弹窗 */
 export const openAMLLServer = async () => {
+  if (openPopupWindow("amll-server")) return;
   const { default: AMLLServer } = await import("@/components/Modal/Setting/AMLLServer.vue");
   const modal = window.$modal.create({
     preset: "card",
@@ -570,6 +615,7 @@ export const openAMLLServer = async () => {
 
 /** 打开字体管理弹窗 */
 export const openFontManager = async () => {
+  if (openPopupWindow("font-manager")) return;
   const { default: FontManager } = await import("@/components/Modal/Setting/FontManager.vue");
   window.$modal.create({
     preset: "card",
@@ -585,6 +631,7 @@ export const openFontManager = async () => {
 
 /** 打开自定义代码弹窗 */
 export const openCustomCode = async () => {
+  if (openPopupWindow("custom-code")) return;
   const { default: CustomCode } = await import("@/components/Modal/Setting/CustomCode.vue");
   window.$modal.create({
     preset: "card",
@@ -632,6 +679,7 @@ export const openStreamingServerConfig = async (
 
 /** 打开主题配置弹窗 */
 export const openThemeConfig = async () => {
+  if (openPopupWindow("theme-config")) return;
   if (isModalOpen("themeConfig", "主题配置已打开")) return;
   setModalOpen("themeConfig");
   const { default: ThemeConfig } = await import("@/components/Modal/ThemeConfig.vue");
@@ -672,6 +720,7 @@ export const openScalingModal = async () => {
 
 /** 打开本地音乐目录管理弹窗 */
 export const openLocalMusicDirectoryModal = async () => {
+  if (openPopupWindow("local-music-directory")) return;
   const { default: LocalMusicDirectory } =
     await import("@/components/Modal/Setting/LocalMusicDirectory.vue");
   window.$modal.create({
@@ -690,6 +739,7 @@ export const openLocalMusicDirectoryModal = async () => {
 
 /** 打开歌词排除弹窗 */
 export const openExcludeLyric = async () => {
+  if (openPopupWindow("exclude-lyric")) return;
   const { default: ExcludeLyrics } = await import("@/components/Modal/Setting/ExcludeLyrics.vue");
   const modal = window.$modal.create({
     preset: "card",
@@ -707,6 +757,7 @@ export const openExcludeLyric = async () => {
 
 /** 打开评论排除弹窗 */
 export const openExcludeComment = async () => {
+  if (openPopupWindow("exclude-comment")) return;
   const { default: ExcludeComment } = await import("@/components/Modal/Setting/ExcludeComment.vue");
   const modal = window.$modal.create({
     preset: "card",

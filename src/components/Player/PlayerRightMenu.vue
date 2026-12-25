@@ -220,17 +220,16 @@ watch([() => dataStore.userData.vipType, () => settingStore.disableAiAudio], asy
     align-items: center;
     justify-content: center;
     padding: 8px;
-    border-radius: 8px;
+    border-radius: var(--ui-radius-small);
     transition:
       background-color 0.3s,
       transform 0.3s;
-    cursor: pointer;
+    cursor: default;
     .n-icon {
-      font-size: 22px;
+      font-size: calc(22px * var(--ui-scale));
       color: var(--primary-hex);
     }
     &:hover {
-      transform: scale(1.1);
       background-color: rgba(var(--primary), 0.28);
     }
     &:active {
@@ -240,16 +239,23 @@ watch([() => dataStore.userData.vipType, () => settingStore.disableAiAudio], asy
   :deep(.n-badge-sup) {
     background-color: rgba(var(--primary), 0.28);
     backdrop-filter: blur(20px);
-    // font-size: 10px;
+    // font-size: calc(10px * var(--ui-scale));
     .n-base-slot-machine {
       color: var(--primary-hex);
     }
   }
   .quality-tag {
-    height: 26px;
+    height: calc(26px * var(--ui-scale));
     padding: 0 8px;
-    border-radius: 8px;
-    cursor: pointer;
+    border-radius: var(--ui-radius-small);
+    cursor: default;
+    transition:
+      color 0.15s,
+      border-color 0.15s;
+    &:hover {
+      color: #fff !important;
+      border-color: #fff !important;
+    }
   }
   @media (max-width: 810px) {
     .hidden {
@@ -259,11 +265,11 @@ watch([() => dataStore.userData.vipType, () => settingStore.disableAiAudio], asy
 }
 .quality-title {
   .title {
-    font-size: 14px;
+    font-size: calc(14px * var(--ui-scale));
     line-height: normal;
   }
   .tip {
-    font-size: 12px;
+    font-size: calc(12px * var(--ui-scale));
     opacity: 0.6;
   }
 }
@@ -276,7 +282,7 @@ watch([() => dataStore.userData.vipType, () => settingStore.disableAiAudio], asy
   align-items: center;
   .slider-num {
     margin-top: 8px;
-    font-size: 13px;
+    font-size: calc(13px * var(--ui-scale));
     white-space: nowrap;
   }
 }

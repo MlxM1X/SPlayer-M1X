@@ -201,9 +201,9 @@ onMounted(() => {
   min-height: 140px;
   margin-top: 8px;
   .n-tag {
-    font-size: 14px;
+    font-size: calc(14px * var(--ui-scale));
     .n-icon {
-      font-size: 16px;
+      font-size: calc(16px * var(--ui-scale));
       margin-left: 4px;
     }
   }

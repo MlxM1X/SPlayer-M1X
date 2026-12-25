@@ -3,6 +3,7 @@
  * 适用于 Navidrome、OpenSubsonic 和其他兼容 Subsonic API 的服务器
  */
 
+import { APP_NAME } from "@shared";
 import { SongType, QualityType } from "@/types/main";
 import type {
   StreamingServerConfig,
@@ -42,7 +43,7 @@ const getAuthParams = (config: StreamingServerConfig): URLSearchParams => {
     t: token,
     s: salt,
     v: "1.16.1",
-    c: "SPlayer",
+    c: APP_NAME,
     f: "json",
   });
 };

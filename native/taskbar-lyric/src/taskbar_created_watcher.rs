@@ -30,7 +30,7 @@ static GLOBAL_CALLBACK: LazyLock<Mutex<Option<Arc<TaskbarCreatedCallback>>>> =
 static TASKBAR_CREATED_MSG: LazyLock<u32> =
     LazyLock::new(|| unsafe { RegisterWindowMessageW(w!("TaskbarCreated")) });
 
-const WINDOW_CLASS: PCWSTR = w!("SPlayerTaskbarCreatedWatcher");
+const WINDOW_CLASS: PCWSTR = w!("SPlayerM1XTaskbarCreatedWatcher");
 
 unsafe extern "system" fn window_proc(
     hwnd: HWND,
@@ -90,7 +90,7 @@ impl TaskbarCreatedWatcher {
             let hwnd = CreateWindowExW(
                 WINDOW_EX_STYLE::default(),
                 WINDOW_CLASS,
-                w!("SPlayer Taskbar Watcher"),
+                w!("SPlayer-M1X Taskbar Watcher"),
                 WS_OVERLAPPED,
                 CW_USEDEFAULT,
                 CW_USEDEFAULT,

@@ -258,7 +258,7 @@ onMounted(() => {
   flex-direction: column;
   width: 100%;
   .divider {
-    font-size: 14px;
+    font-size: calc(14px * var(--ui-scale));
     margin: 16px 0 12px 0;
   }
 }

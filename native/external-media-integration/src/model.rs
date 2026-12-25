@@ -193,7 +193,7 @@ pub struct PlayModePayload {
 #[napi(string_enum)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum DiscordDisplayMode {
-    /// Listening to SPlayer
+    /// Listening to SPlayer-M1X
     Name,
     /// Listening to Rick Astley
     State,

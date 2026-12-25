@@ -342,8 +342,8 @@ async fn run_mpris_loop(mut rx: UnboundedReceiver<MprisCommand>) -> Result<()> {
         .minimum_rate(0.2)
         .maximum_rate(2.0)
         .playback_status(MprisPlaybackStatus::Stopped)
-        .identity("SPlayer")
-        .desktop_entry("top.imsyy.SPlayer")
+        .identity("SPlayer-M1X")
+        .desktop_entry("com.morr1x.splayer-m1x")
         .build()
         .await
         .map_err(|e| anyhow::anyhow!("MPRIS Player 初始化失败: {e}"))?;

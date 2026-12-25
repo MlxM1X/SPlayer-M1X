@@ -303,10 +303,10 @@ onBeforeUnmount(() => {
     align-items: center;
     pointer-events: none;
     .lrc {
-      font-size: 18px;
+      font-size: calc(18px * var(--ui-scale));
     }
     .lrc-tran {
-      font-size: 14px;
+      font-size: calc(14px * var(--ui-scale));
       opacity: 0.6;
     }
   }

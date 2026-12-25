@@ -266,12 +266,11 @@ const getListData = async (id: number | string): Promise<SongType[]> => {
   .cover-item {
     position: relative;
     height: auto;
-    border-radius: 16px;
+    border-radius: var(--ui-radius-large);
     z-index: 0;
-    transition:
-      background-color 0.3s,
-      transform 0.3s;
-    cursor: pointer;
+    // 卡片本身不参与悬停过渡，只保留描述和播放按钮的动画
+    transition: none;
+    cursor: default;
     .cover {
       position: relative;
       display: flex;
@@ -279,7 +278,7 @@ const getListData = async (id: number | string): Promise<SongType[]> => {
       justify-content: center;
       width: 100%;
       aspect-ratio: 1 / 1;
-      border-radius: 16px;
+      border-radius: var(--ui-radius-large);
       overflow: hidden;
       box-shadow: 0px 0px 4px 2px rgba(0, 0, 0, 0.1);
       transition:
@@ -292,9 +291,7 @@ const getListData = async (id: number | string): Promise<SongType[]> => {
         transition: opacity 0.35s ease-in-out;
       }
       .cover-img {
-        transition:
-          filter 0.3s,
-          transform 0.3s;
+        transition: none;
       }
       .cover-mask {
         position: absolute;
@@ -315,7 +312,7 @@ const getListData = async (id: number | string): Promise<SongType[]> => {
         z-index: 2;
         .n-icon {
           color: #fff;
-          font-size: 16px;
+          font-size: calc(16px * var(--ui-scale));
           margin-right: 4px;
         }
       }
@@ -364,15 +361,15 @@ const getListData = async (id: number | string): Promise<SongType[]> => {
       flex-direction: column;
       padding: 12px;
       .name {
-        font-size: 16px;
+        font-size: calc(16px * var(--ui-scale));
         line-clamp: 2;
         -webkit-line-clamp: 2;
       }
       .tip {
-        font-size: 13px;
+        font-size: calc(13px * var(--ui-scale));
       }
       .meta {
-        font-size: 13px;
+        font-size: calc(13px * var(--ui-scale));
         .count {
           &::after {
             content: "·";
@@ -382,12 +379,12 @@ const getListData = async (id: number | string): Promise<SongType[]> => {
       }
       .artists {
         margin-top: 2px;
-        font-size: 13px;
+        font-size: calc(13px * var(--ui-scale));
         .ar {
           display: inline-flex;
           transition: opacity 0.3s;
           opacity: 0.6;
-          cursor: pointer;
+          cursor: default;
           &::after {
             content: "/";
             margin: 0 4px;
@@ -409,11 +406,10 @@ const getListData = async (id: number | string): Promise<SongType[]> => {
       }
     }
     &:hover {
-      background-color: rgba(var(--primary), 0.12);
+      background-color: var(--ui-hover-card);
       .cover {
         .cover-img {
-          transform: scale(1.1);
-          filter: brightness(0.8);
+          filter: brightness(1.12);
         }
         .description {
           transform: translateY(0);
@@ -436,7 +432,7 @@ const getListData = async (id: number | string): Promise<SongType[]> => {
         height: 100%;
         justify-content: center;
         .name {
-          font-size: 18px;
+          font-size: calc(18px * var(--ui-scale));
           font-weight: bold;
         }
       }

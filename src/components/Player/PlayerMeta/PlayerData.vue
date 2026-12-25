@@ -301,19 +301,19 @@ const jumpToRadio = debounce(
     align-items: center;
     margin-left: 4px;
     .name-text {
-      font-size: 26px;
+      font-size: calc(26px * var(--ui-scale));
       font-weight: bold;
     }
     .n-icon {
       margin-left: 12px;
       transform: translateY(1px);
-      cursor: pointer;
+      cursor: default;
     }
   }
   .alia {
     margin: 6px 0 6px 4px;
     opacity: 0.6;
-    font-size: 18px;
+    font-size: calc(18px * var(--ui-scale));
     line-clamp: 1;
     -webkit-line-clamp: 1;
   }
@@ -331,11 +331,11 @@ const jumpToRadio = debounce(
       overflow: hidden;
       word-break: break-all;
       .ar {
-        font-size: 16px;
+        font-size: calc(16px * var(--ui-scale));
         opacity: 0.7;
         display: inline-flex;
         transition: opacity 0.3s;
-        cursor: pointer;
+        cursor: default;
         &::after {
           content: "/";
           margin: 0 4px;
@@ -354,7 +354,7 @@ const jumpToRadio = debounce(
   }
   .album,
   .dj {
-    font-size: 16px;
+    font-size: calc(16px * var(--ui-scale));
     display: flex;
     align-items: center;
     .n-icon {
@@ -365,7 +365,7 @@ const jumpToRadio = debounce(
       transition: opacity 0.3s;
       line-clamp: 1;
       -webkit-line-clamp: 1;
-      cursor: pointer;
+      cursor: default;
       &:hover {
         opacity: 1;
       }
@@ -375,12 +375,12 @@ const jumpToRadio = debounce(
     padding: 4px 4px;
     opacity: 0.6;
     .meta-item {
-      font-size: 12px;
-      border-radius: 8px;
+      font-size: calc(12px * var(--ui-scale));
+      border-radius: var(--ui-radius-large);
       padding: 2px 6px;
       border: 1px solid rgba(var(--main-cover-color), 0.6);
       &.clickable {
-        cursor: pointer;
+        cursor: default;
         transition: all 0.2s ease;
         &:hover {
           background-color: rgba(var(--main-cover-color), 0.08);
@@ -398,7 +398,7 @@ const jumpToRadio = debounce(
     padding: 0 80px 0 24px;
     .name {
       .name-text {
-        font-size: 30px;
+        font-size: calc(30px * var(--ui-scale));
       }
       .extra-info {
         position: absolute;
@@ -437,7 +437,7 @@ const jumpToRadio = debounce(
 .player-tip {
   max-width: 240px;
   padding: 12px 20px;
-  border-radius: 12px;
+  border-radius: var(--ui-radius-large);
   color: rgb(var(--main-cover-color));
   background-color: rgba(var(--main-cover-color), 0.18);
   backdrop-filter: blur(10px);

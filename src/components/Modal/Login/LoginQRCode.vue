@@ -150,7 +150,7 @@ onBeforeUnmount(pauseCheck);
     margin: 20px 0;
     width: 180px;
     height: 180px;
-    border-radius: 12px;
+    border-radius: var(--ui-radius-large);
     overflow: hidden;
     .qr {
       position: relative;

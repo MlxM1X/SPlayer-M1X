@@ -167,6 +167,15 @@ const initIpc = () => {
       statusStore.updateInfo = null;
       window.$message.success("当前已是最新版本");
     });
+    // 私有更新仓库未配置令牌
+    window.electron.ipcRenderer.on("update-private-repository", () => {
+      closeUpdateStatus();
+      statusStore.updateAvailable = false;
+      statusStore.updateInfo = null;
+      window.$message.info(
+        "当前更新源为私有仓库，请配置 GH_TOKEN 或 GITHUB_TOKEN，或将仓库公开后再检查更新",
+      );
+    });
     // 有更新
     window.electron.ipcRenderer.on("update-available", (_, info) => {
       closeUpdateStatus();

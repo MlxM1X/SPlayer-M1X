@@ -93,8 +93,8 @@ onMounted(getTopPlaylistData);
   }
   .loading {
     height: 160px;
-    border-radius: 12px;
-    cursor: pointer;
+    border-radius: var(--ui-radius-large);
+    cursor: default;
     :deep(.n-card__content) {
       display: flex;
       height: 100%;
@@ -103,7 +103,7 @@ onMounted(getTopPlaylistData);
     .cover {
       height: 100%;
       width: auto;
-      border-radius: 8px;
+      border-radius: var(--ui-radius-large);
       aspect-ratio: 1/1;
       margin-right: 20px;
     }

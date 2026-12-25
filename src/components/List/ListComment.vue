@@ -177,16 +177,16 @@ watch(
   .title {
     display: flex;
     align-items: center;
-    font-size: 18px;
+    font-size: calc(18px * var(--ui-scale));
     font-weight: bold;
     margin-bottom: 12px;
     .n-icon {
       margin-right: 8px;
-      font-size: 20px;
+      font-size: calc(20px * var(--ui-scale));
     }
     .count {
       margin-left: 6px;
-      font-size: 13px;
+      font-size: calc(13px * var(--ui-scale));
       font-weight: normal;
       opacity: 0.6;
     }

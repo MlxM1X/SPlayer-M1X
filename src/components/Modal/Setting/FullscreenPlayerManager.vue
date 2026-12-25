@@ -66,7 +66,7 @@ const updateSetting = (key: FullscreenPlayerElementKey, val: boolean) => {
   }
   &::-webkit-scrollbar-thumb {
     background-color: rgba(128, 128, 128, 0.3);
-    border-radius: 3px;
+    border-radius: var(--ui-radius-small);
     &:hover {
       background-color: rgba(128, 128, 128, 0.5);
     }
@@ -81,9 +81,9 @@ const updateSetting = (key: FullscreenPlayerElementKey, val: boolean) => {
   flex-direction: column;
   gap: 12px;
   .item {
-    border-radius: 8px;
+    border-radius: var(--ui-radius-large);
     .name {
-      font-size: 16px;
+      font-size: calc(16px * var(--ui-scale));
       line-height: normal;
     }
     .n-switch {

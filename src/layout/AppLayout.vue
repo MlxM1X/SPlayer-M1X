@@ -56,7 +56,9 @@
         id="main-sider"
         :style="{
           height:
-            musicStore.isHasPlayer && statusStore.showPlayBar ? 'calc(100vh - 80px)' : '100vh',
+            musicStore.isHasPlayer && statusStore.showPlayBar
+              ? 'calc(100vh - var(--ui-player-height))'
+              : '100vh',
         }"
         :content-style="{
           overflow: 'hidden',
@@ -65,8 +67,8 @@
         }"
         :native-scrollbar="false"
         :collapsed="statusStore.menuCollapsed"
-        :collapsed-width="64"
-        :width="240"
+        :collapsed-width="scaled(64)"
+        :width="scaled(240)"
         collapse-mode="width"
         show-trigger="bar"
         bordered
@@ -89,7 +91,7 @@
             display: 'grid',
             gridTemplateRows: '1fr',
             minHeight: '100%',
-            padding: isMobile ? '0 16px' : '0 24px',
+            padding: `0 ${scaled(isMobile ? 16 : 24)}px`,
           }"
           position="absolute"
           embedded
@@ -104,7 +106,7 @@
             </Transition>
           </RouterView>
           <!-- 回顶 -->
-          <n-back-top :right="40" :bottom="120">
+          <n-back-top :right="scaled(40)" :bottom="scaled(120)">
             <SvgIcon :size="22" name="Up" />
           </n-back-top>
         </n-layout>
@@ -127,6 +129,9 @@ import { useBlobURLManager } from "@/core/resource/BlobURLManager";
 import { isElectron } from "@/utils/env";
 import { useMobile } from "@/composables/useMobile";
 import { useInit } from "@/composables/useInit";
+import { UI_TUNING } from "@/types/shared/ui";
+
+const scaled = (value: number) => Math.round(value * UI_TUNING.scale);
 
 const musicStore = useMusicStore();
 const statusStore = useStatusStore();
@@ -228,7 +233,7 @@ onMounted(() => {
     background-color: rgba(var(--background));
   }
   #main-content {
-    top: 70px;
+    top: var(--ui-nav-height);
     background-color: transparent;
     transition: bottom 0.3s;
     .router-view {
@@ -243,7 +248,7 @@ onMounted(() => {
   }
   &.show-player {
     #main-content {
-      bottom: 80px;
+      bottom: var(--ui-player-height);
     }
   }
   &.show-full-player {

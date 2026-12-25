@@ -33,7 +33,10 @@
               </n-radio>
             </n-flex>
           </n-radio-group>
-          <n-text depth="3" style="font-size: 12px; margin-top: 10px; display: block">
+          <n-text
+            depth="3"
+            style="font-size: calc(12px * var(--ui-scale)); margin-top: 10px; display: block"
+          >
             注意：如果歌曲没有对应的音质，将自动下载最高可用音质
           </n-text>
         </n-collapse-item>
@@ -54,7 +57,10 @@
         </n-collapse-item>
       </n-collapse>
       <template v-if="isBatch">
-        <n-text depth="3" style="font-size: 12px; margin-top: 12px; display: block">
+        <n-text
+          depth="3"
+          style="font-size: calc(12px * var(--ui-scale)); margin-top: 12px; display: block"
+        >
           已选择 {{ songs.length }} 首歌曲，将添加到下载队列
         </n-text>
       </template>

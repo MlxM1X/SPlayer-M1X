@@ -11,6 +11,12 @@
   }
 }
 
+// 阻塞窗口打开时主窗口失焦模糊且不可点击
+html.window-blocked #app {
+  filter: blur(8px);
+  pointer-events: none;
+}
+
 :root {
   // 图片模式
   &.image {
@@ -106,7 +112,7 @@ audio {
 // tabs
 .n-tabs {
   width: 100%;
-  --n-tab-border-radius: 6px !important;
+  --n-tab-border-radius: var(--ui-radius-small) !important;
   .n-tabs-nav {
     position: relative;
   }
@@ -126,7 +132,7 @@ audio {
 // modal
 .n-modal {
   max-width: calc(100vw - 40px);
-  border-radius: 8px;
+  border-radius: var(--ui-radius-large);
 }
 .n-modal-mask {
   backdrop-filter: blur(16px);
@@ -142,11 +148,23 @@ audio {
 
 // dropdown
 .n-dropdown {
-  --n-border-radius: 8px !important;
+  --n-border-radius: var(--ui-radius-small) !important;
+}
+
+// 仅右键菜单（歌曲/歌单/搜索框历史）缩减菜单项高度，普通下拉弹窗保持原尺寸
+.n-dropdown.song-list-menu,
+.n-dropdown.search-inp-menu {
+  // Naive 在根节点以内联样式写 --n-option-height，必须用 important 覆盖
+  --n-option-height: var(--ui-context-option-height-medium) !important;
+}
+
+.n-dropdown.song-list-menu {
+  // 歌曲右键菜单显式使用 size="large"
+  --n-option-height: var(--ui-context-option-height-large) !important;
 }
 
 .n-popselect-menu {
-  --n-border-radius: 8px !important;
+  --n-border-radius: var(--ui-radius-small) !important;
 }
 
 // n-message
@@ -154,7 +172,7 @@ audio {
   bottom: 90px !important;
   .n-message-wrapper {
     .n-message {
-      border-radius: 12px;
+      border-radius: var(--ui-radius-large);
     }
   }
 }
@@ -166,10 +184,10 @@ audio {
   // }
   .n-slider-handle {
     transition:
-      opacity 0.3s var(--n-bezier),
-      box-shadow 0.2s var(--n-bezier),
-      transform 0.3s var(--n-bezier),
-      background-color 0.3s var(--n-bezier) !important;
+      opacity var(--ui-hover-duration) var(--n-bezier),
+      box-shadow var(--ui-hover-duration) var(--n-bezier),
+      transform var(--ui-hover-duration) var(--n-bezier),
+      background-color var(--ui-hover-duration) var(--n-bezier) !important;
   }
 }
 .n-slider-handle-indicator {
@@ -178,7 +196,7 @@ audio {
 
 // popover
 .n-popover {
-  border-radius: 8px !important;
+  border-radius: var(--ui-radius-large) !important;
   backdrop-filter: blur(20px);
   overflow: hidden;
   // &:not(.n-popover--raw) {
@@ -207,8 +225,8 @@ audio {
   .n-scrollbar-rail__scrollbar {
     right: 0;
     transition:
-      width 0.3s,
-      background-color 0.2s var(--n-scrollbar-bezier) !important;
+      width var(--ui-hover-duration),
+      background-color var(--ui-hover-duration) var(--n-scrollbar-bezier) !important;
     &:hover {
       width: 8px;
     }
@@ -231,7 +249,7 @@ audio {
     justify-content: center;
     width: 100%;
     height: 100%;
-    border-radius: 8px;
+    border-radius: var(--ui-radius-large);
     .loading-img {
       position: absolute;
       top: 0;
@@ -289,15 +307,15 @@ audio {
 
 // alert
 .n-alert {
-  --n-border-radius: 8px !important;
+  --n-border-radius: var(--ui-radius-large) !important;
 }
 
 // tag
 // .n-tag {
-//   font-size: 13px;
+//   font-size: calc(13px * var(--ui-scale));
 //   padding: 0 16px;
 //   line-height: 0;
-//   cursor: pointer;
+//   cursor: default;
 //   transition:
 //     transform 0.3s,
 //     background-color 0.3s,
@@ -343,7 +361,7 @@ audio {
   --fgColor-default: var(--n-text-color) !important;
   margin-top: 12px !important;
   padding: 20px;
-  border-radius: 8px;
+  border-radius: var(--ui-radius-large);
 }
 
 // 列表页通用样式
@@ -357,7 +375,7 @@ audio {
   .list-comment,
   .loading,
   .n-empty {
-    padding-top: 240px;
+    padding-top: calc(240px * var(--ui-scale));
     transition:
       padding 0.3s,
       opacity 0.3s;
@@ -367,7 +385,7 @@ audio {
     & ~ .list-comment,
     & ~ .loading,
     & ~ .n-empty {
-      padding-top: 120px;
+      padding-top: calc(120px * var(--ui-scale));
     }
   }
   @media (max-width: 768px) {
@@ -375,14 +393,14 @@ audio {
     .list-comment,
     .loading,
     .n-empty {
-      padding-top: 180px;
+      padding-top: calc(180px * var(--ui-scale));
     }
     .list-detail.small {
       & ~ .song-list,
       & ~ .list-comment,
       & ~ .loading,
       & ~ .n-empty {
-        padding-top: 100px;
+        padding-top: calc(100px * var(--ui-scale));
       }
     }
   }

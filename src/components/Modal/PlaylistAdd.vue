@@ -188,14 +188,14 @@ const addToLocalPlaylist = debounce(
 <style lang="scss" scoped>
 .playlists-list {
   .playlist {
-    border-radius: 8px;
+    border-radius: var(--ui-radius-large);
     :deep(.n-list-item__prefix) {
       display: flex;
       align-items: center;
       justify-content: center;
       min-width: 50px;
       height: 50px;
-      border-radius: 8px;
+      border-radius: var(--ui-radius-large);
       background-color: var(--n-border-color);
       overflow: hidden;
       transition: background-color 0.3s;

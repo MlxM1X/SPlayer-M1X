@@ -343,7 +343,7 @@ const activeActions = computed(() => {
 <style scoped lang="scss">
 .setting-item-wrapper {
   width: 100%;
-  margin-bottom: 12px;
+  margin-bottom: 6px;
   transition: margin 0.3s;
   &:last-child {
     margin-bottom: 0;
@@ -359,7 +359,7 @@ const activeActions = computed(() => {
 }
 .set-item {
   width: 100%;
-  border-radius: 8px;
+  border-radius: var(--ui-radius-large);
   overflow: hidden;
   position: relative;
   &::after {

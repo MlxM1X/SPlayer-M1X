@@ -1,4 +1,5 @@
 import { is } from "@electron-toolkit/utils";
+import { APP_NAME } from "@shared";
 import { app } from "electron";
 
 /**
@@ -24,7 +25,7 @@ export const appVersion = app.getVersion();
  * 程序名称
  * @returns string
  */
-export const appName = app.getName() || "SPlayer";
+export const appName = app.getName() || APP_NAME;
 
 /**
  * 服务器端口

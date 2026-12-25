@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { LyricLine } from "@applemusic-like-lyrics/lyric";
 import {
+  APP_NAME,
   DEFAULT_TASKBAR_LYRIC_SETTINGS,
   TASKBAR_IPC_CHANNELS,
   type TaskbarLayoutPayload,
@@ -30,7 +31,7 @@ const currentLine = computed<LyricLine | null>(() => {
 
 const hasLyric = computed(() => lyric.value.length > 0 && primaryIndex.value >= 0);
 
-const titleText = computed<string>(() => track.value?.title || "SPlayer");
+const titleText = computed<string>(() => track.value?.title || APP_NAME);
 const artistsText = computed<string>(() => track.value?.artist || "未知艺术家");
 const coverSrc = computed<string>(() => track.value?.cover || "");
 

@@ -265,7 +265,7 @@ onBeforeMount(() => {
   border-radius: 25px;
   background-color: rgba(var(--primary), 0.08);
   transition: background-color 0.3s;
-  cursor: pointer;
+  cursor: default;
   -webkit-app-region: no-drag;
   .avatar {
     display: flex;
@@ -287,7 +287,7 @@ onBeforeMount(() => {
     padding-left: 8px;
     max-width: 200px;
     .down {
-      font-size: 26px;
+      font-size: calc(26px * var(--ui-scale));
       margin-right: 4px;
       transition: transform 0.3s;
       &.open {
@@ -296,7 +296,7 @@ onBeforeMount(() => {
     }
   }
   &:hover {
-    background-color: rgba(var(--primary), 0.28);
+    background-color: var(--ui-hover-filled);
   }
   &:active {
     background-color: rgba(var(--primary), 0.12);
@@ -316,7 +316,7 @@ onBeforeMount(() => {
     }
     .n-tag {
       height: 18px;
-      font-size: 12px;
+      font-size: calc(12px * var(--ui-scale));
       pointer-events: none;
     }
   }
@@ -327,11 +327,11 @@ onBeforeMount(() => {
       display: flex;
       flex-direction: column;
       align-items: center;
-      font-size: 16px;
+      font-size: calc(16px * var(--ui-scale));
       font-weight: bold;
-      cursor: pointer;
+      cursor: default;
       .n-text {
-        font-size: 12px;
+        font-size: calc(12px * var(--ui-scale));
         font-weight: normal;
         margin-top: 4px;
       }
@@ -339,7 +339,7 @@ onBeforeMount(() => {
   }
   .account-list {
     .subtitle {
-      font-size: 12px;
+      font-size: calc(12px * var(--ui-scale));
       text-align: center;
       margin-bottom: 8px;
       display: block;
@@ -349,19 +349,19 @@ onBeforeMount(() => {
       align-items: center;
       padding: 6px 8px;
       margin-bottom: 8px;
-      border-radius: 8px;
-      cursor: pointer;
+      border-radius: var(--ui-radius-large);
+      cursor: default;
       transition: background-color 0.2s;
       position: relative;
       .account-name {
         margin-left: 8px;
-        font-size: 13px;
+        font-size: calc(13px * var(--ui-scale));
         flex: 1;
       }
       .delete-btn {
         opacity: 0;
         padding: 4px;
-        border-radius: 4px;
+        border-radius: var(--ui-radius-small);
         display: flex;
         align-items: center;
         transition:
@@ -380,7 +380,7 @@ onBeforeMount(() => {
       }
     }
     .add-account {
-      border-radius: 8px;
+      border-radius: var(--ui-radius-large);
     }
   }
   .n-divider {

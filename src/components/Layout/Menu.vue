@@ -535,6 +535,11 @@ watch(
 <style lang="scss" scoped>
 .n-menu {
   padding-bottom: 14px;
+  :deep(.n-menu-item),
+  :deep(.n-submenu),
+  :deep(.n-menu-item-group-title) {
+    margin-top: 0;
+  }
   :deep(.n-menu-item) {
     .n-menu-item-content {
       &::before {
@@ -594,7 +599,7 @@ watch(
     height: 34px;
     min-width: 34px;
     margin-right: 12px;
-    border-radius: 8px;
+    border-radius: var(--ui-radius-large);
   }
 }
 .roaming-label {

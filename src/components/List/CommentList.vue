@@ -219,12 +219,12 @@ const handleHug = debounce(async (item: CommentType) => {
   margin-bottom: 20px;
   :deep(.n-skeleton) {
     min-height: 128px;
-    border-radius: 12px;
+    border-radius: var(--ui-radius-large);
     margin-bottom: 20px;
   }
   .comments {
     min-height: 128px;
-    border-radius: 12px;
+    border-radius: var(--ui-radius-large);
     padding: 16px;
     border: 2px solid rgba(var(--primary), 0.12);
     background-color: var(--surface-container-hex);
@@ -276,7 +276,7 @@ const handleHug = debounce(async (item: CommentType) => {
       .content {
         .name {
           font-weight: bold;
-          cursor: pointer;
+          cursor: default;
           &:hover {
             color: var(--primary-hex);
           }
@@ -289,8 +289,8 @@ const handleHug = debounce(async (item: CommentType) => {
       .reply {
         width: 100%;
         padding: 4px 8px;
-        border-radius: 8px;
-        font-size: 13px;
+        border-radius: var(--ui-radius-large);
+        font-size: calc(13px * var(--ui-scale));
         margin-top: 6px;
         background-color: rgba(var(--main-cover-color, var(--primary)), 0.12);
         .text {
@@ -305,13 +305,13 @@ const handleHug = debounce(async (item: CommentType) => {
           display: flex;
           align-items: center;
           .n-icon {
-            font-size: 16px;
+            font-size: calc(16px * var(--ui-scale));
             margin-right: 4px;
           }
         }
         .hug {
           margin-left: auto;
-          cursor: pointer;
+          cursor: default;
           &:hover {
             .n-icon {
               color: var(--primary-hex);
@@ -322,7 +322,7 @@ const handleHug = debounce(async (item: CommentType) => {
           }
         }
         .like {
-          cursor: pointer;
+          cursor: default;
           &:hover {
             .n-icon,
             .n-text {
@@ -341,7 +341,7 @@ const handleHug = debounce(async (item: CommentType) => {
       border-color: transparent;
       background-color: rgba(var(--main-cover-color, var(--primary)), 0.08);
       .content {
-        font-size: 16px;
+        font-size: calc(16px * var(--ui-scale));
       }
     }
   }

@@ -136,8 +136,8 @@ onMounted(() => {
     transition: opacity 0.2s;
     .cat {
       height: 48px;
-      border-radius: 8px;
-      cursor: pointer;
+      border-radius: var(--ui-radius-large);
+      cursor: default;
       :deep(.n-card__content) {
         display: flex;
         align-items: center;
@@ -155,7 +155,7 @@ onMounted(() => {
       display: flex;
       align-items: center;
       width: max-content;
-      cursor: pointer;
+      cursor: default;
       .n-icon {
         opacity: 0;
         transform: translateX(4px);

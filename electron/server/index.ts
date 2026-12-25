@@ -1,3 +1,4 @@
+import { APP_AUTHOR, APP_NAME } from "@shared";
 import { join } from "path";
 import { isDev } from "../main/utils/config";
 import { serverLog } from "../main/logger";
@@ -31,9 +32,10 @@ const initAppServer = async () => {
     // 声明
     server.get("/api", (_, reply) => {
       reply.send({
-        name: "SPlayer API",
-        description: "SPlayer API service",
+        name: `${APP_NAME} API`,
+        description: `${APP_NAME} API service`,
         author: "@imsyy",
+        maintainer: APP_AUTHOR,
         list: [
           {
             name: "NeteaseCloudMusicApi",

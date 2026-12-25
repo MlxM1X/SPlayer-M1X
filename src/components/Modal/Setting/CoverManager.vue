@@ -82,9 +82,9 @@ const toggleAll = () => {
     gap: 12px;
     padding-right: 12px;
     .item {
-      border-radius: 8px;
+      border-radius: var(--ui-radius-large);
       .name {
-        font-size: 16px;
+        font-size: calc(16px * var(--ui-scale));
         line-height: normal;
       }
       .n-switch {

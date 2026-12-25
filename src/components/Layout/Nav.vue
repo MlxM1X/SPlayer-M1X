@@ -308,13 +308,13 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 70px;
+  height: var(--ui-nav-height);
   padding: 0 1rem;
   background-color: transparent;
   -webkit-app-region: drag;
   .n-button {
-    width: 40px;
-    height: 40px;
+    width: calc(40px * var(--ui-scale));
+    height: calc(40px * var(--ui-scale));
     -webkit-app-region: no-drag;
   }
   .nav-main {
@@ -337,17 +337,17 @@ onMounted(async () => {
     .max-button-wrapper,
     .close-button-wrapper {
       position: relative;
-      cursor: pointer;
+      cursor: default;
     }
     .min-expanded-area,
     .max-expanded-area,
     .close-expanded-area {
       position: fixed;
       top: 0;
-      width: 50px;
-      height: 70px;
+      width: calc(50px * var(--ui-scale));
+      height: var(--ui-nav-height);
       background-color: transparent;
-      cursor: pointer;
+      cursor: default;
       -webkit-app-region: no-drag;
       z-index: 1000;
     }
@@ -355,23 +355,23 @@ onMounted(async () => {
       right: 0;
     }
     .max-expanded-area {
-      right: 50px;
+      right: calc(50px * var(--ui-scale));
     }
     .min-expanded-area {
-      right: 100px;
+      right: calc(100px * var(--ui-scale));
     }
   }
 }
 .tip {
-  font-size: 16px;
+  font-size: calc(16px * var(--ui-scale));
 }
 .aside-logo {
   .n-text {
-    width: 90px;
-    font-size: 22px;
+    width: calc(90px * var(--ui-scale));
+    font-size: calc(22px * var(--ui-scale));
     font-family: "logo";
     margin-top: 2px;
-    line-height: 40px;
+    line-height: calc(40px * var(--ui-scale));
   }
 }
 .checkbox {

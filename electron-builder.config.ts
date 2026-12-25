@@ -2,10 +2,11 @@ import type { Configuration } from "electron-builder";
 
 const config: Configuration = {
   // 应用程序的唯一标识符
-  appId: "com.imsyy.splayer",
+  appId: "com.morr1x.splayer-m1x",
   // 应用程序的产品名称
-  productName: "SPlayer",
-  copyright: "Copyright © imsyy 2023",
+  productName: "SPlayer-M1X",
+  // 保留原作者版权，并注明修改者
+  copyright: "Copyright © imsyy 2023; Modifications Copyright © 2026 Morr1X莫锂",
   // 构建资源所在的目录
   directories: {
     buildResources: "build",
@@ -44,7 +45,7 @@ const config: Configuration = {
   ],
   win: {
     // 可执行文件名
-    executableName: "SPlayer",
+    executableName: "SPlayer-M1X",
     // 应用程序的图标文件路径
     icon: "public/icons/logo.ico",
     // Windows 平台全局文件名模板
@@ -99,7 +100,7 @@ const config: Configuration = {
   // macOS 平台配置
   mac: {
     // 可执行文件名
-    executableName: "SPlayer",
+    executableName: "SPlayer-M1X",
     // 应用程序的图标文件路径
     icon: "public/icons/icon.icns",
     // macOS 平台全局文件名模板
@@ -142,7 +143,7 @@ const config: Configuration = {
   // Linux 平台配置
   linux: {
     // 可执行文件名
-    executableName: "SPlayer",
+    executableName: "SPlayer-M1X",
     // 应用程序的图标文件路径
     icon: "public/icons/favicon-512x512.png",
     // Linux 所有格式的统一文件名模板
@@ -176,7 +177,7 @@ const config: Configuration = {
       },
     ],
     // 维护者信息
-    maintainer: "imsyy.top",
+    maintainer: "Morr1X莫锂 <193091275+MlxM1X@users.noreply.github.com>",
     // 应用程序类别
     category: "Audio;Music;AudioVideo;",
     // 桌面项

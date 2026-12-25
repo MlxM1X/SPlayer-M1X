@@ -1,6 +1,7 @@
 import type { CoverType, SongType } from "@/types/main";
 import { useStatusStore } from "@/stores";
 import { useMobile } from "@/composables/useMobile";
+import { UI_TUNING } from "@/types/shared/ui";
 
 /**
  * 列表详情逻辑
@@ -16,11 +17,10 @@ export const useListDetail = () => {
   /**
    * 计算列表高度
    */
-  const getSongListHeight = (listScrolling: boolean) => {
-    // 移动端高度较小
-    const normalHeight = isSmallScreen.value ? 180 : 240;
+  const getSongListHeight = (_listScrolling: boolean) => {
+    // 详情头部固定紧凑，移动端高度更小
     const smallHeight = isSmallScreen.value ? 100 : 120;
-    return statusStore.mainContentHeight - (listScrolling ? smallHeight : normalHeight);
+    return statusStore.mainContentHeight - Math.round(smallHeight * UI_TUNING.scale);
   };
 
   /**

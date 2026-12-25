@@ -138,7 +138,7 @@ onMounted(() => {
   left: 0;
   top: 50px;
   width: 300px;
-  border-radius: 8px;
+  border-radius: var(--ui-radius-large);
   z-index: 101;
   &.fadeDown-enter-to {
     transition-delay: 0.25s;
@@ -158,7 +158,7 @@ onMounted(() => {
     align-items: center;
     margin-bottom: 12px;
     .n-icon {
-      font-size: 18px;
+      font-size: calc(18px * var(--ui-scale));
       margin-right: 4px;
     }
   }
@@ -168,7 +168,7 @@ onMounted(() => {
       margin-left: auto;
       opacity: 0.6;
       transition: opacity 0.3s;
-      cursor: pointer;
+      cursor: default;
       &:hover {
         opacity: 1;
       }
@@ -181,10 +181,10 @@ onMounted(() => {
       align-items: center;
       justify-content: space-between;
       margin-bottom: 8px;
-      border-radius: 8px;
+      border-radius: var(--ui-radius-large);
       padding: 6px;
       transition: background-color 0.3s;
-      cursor: pointer;
+      cursor: default;
       .num {
         width: 30px;
         height: 30px;
@@ -193,7 +193,7 @@ onMounted(() => {
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 16px;
+        font-size: calc(16px * var(--ui-scale));
         margin-right: 8px;
       }
       .data {
@@ -201,7 +201,7 @@ onMounted(() => {
         width: 100%;
         padding-right: 8px;
         .name {
-          font-size: 16px;
+          font-size: calc(16px * var(--ui-scale));
           display: flex;
           flex-direction: row;
           align-items: center;
@@ -217,10 +217,10 @@ onMounted(() => {
         display: flex;
         flex-direction: row;
         align-items: center;
-        font-size: 12px;
+        font-size: calc(12px * var(--ui-scale));
         opacity: 0.6;
         .n-icon {
-          font-size: 14px;
+          font-size: calc(14px * var(--ui-scale));
         }
       }
       &:last-child {

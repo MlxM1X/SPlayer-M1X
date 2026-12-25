@@ -60,7 +60,7 @@ onMounted(async () => {
     align-items: center;
     gap: 8px;
     .value {
-      font-size: 13px;
+      font-size: calc(13px * var(--ui-scale));
     }
   }
 }

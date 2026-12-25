@@ -110,13 +110,13 @@ onMounted(() => {
     margin-top: 20px;
   }
   code {
-    font-size: 12px;
+    font-size: calc(12px * var(--ui-scale));
     display: inline-flex;
     align-items: center;
     justify-content: center;
     background-color: var(--n-border-color);
     padding: 4px 6px;
-    border-radius: 8px;
+    border-radius: var(--ui-radius-large);
     margin: 4px 0;
     font-family: auto;
   }

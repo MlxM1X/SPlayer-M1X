@@ -78,9 +78,9 @@ watch(
   .title {
     margin-top: 12px;
     margin-bottom: 12px;
-    font-size: 22px;
+    font-size: calc(22px * var(--ui-scale));
     .keyword {
-      font-size: 36px;
+      font-size: calc(36px * var(--ui-scale));
       font-weight: bold;
       margin-right: 8px;
       line-height: normal;

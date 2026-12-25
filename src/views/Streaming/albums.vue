@@ -121,10 +121,10 @@ watch(
   }
   .album-item {
     margin-bottom: 8px;
-    border-radius: 8px;
+    border-radius: var(--ui-radius-large);
     height: max-content;
     border: 2px solid rgba(var(--primary), 0.12);
-    cursor: pointer;
+    cursor: default;
     :deep(.n-card__content) {
       display: flex;
       padding: 12px;
@@ -136,7 +136,7 @@ watch(
       width: 50px;
       height: 50px;
       margin-right: 12px;
-      border-radius: 12px;
+      border-radius: var(--ui-radius-large);
       overflow: hidden;
       :deep(img) {
         width: 100%;
@@ -149,7 +149,7 @@ watch(
       flex: 1;
       .name {
         font-weight: bold;
-        font-size: 16px;
+        font-size: calc(16px * var(--ui-scale));
       }
       .num {
         margin-top: 2px;

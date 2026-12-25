@@ -379,14 +379,14 @@ onMounted(getSongInfo);
   .cover {
     display: flex;
     justify-content: center;
-    border-radius: 16px;
+    border-radius: var(--ui-radius-large);
     margin: 20px auto 0;
-    cursor: pointer;
+    cursor: default;
   }
   .match {
     margin-bottom: 12px;
     border: 1px solid rgba(var(--primary), 0.26);
-    border-radius: 8px;
+    border-radius: var(--ui-radius-large);
     padding: 12px 16px;
     background-color: rgba(var(--primary), 0.08);
   }

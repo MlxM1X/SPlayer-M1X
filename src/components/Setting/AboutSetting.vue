@@ -1,7 +1,7 @@
 <template>
   <div class="setting-type">
     <div class="set-list">
-      <n-h3 prefix="bar"> 关于软件 </n-h3>
+      <n-h3> 关于软件 </n-h3>
       <n-alert type="warning" style="margin-bottom: 12px">
         <template #header>本项目已进入维护模式</template>
         后续仅进行必要的维护与重大问题修复，不再主动开发新功能。新功能及后续版本请移步
@@ -60,9 +60,13 @@
       </n-collapse-transition>
     </div>
     <div class="set-list">
-      <n-h3 prefix="bar"> 特别鸣谢 </n-h3>
+      <n-h3> 特别鸣谢 </n-h3>
       <n-flex vertical :size="12" style="margin-bottom: 12px">
-        <n-text :depth="3" style="margin-left: 4px; font-size: 12px" class="tip">
+        <n-text
+          :depth="3"
+          style="margin-left: 4px; font-size: calc(12px * var(--ui-scale))"
+          class="tip"
+        >
           注：以下排名不分先后
         </n-text>
         <n-card
@@ -100,7 +104,7 @@
         >
           <n-flex vertical :gap="4">
             <n-text class="name" strong> {{ item.name }} </n-text>
-            <n-text class="tip" :depth="3" style="font-size: 12px">
+            <n-text class="tip" :depth="3" style="font-size: calc(12px * var(--ui-scale))">
               {{ item.description }}
             </n-text>
           </n-flex>
@@ -108,7 +112,7 @@
       </n-flex>
     </div>
     <div class="set-list">
-      <n-h3 prefix="bar"> 开发人员 </n-h3>
+      <n-h3> 开发人员 </n-h3>
       <n-flex :size="12" class="link">
         <n-card
           v-for="(item, index) in developers"
@@ -127,7 +131,7 @@
             />
             <n-flex vertical :gap="4">
               <n-text class="name" strong> {{ item.name }} </n-text>
-              <n-text class="tip" :depth="3" style="font-size: 12px">
+              <n-text class="tip" :depth="3" style="font-size: calc(12px * var(--ui-scale))">
                 {{ item.role }}
               </n-text>
             </n-flex>
@@ -157,7 +161,7 @@
                   />
                   <n-flex vertical :gap="4">
                     <n-text class="name" strong> {{ item.name }} </n-text>
-                    <n-text class="tip" :depth="3" style="font-size: 12px">
+                    <n-text class="tip" :depth="3" style="font-size: calc(12px * var(--ui-scale))">
                       {{ item.role }}
                     </n-text>
                   </n-flex>
@@ -169,7 +173,7 @@
       </div>
     </Transition>
     <div class="set-list">
-      <n-h3 prefix="bar"> 社区与资讯 </n-h3>
+      <n-h3> 社区与资讯 </n-h3>
       <n-flex :size="12" class="link">
         <n-card
           v-for="(item, index) in communityData"
@@ -184,7 +188,7 @@
       </n-flex>
     </div>
     <div class="set-list">
-      <n-h3 prefix="bar"> 历史版本 </n-h3>
+      <n-h3> 历史版本 </n-h3>
       <n-collapse-transition :show="oldVersion?.length > 0">
         <n-collapse accordion>
           <n-collapse-item
@@ -399,10 +403,10 @@ onMounted(() => {
 <style lang="scss" scoped>
 .about {
   .logo-name {
-    font-size: 16px;
+    font-size: calc(16px * var(--ui-scale));
   }
   .n-tag {
-    border-radius: 6px;
+    border-radius: var(--ui-radius-small);
   }
 }
 .update-data {
@@ -414,11 +418,11 @@ onMounted(() => {
     padding-left: 4px;
     .n-tag {
       pointer-events: none;
-      border-radius: 6px;
+      border-radius: var(--ui-radius-small);
     }
     .time {
       margin-left: auto;
-      font-size: 13px;
+      font-size: calc(13px * var(--ui-scale));
     }
   }
 }
@@ -428,7 +432,7 @@ onMounted(() => {
   gap: 12px !important;
 }
 .link-item {
-  border-radius: 8px;
+  border-radius: var(--ui-radius-large);
   cursor: pointer;
   :deep(.n-card__content) {
     display: flex;
@@ -439,7 +443,7 @@ onMounted(() => {
   }
 }
 .special-contributor-item {
-  border-radius: 8px;
+  border-radius: var(--ui-radius-large);
   cursor: default;
   :deep(.n-card__content) {
     padding: 12px 16px;

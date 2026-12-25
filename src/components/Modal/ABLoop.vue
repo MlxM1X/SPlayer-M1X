@@ -77,7 +77,7 @@
       </n-input-number>
     </n-card>
 
-    <n-text depth="3" style="font-size: 12px">
+    <n-text depth="3" style="font-size: calc(12px * var(--ui-scale))">
       提示：若 B 点小于或等于 A 点，循环将不会生效。
     </n-text>
   </n-flex>
@@ -134,7 +134,7 @@ const clearPoint = (point: "A" | "B") => {
   .open,
   .point-card {
     width: 100%;
-    border-radius: 8px;
+    border-radius: var(--ui-radius-large);
   }
 }
 </style>

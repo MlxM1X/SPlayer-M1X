@@ -127,7 +127,7 @@ defineExpose({ openDropdown });
   max-width: 180px;
   padding: 4px 10px;
   .s-image {
-    border-radius: 6px;
+    border-radius: var(--ui-radius-small);
     overflow: hidden;
     width: 40px;
     height: 40px;

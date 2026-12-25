@@ -131,8 +131,8 @@ onMounted(getArtistData);
   :deep(.ar-item) {
     height: 60px;
     margin-bottom: 12px;
-    border-radius: 12px;
-    cursor: pointer;
+    border-radius: var(--ui-radius-large);
+    cursor: default;
     &:last-child {
       margin-bottom: 0;
     }
@@ -145,7 +145,7 @@ onMounted(getArtistData);
       margin-right: 8px;
     }
     .name {
-      font-size: 16px;
+      font-size: calc(16px * var(--ui-scale));
     }
     &:hover {
       border-color: rgba(var(--primary), 0.58);

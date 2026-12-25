@@ -1,4 +1,5 @@
 import packageJson from "@/../package.json";
+import { APP_AUTHOR, ORIGINAL_AUTHOR } from "@shared";
 
 /**
  * 美化打印实现方法
@@ -108,5 +109,5 @@ export const picture = (url: string, scale = 1) => {
 // 版本输出
 export const printVersion = async () => {
   success(`🚀 ${packageJson.version}`, packageJson.productName);
-  info(`👤 ${packageJson.author}`, packageJson.github);
+  info(`👤 原作者 ${ORIGINAL_AUTHOR} · 改版 ${APP_AUTHOR}`, packageJson.github);
 };

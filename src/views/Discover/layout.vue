@@ -50,7 +50,7 @@ const discoverType = ref<string>(
     margin-bottom: 20px;
     height: 40px;
     .keyword {
-      font-size: 30px;
+      font-size: calc(30px * var(--ui-scale));
       font-weight: bold;
       margin-right: 12px;
       line-height: normal;

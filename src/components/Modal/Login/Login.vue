@@ -27,13 +27,6 @@
         Cookie 登录
       </n-button>
     </n-flex>
-    <!-- 关闭登录 -->
-    <n-button :focusable="false" class="close" strong secondary round @click="emit('close')">
-      <template #icon>
-        <SvgIcon name="WindowClose" />
-      </template>
-      取消
-    </n-button>
   </div>
 </template>
 
@@ -42,6 +35,7 @@ import { setCookies } from "@/utils/cookie";
 import { updateSpecialUserData, updateUserData } from "@/utils/auth";
 import { useDataStore } from "@/stores";
 import { LoginType } from "@/types/main";
+import { isElectron } from "@/utils/env";
 import LoginUID from "./LoginUID.vue";
 import LoginCookie from "./LoginCookie.vue";
 
@@ -67,8 +61,6 @@ const saveLogin = async (loginData: any, type: LoginType = "qr") => {
   console.log("loginData:", loginData);
   if (!loginData) return;
   if (loginData.code === 200) {
-    // 更改状态
-    emit("close");
     dataStore.userLoginStatus = true;
     dataStore.loginType = type;
     window.$message.success("登录成功");
@@ -91,6 +83,13 @@ const saveLogin = async (loginData: any, type: LoginType = "qr") => {
 // 特殊登录
 const specialLogin = (type: "uid" | "cookie" = "uid") => {
   qrPause.value = true;
+  if (isElectron) {
+    window.electron.ipcRenderer.send(
+      "popup-window:open",
+      type === "uid" ? "login-uid" : "login-cookie",
+    );
+    return;
+  }
   const loginModal = window.$modal.create({
     title: type === "uid" ? "UID 登录" : "Cookie 登录",
     preset: "card",
@@ -108,6 +107,24 @@ const specialLogin = (type: "uid" | "cookie" = "uid") => {
     },
   });
 };
+
+const handlePopupEvent = (_event: unknown, key: string, eventName: string, data?: unknown) => {
+  if (key !== "login-cookie" && key !== "login-uid") return;
+  if (eventName === "saveLogin" && Array.isArray(data)) {
+    void saveLogin(data[0], (data[1] as LoginType) || "cookie");
+  } else if (eventName === "close") {
+    qrPause.value = false;
+  }
+};
+
+onMounted(() => {
+  if (isElectron) window.electron.ipcRenderer.on("popup-window:event", handlePopupEvent);
+});
+
+onBeforeUnmount(() => {
+  if (isElectron)
+    window.electron.ipcRenderer.removeListener("popup-window:event", handlePopupEvent);
+});
 
 onBeforeMount(() => {
   if (dataStore.userLoginStatus && !props.force) {
@@ -134,9 +151,6 @@ onBeforeMount(() => {
     .n-button {
       width: 140px;
     }
-  }
-  .close {
-    margin-bottom: 8px;
   }
 }
 </style>

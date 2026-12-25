@@ -8,7 +8,7 @@
     </div>
     <n-scrollbar
       :style="{
-        maxHeight: `calc(100vh - ${musicStore.isHasPlayer && statusStore.showPlayBar ? 150 : 70}px)`,
+        maxHeight: `calc(100vh - ${Math.round((musicStore.isHasPlayer && statusStore.showPlayBar ? 150 : 70) * UI_TUNING.scale)}px)`,
       }"
     >
       <Menu />
@@ -18,6 +18,7 @@
 
 <script setup lang="ts">
 import { useStatusStore, useMusicStore } from "@/stores";
+import { UI_TUNING } from "@/types/shared/ui";
 
 const router = useRouter();
 const musicStore = useMusicStore();
@@ -32,17 +33,18 @@ const statusStore = useStatusStore();
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 70px;
+    height: var(--ui-nav-height);
     padding: 0 1rem;
-    transition: transform 0.3s;
-    cursor: pointer;
+    transition: filter 0.3s;
+    will-change: filter;
+    cursor: default;
     .n-text {
-      width: 90px;
-      font-size: 22px;
+      width: calc(90px * var(--ui-scale));
+      font-size: calc(22px * var(--ui-scale));
       font-family: "logo";
       margin-left: 8px;
       margin-top: 2px;
-      line-height: 40px;
+      line-height: calc(40px * var(--ui-scale));
       overflow: hidden;
       transition:
         width 0.3s,
@@ -57,10 +59,7 @@ const statusStore = useStatusStore();
       }
     }
     &:hover {
-      transform: scale(1.05);
-    }
-    &:active {
-      transform: scale(1);
+      filter: brightness(1.4);
     }
   }
 }

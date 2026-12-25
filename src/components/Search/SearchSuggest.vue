@@ -231,7 +231,7 @@ watchDebounced(
   left: 0;
   top: 50px;
   width: 300px;
-  border-radius: 8px;
+  border-radius: var(--ui-radius-large);
   overflow: hidden;
   max-height: calc(100vh - 160px);
   z-index: 101;
@@ -252,11 +252,11 @@ watchDebounced(
     display: flex;
     align-items: center;
     padding: 6px;
-    border-radius: 8px;
+    border-radius: var(--ui-radius-large);
     transition: background-color 0.3s;
-    cursor: pointer;
+    cursor: default;
     .n-icon {
-      font-size: 16px;
+      font-size: calc(16px * var(--ui-scale));
       margin-right: 6px;
     }
     &:hover {
@@ -273,7 +273,7 @@ watchDebounced(
         margin-bottom: 8px;
         color: var(--n-color-target);
         .n-icon {
-          font-size: 18px;
+          font-size: calc(18px * var(--ui-scale));
           margin-right: 4px;
         }
         .n-text {
@@ -283,9 +283,9 @@ watchDebounced(
       .suggest-item {
         padding: 14px 18px 14px 22px;
         margin-bottom: 8px;
-        border-radius: 8px;
+        border-radius: var(--ui-radius-large);
         transition: background-color 0.3s;
-        cursor: pointer;
+        cursor: default;
         .name {
           white-space: normal;
         }

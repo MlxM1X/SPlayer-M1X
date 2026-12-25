@@ -1,0 +1,147 @@
+// 仅约束交互控件本身的常规悬停淡出，不再给全站元素/浮层位置器设置过渡
+$hoverable-controls: ".n-button, .n-menu-item-content, .n-base-selection, .n-switch, .n-scrollbar-rail__scrollbar, .n-radio, .n-checkbox, .n-tag, .n-tabs-tab, .n-float-button, .n-pagination-item, .n-rate__item, .n-upload-trigger, .n-tree-node-content, .n-collapse-item__header, .n-dropdown-option-body, .n-base-select-option, .song-content, .song-item, .song-data-card, .artist-item, .title.has-sort, .logo, .btn-icon, .play-icon, .menu-icon, .control-btn, .like, .more, .play-pause";
+
+@media (hover: hover) {
+  // 普通控件：移出时 0.15s 淡出；悬停中立即进入
+  :is(#{$hoverable-controls}):not(:focus-within),
+  :is(#{$hoverable-controls}):not(:focus-within) *,
+  :is(#{$hoverable-controls}):not(:focus-within)::before,
+  :is(#{$hoverable-controls}):not(:focus-within)::after,
+  :is(#{$hoverable-controls}):not(:focus-within) *::before,
+  :is(#{$hoverable-controls}):not(:focus-within) *::after {
+    transition-duration: var(--ui-hover-duration) !important;
+    transition-delay: 0s !important;
+  }
+
+  :is(#{$hoverable-controls}):not(:focus-within):hover,
+  :is(#{$hoverable-controls}):not(:focus-within):hover *,
+  :is(#{$hoverable-controls}):not(:focus-within):hover::before,
+  :is(#{$hoverable-controls}):not(:focus-within):hover::after,
+  :is(#{$hoverable-controls}):not(:focus-within):hover *::before,
+  :is(#{$hoverable-controls}):not(:focus-within):hover *::after {
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+  }
+
+  // 输入框保留聚焦时原有的展开/边框动画，只在未聚焦的悬停态使用快速反馈
+  html body .n-input:not(:focus-within),
+  html body .n-input:not(:focus-within) *,
+  html body .n-input:not(:focus-within)::before,
+  html body .n-input:not(:focus-within)::after,
+  html body .n-input:not(:focus-within) *::before,
+  html body .n-input:not(:focus-within) *::after {
+    transition-duration: var(--ui-hover-duration) !important;
+    transition-delay: 0s !important;
+  }
+
+  html body .n-input:not(:focus-within):hover,
+  html body .n-input:not(:focus-within):hover *,
+  html body .n-input:not(:focus-within):hover::before,
+  html body .n-input:not(:focus-within):hover::after,
+  html body .n-input:not(:focus-within):hover *::before,
+  html body .n-input:not(:focus-within):hover *::after {
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+  }
+
+  // 进度条、滑动条和主播放器封面的悬停进入/移出保持可见的 0.15s 过渡
+  html body .n-slider,
+  html body .n-slider:hover,
+  html body .n-slider *,
+  html body .n-slider:hover *,
+  html body .n-progress,
+  html body .n-progress:hover,
+  html body .n-progress *,
+  html body .n-progress:hover *,
+  html body .main-player .play-data .cover,
+  html body .main-player .play-data .cover *,
+  html body .main-player .play-data .cover:hover,
+  html body .main-player .play-data .cover:hover * {
+    transition-duration: var(--ui-hover-duration) !important;
+  }
+
+  // 全屏播放器的上滑/流动入场动画保持原速
+  html body .up-enter-active,
+  html body .up-leave-active,
+  html body .flow-enter-active,
+  html body .flow-leave-active {
+    transition-duration: var(--ui-fullplayer-enter-duration) !important;
+  }
+
+  // 有底色的按钮统一更亮一档；纯图标/无底色按钮统一使用侧栏同款白色 9%
+  html body .n-button:not(.n-button--disabled):hover {
+    background-color: var(--ui-hover-filled) !important;
+  }
+
+  // 开关悬停时提亮轨道并加一圈柔和高亮
+  html body .n-switch:not(.n-switch--disabled):hover .n-switch__rail {
+    filter: brightness(1.28);
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.09);
+  }
+
+  html body .menu-icon:hover,
+  html body .btn-icon:hover,
+  html body .play-icon:hover,
+  html body .n-float-button:hover {
+    background-color: var(--ui-hover-ghost) !important;
+  }
+}
+
+// 收回 Naive UI 和语义控件自带的手形指针
+html
+  body
+  :where(
+    button,
+    summary,
+    [role="button"],
+    [role="menuitem"],
+    [role="tab"],
+    [role="switch"],
+    [role="slider"],
+    [role="checkbox"],
+    [role="radio"],
+    [role="option"],
+    [role="combobox"]
+  ) {
+  cursor: default !important;
+}
+
+html body :where([class^="n-"], [class*=" n-"]),
+html body :where([class^="n-"], [class*=" n-"]) * {
+  cursor: default !important;
+}
+
+// 只有真实超链接和指定的可点击封面保留手形
+html body a[href],
+html body a[href] *,
+html body [role="link"],
+html body [role="link"] *,
+html body [data-hand-cursor],
+html body [data-hand-cursor] * {
+  cursor: pointer !important;
+}
+
+// 侧栏菜单的路由链接仍属于菜单项，保持箭头
+html body .n-menu a[href],
+html body .n-menu a[href] *,
+html body .n-menu [role="link"],
+html body .n-menu [role="link"] * {
+  cursor: default !important;
+}
+
+// 可编辑文本仍使用 I-beam
+html
+  body
+  input:not([type="button"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(
+    [type="range"]
+  ):not([type="color"]),
+html body textarea,
+html body [contenteditable="true"] {
+  cursor: text !important;
+}
+
+// 拖拽过程中保留抓取提示
+html body.is-dragging-global,
+html body.is-dragging-global * {
+  cursor: grabbing !important;
+}

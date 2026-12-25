@@ -1,5 +1,6 @@
 import { app, BrowserWindow, session } from "electron";
 import { createWindow } from "./index";
+import popupWindows from "./popup-window";
 import { join } from "path";
 
 class LoginWindow {
@@ -55,7 +56,7 @@ class LoginWindow {
   }
 
   // 创建登录窗口
-  async create(mainWin: BrowserWindow): Promise<BrowserWindow | null> {
+  async create(cookieTarget: BrowserWindow): Promise<BrowserWindow | null> {
     await app.whenReady();
     const loginSession = this.getLoginSession();
     // 清理登录会话存储
@@ -64,10 +65,10 @@ class LoginWindow {
     });
 
     this.win = createWindow({
-      parent: mainWin,
       title: "登录网易云音乐（ 若遇到无响应请关闭后重试 ）",
       width: 1280,
       height: 800,
+      show: false,
       center: true,
       frame: true,
       autoHideMenuBar: true,
@@ -84,10 +85,14 @@ class LoginWindow {
     });
 
     if (!this.win) return null;
+    // 原生网页登录同样阻塞主窗口
+    const loginWin = this.win;
+    const blockerId = popupWindows.registerBlocker(loginWin);
+    loginWin.once("closed", () => popupWindows.unregisterBlocker(blockerId));
     // 加载登录地址
     this.win.loadURL("https://music.163.com/#/login/");
     // 绑定事件
-    this.event(mainWin);
+    this.event(cookieTarget);
     return this.win;
   }
 

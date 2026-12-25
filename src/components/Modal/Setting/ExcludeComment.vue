@@ -174,9 +174,9 @@ onMounted(() => {
   padding: 0;
   .switch-card {
     width: 100%;
-    border-radius: 8px;
+    border-radius: var(--ui-radius-large);
     .n-text {
-      font-size: 16px;
+      font-size: calc(16px * var(--ui-scale));
     }
   }
 }

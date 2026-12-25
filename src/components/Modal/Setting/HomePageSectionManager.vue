@@ -64,10 +64,10 @@ onMounted(() => {
 
 <style scoped lang="scss">
 .greeting-item {
-  border-radius: 8px;
+  border-radius: var(--ui-radius-large);
   margin-bottom: 12px;
   .name {
-    font-size: 16px;
+    font-size: calc(16px * var(--ui-scale));
     line-height: normal;
   }
   .n-switch {
@@ -80,13 +80,13 @@ onMounted(() => {
   flex-direction: column;
   gap: 12px;
   .sortable-item {
-    border-radius: 8px;
+    border-radius: var(--ui-radius-large);
     .n-icon {
-      font-size: 16px;
+      font-size: calc(16px * var(--ui-scale));
       cursor: move;
     }
     .name {
-      font-size: 16px;
+      font-size: calc(16px * var(--ui-scale));
       line-height: normal;
     }
     .n-switch {

@@ -68,7 +68,7 @@ defineProps<{
 .song-data-card {
   width: 100%;
   min-height: 120px;
-  border-radius: 12px;
+  border-radius: var(--ui-radius-large);
   :deep(.n-card__content) {
     padding: 16px;
     display: flex;
@@ -79,7 +79,7 @@ defineProps<{
     width: 80px;
     height: 80px;
     min-width: 80px;
-    border-radius: 12px;
+    border-radius: var(--ui-radius-large);
     margin-right: 12px;
     display: flex;
     align-items: center;
@@ -103,14 +103,14 @@ defineProps<{
       margin-bottom: 12px;
     }
     .name {
-      font-size: 20px;
+      font-size: calc(20px * var(--ui-scale));
       font-weight: bold;
     }
     .artists {
       margin-top: 2px;
-      font-size: 14px;
+      font-size: calc(14px * var(--ui-scale));
       .n-icon {
-        font-size: 18px;
+        font-size: calc(18px * var(--ui-scale));
         margin-right: 4px;
         transform: translateY(3px);
       }
@@ -118,7 +118,7 @@ defineProps<{
         display: inline-flex;
         transition: opacity 0.3s;
         opacity: 0.6;
-        cursor: pointer;
+        cursor: default;
         &::after {
           content: "/";
           margin: 0 4px;
@@ -134,16 +134,16 @@ defineProps<{
       }
     }
     .album {
-      font-size: 14px;
+      font-size: calc(14px * var(--ui-scale));
       .n-icon {
-        font-size: 18px;
+        font-size: calc(18px * var(--ui-scale));
         margin-right: 4px;
         transform: translateY(3px);
       }
       .album-text {
         transition: opacity 0.3s;
         opacity: 0.6;
-        cursor: pointer;
+        cursor: default;
       }
       &:hover {
         .album-text {

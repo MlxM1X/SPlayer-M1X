@@ -134,19 +134,19 @@ watch(
     height: 90px;
     margin-bottom: 20px;
     padding: 0 16px;
-    border-radius: 12px;
+    border-radius: var(--ui-radius-large);
     background-color: rgba(var(--primary), 0.08);
     .cover-img {
       width: 60px;
       height: 60px;
-      border-radius: 12px;
+      border-radius: var(--ui-radius-large);
       margin-right: 4px;
     }
     .song-info {
       overflow: hidden;
     }
     .title {
-      font-size: 20px;
+      font-size: calc(20px * var(--ui-scale));
       font-weight: bold;
     }
     .artist {
@@ -160,9 +160,9 @@ watch(
         width: 40px;
         height: 40px;
         background-color: rgba(var(--primary), 0.08);
-        border-radius: 8px;
+        border-radius: var(--ui-radius-large);
         transition: background-color 0.3s;
-        cursor: pointer;
+        cursor: default;
         &:hover {
           background-color: rgba(var(--primary), 0.2);
         }

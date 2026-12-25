@@ -88,17 +88,17 @@ watch(serverUrl, (url: string) => {
 <style scoped lang="scss">
 .servers-collapse {
   .n-card {
-    cursor: pointer;
+    cursor: default;
     &:hover {
       border-color: rgba(var(--primary), 0.58);
     }
   }
   .server-url {
-    font-size: 12px;
+    font-size: calc(12px * var(--ui-scale));
     margin-top: 4px;
     padding: 4px 8px;
     background: var(--n-code-color);
-    border-radius: 4px;
+    border-radius: var(--ui-radius-small);
     word-break: break-all;
 
     :deep(.replace-part) {

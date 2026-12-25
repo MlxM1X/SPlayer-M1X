@@ -1,4 +1,5 @@
 import { toRaw } from "vue";
+import { APP_NAME } from "@shared";
 import { AudioErrorCode } from "@/core/audio-player/BaseAudioPlayer";
 import { useDataStore, useMusicStore, useSettingStore, useStatusStore } from "@/stores";
 import type { AudioSourceType, QualityType, SongType } from "@/types/main";
@@ -696,7 +697,7 @@ class PlayerController {
       statusStore.playStatus = true;
       playerIpc.sendMediaPlayState("Playing");
       mediaSessionManager.updatePlaybackStatus(true);
-      window.document.title = `${playTitle} | SPlayer`;
+      window.document.title = `${playTitle} | ${APP_NAME}`;
       // 只有真正播放了才重置重试计数
       if (this.retryInfo.count > 0) this.retryInfo.count = 0;
       // 注意：failSkipCount 的重置移至 onTimeUpdate，确保有实际进度
@@ -715,7 +716,7 @@ class PlayerController {
       useAutomixManager().resetAutomixScheduling("IDLE");
       playerIpc.sendMediaPlayState("Paused");
       mediaSessionManager.updatePlaybackStatus(false);
-      if (!isElectron) window.document.title = "SPlayer";
+      if (!isElectron) window.document.title = APP_NAME;
       playerIpc.sendPlayStatus(false);
       playerIpc.sendTaskbarState({ isPlaying: false });
       playerIpc.sendTaskbarMode("paused");

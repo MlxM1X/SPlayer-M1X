@@ -91,9 +91,9 @@ const handleUpdate = (value: boolean) => {
   width: 100%;
   .open {
     width: 100%;
-    border-radius: 8px;
+    border-radius: var(--ui-radius-large);
     .n-text {
-      font-size: 18px;
+      font-size: calc(18px * var(--ui-scale));
     }
   }
 }

@@ -105,12 +105,12 @@ const settingStore = useSettingStore();
   .artist-item {
     position: relative;
     height: auto;
-    border-radius: 16px;
+    border-radius: var(--ui-radius-large);
     z-index: 0;
     transition:
       background-color 0.3s,
       transform 0.3s;
-    cursor: pointer;
+    cursor: default;
     .cover {
       position: relative;
       display: flex;
@@ -148,14 +148,11 @@ const settingStore = useSettingStore();
       }
       .n-icon {
         position: absolute;
-        font-size: 40px;
+        font-size: calc(40px * var(--ui-scale));
         color: #fff;
-        transform: scale(0.6);
         opacity: 0;
         z-index: 2;
-        transition:
-          opacity 0.3s,
-          transform 0.3s;
+        transition: opacity 0.3s;
       }
       .n-skeleton {
         height: 100%;
@@ -167,7 +164,7 @@ const settingStore = useSettingStore();
       flex-direction: column;
       padding: 0 12px;
       .name {
-        font-size: 16px;
+        font-size: calc(16px * var(--ui-scale));
         margin-bottom: 4px;
       }
       :deep(.n-skeleton) {
@@ -177,11 +174,11 @@ const settingStore = useSettingStore();
       }
     }
     &:hover {
+      background-color: var(--ui-hover-card);
       .cover {
         .cover-img {
           box-shadow: 0 4px 16px #00000020;
           :deep(img) {
-            transform: scale(1.1);
             filter: brightness(0.8);
           }
         }
@@ -189,7 +186,6 @@ const settingStore = useSettingStore();
           opacity: 1;
         }
         .n-icon {
-          transform: scale(1);
           opacity: 1;
         }
       }

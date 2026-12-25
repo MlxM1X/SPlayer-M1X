@@ -31,8 +31,6 @@
             </template>
           </n-image>
         </TransitionGroup>
-        <!-- 播放 -->
-        <SvgIcon :size="36" name="Play" class="play" />
       </div>
       <!-- 信息 -->
       <div v-if="size === 'small'" class="info" :class="{ center: hiddenCover }">
@@ -74,8 +72,9 @@ const songList = computed(() => sampleSize(props.data, 3));
 
 <style lang="scss" scoped>
 .song-data-card {
-  border-radius: 12px;
-  cursor: pointer;
+  border-radius: var(--ui-radius-large);
+  border: none;
+  cursor: default;
   :deep(.n-card__content) {
     display: flex;
     height: 100%;
@@ -99,7 +98,7 @@ const songList = computed(() => sampleSize(props.data, 3));
         width: 100%;
         height: 100%;
         position: absolute;
-        border-radius: 8px;
+        border-radius: var(--ui-radius-large);
         overflow: hidden;
         top: 0;
         transform-origin: right bottom;
@@ -115,12 +114,6 @@ const songList = computed(() => sampleSize(props.data, 3));
           z-index: 1;
         }
       }
-      .play {
-        position: absolute;
-        z-index: 5;
-        opacity: 0;
-        transition: opacity 0.3s;
-      }
     }
     .info {
       flex: 1;
@@ -132,21 +125,13 @@ const songList = computed(() => sampleSize(props.data, 3));
         text-align: center;
       }
       .name {
-        font-size: 18px;
+        font-size: calc(18px * var(--ui-scale));
         font-weight: bold;
       }
     }
   }
   &:hover {
-    border-color: rgba(var(--primary), 0.6);
-    .cover {
-      :deep(img) {
-        filter: brightness(0.4);
-      }
-      .play {
-        opacity: 1;
-      }
-    }
+    background-color: var(--ui-hover-card);
   }
   &.normal {
     :deep(.n-card__content) {
@@ -156,11 +141,11 @@ const songList = computed(() => sampleSize(props.data, 3));
       margin-bottom: 12px;
       line-height: normal;
       .name {
-        font-size: 18px;
+        font-size: calc(18px * var(--ui-scale));
         font-weight: bold;
       }
       .desc {
-        font-size: 12px;
+        font-size: calc(12px * var(--ui-scale));
       }
     }
     .content {

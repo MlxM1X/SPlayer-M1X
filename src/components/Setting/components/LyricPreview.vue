@@ -86,8 +86,8 @@ const romaFontSize = fontSizeComputed("lyricRomaFontSize");
     }
   }
   .warning {
-    border-radius: 8px;
-    font-size: 16px;
+    border-radius: var(--ui-radius-large);
+    font-size: calc(16px * var(--ui-scale));
     background-color: rgba(255, 255, 255, 0.1);
     margin-bottom: 4px;
     width: 100%;

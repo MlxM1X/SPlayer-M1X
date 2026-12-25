@@ -93,6 +93,18 @@ export default defineConfig(({ mode }) => {
       },
       server: {
         port: webPort,
+        // 避免监听 Rust 和构建产物目录拖慢开发启动
+        watch: {
+          ignored: [
+            "**/target/**",
+            "**/dist/**",
+            "**/out/**",
+            "**/dev-data/**",
+            "**/.backups/**",
+            "**/.cargo/**",
+            "**/.tools/**",
+          ],
+        },
         // 代理
         proxy: {
           "/api": {
