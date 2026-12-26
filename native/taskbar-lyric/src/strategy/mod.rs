@@ -110,5 +110,5 @@ pub trait TaskbarStrategy {
     fn init(&mut self) -> bool;
     fn embed_window(&self, child_hwnd: HWND) -> bool;
     fn update_layout(&mut self, params: LayoutParams) -> Option<TaskbarLayout>;
-    fn restore(&mut self);
+    fn restore(&self);
 }

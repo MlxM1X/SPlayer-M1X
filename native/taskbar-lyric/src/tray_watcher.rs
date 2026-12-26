@@ -37,12 +37,8 @@ unsafe extern "system" fn win_event_proc(
         let len = unsafe { GetClassNameW(hwnd, &mut buffer) };
         if len > 0 {
             let name = String::from_utf16_lossy(&buffer[..len as usize]);
-            if matches!(
-                name.as_str(),
-                "TrayNotifyWnd" | "MSTaskSwWClass" | "MSTaskListWClass" | "ReBarWindow32"
-            ) {
-                // 托盘、任务列表或 ReBar 的位置变化都可能来自第三方任务栏窗口
-                // 先 clone Arc 再释放锁，避免回调执行期间阻塞其它线程访问 GLOBAL_CALLBACK
+            if name == "TrayNotifyWnd" {
+                // 先 clone Arc 再释放锁，避免回调执行期间阻塞其它 GLOBAL_CALLBACK 访问
                 let callback = GLOBAL_CALLBACK
                     .lock()
                     .ok()

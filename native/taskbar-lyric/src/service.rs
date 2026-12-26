@@ -163,7 +163,7 @@ fn worker_loop(rx: &Receiver<TaskbarCommand>, tsfn: &LayoutTsfn) {
         }
     }
 
-    if let Some(s) = strategy.as_mut() {
+    if let Some(s) = strategy.as_ref() {
         s.restore();
     }
 }

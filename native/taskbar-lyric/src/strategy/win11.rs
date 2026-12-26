@@ -161,7 +161,7 @@ impl TaskbarStrategy for Win11Strategy {
         })
     }
 
-    fn restore(&mut self) {}
+    fn restore(&self) {}
 }
 
 impl Drop for Win11Strategy {
