@@ -30,9 +30,8 @@ const clearHoverTimer = (): void => {
   }
 };
 
-// 歌词淡出约 180ms，控件淡出 250ms，留出少量余量再切换占位
-const HOVER_EXPAND_DELAY = 200;
-const HOVER_COLLAPSE_DELAY = 280;
+// 与 CSS 透明度过渡保持一致，淡出结束后再切换占位
+const FADE_MS = 100;
 
 const handleMouseEnter = (): void => {
   clearHoverTimer();
@@ -49,12 +48,20 @@ const handleMouseEnter = (): void => {
     if (!isHovered.value) return;
     isLayoutExpanded.value = true;
     showOverlay.value = true;
-  }, HOVER_EXPAND_DELAY);
+  }, FADE_MS);
 };
 
 const handleMouseLeave = (): void => {
   clearHoverTimer();
   isHovered.value = false;
+
+  // 退出发生在歌词淡出或控件展开之前，立即反向淡入歌词
+  if (!isLayoutExpanded.value) {
+    showOverlay.value = false;
+    showLyrics.value = true;
+    return;
+  }
+
   showOverlay.value = false;
 
   hoverTimer = setTimeout(() => {
@@ -62,7 +69,7 @@ const handleMouseLeave = (): void => {
     if (isHovered.value) return;
     isLayoutExpanded.value = false;
     showLyrics.value = true;
-  }, HOVER_COLLAPSE_DELAY);
+  }, FADE_MS);
 };
 
 const { track, lyric, primaryIndex, playing } = useNowPlayingSync({
@@ -308,7 +315,7 @@ onBeforeUnmount(() => {
   gap: 4px;
   padding: 4px;
   opacity: 0;
-  transition: opacity 0.25s ease;
+  transition: opacity 0.1s ease;
 }
 .container.is-expanded .controls-wrapper {
   max-width: calc(3 * (100vh - 16px) + 16px);
@@ -318,7 +325,6 @@ onBeforeUnmount(() => {
 }
 .container.show-overlay .controls-inner {
   opacity: 1;
-  transition-delay: 0.1s;
 }
 .control-btn {
   flex: 0 0 auto;
@@ -360,7 +366,7 @@ onBeforeUnmount(() => {
   flex-direction: column;
   justify-content: space-evenly;
   opacity: 1;
-  transition: opacity 0.18s ease;
+  transition: opacity 0.1s ease;
 }
 .container[data-align="right"] .lyric-column {
   align-items: flex-end;
@@ -421,7 +427,7 @@ onBeforeUnmount(() => {
   justify-content: space-evenly;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.18s ease;
+  transition: opacity 0.1s ease;
 }
 .container[data-align="right"] .song-info {
   align-items: flex-end;
@@ -429,7 +435,6 @@ onBeforeUnmount(() => {
 .container.show-overlay .song-info {
   opacity: 1;
   pointer-events: auto;
-  transition-delay: 0.08s;
 }
 .song-title {
   font-size: var(--tbl-font-size);
