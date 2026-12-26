@@ -27,6 +27,7 @@
           :focusable="false"
           :disabled="showLoading || !cloudData?.length"
           :loading="showLoading"
+          class="play-all-button"
           type="primary"
           strong
           secondary
@@ -271,7 +272,7 @@ onMounted(getAllCloudMusic);
       width: 130px;
       display: flex;
       align-items: center;
-      border-radius: 25px;
+      border-radius: var(--ui-radius-round);
       transition: all 0.3s var(--n-bezier);
       &.n-input--focus {
         width: 200px;

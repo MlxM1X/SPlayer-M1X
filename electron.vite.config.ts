@@ -36,11 +36,15 @@ export default defineConfig(({ mode }) => {
         publicDir: resolve(__dirname, "public"),
         rollupOptions: {
           input: {
-            index: resolve(__dirname, "electron/main/index.ts"),
+            index: resolve(__dirname, "electron/main/bootstrap.ts"),
             "workers/audio-analysis.worker": resolve(
               __dirname,
               "electron/main/workers/audio-analysis.worker.ts",
             ),
+          },
+          // 延迟加载的完整主进程与入口保持同目录，保证 __dirname 指向 out/main
+          output: {
+            chunkFileNames: "[name]-[hash].js",
           },
         },
       },
@@ -123,7 +127,6 @@ export default defineConfig(({ mode }) => {
         rollupOptions: {
           input: {
             index: resolve(__dirname, "index.html"),
-            loading: resolve(__dirname, "web/loading/index.html"),
             "taskbar-lyric": resolve(__dirname, "windows/taskbar-lyric/index.html"),
           },
           external: ["external-media-integration.node"],

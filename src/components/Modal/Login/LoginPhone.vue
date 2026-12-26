@@ -204,7 +204,7 @@ onMounted(() => {
 <style lang="scss" scoped>
 .login-phone {
   .phone-form {
-    margin-top: 20px;
+    margin-top: 12px;
     .send {
       margin-left: 12px;
     }

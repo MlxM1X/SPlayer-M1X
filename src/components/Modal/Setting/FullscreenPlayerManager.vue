@@ -16,7 +16,6 @@
         <n-switch
           :value="item.disabled ? false : settingStore.fullscreenPlayerElements[item.key]"
           :disabled="item.disabled"
-          :round="false"
           @update:value="(val) => updateSetting(item.key, val)"
         />
       </n-card>
@@ -68,7 +67,7 @@ const updateSetting = (key: FullscreenPlayerElementKey, val: boolean) => {
     background-color: rgba(128, 128, 128, 0.3);
     border-radius: var(--ui-radius-small);
     &:hover {
-      background-color: rgba(128, 128, 128, 0.5);
+      background-color: var(--ui-hover-filled);
     }
   }
   &::-webkit-scrollbar-track {

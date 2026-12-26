@@ -79,7 +79,7 @@ const { isFullscreen, toggle: toggleFullscreen } = useFullscreen();
         color: rgb(var(--main-cover-color));
       }
       &:hover {
-        background-color: rgba(var(--main-cover-color), 0.14);
+        background-color: var(--ui-hover-ghost);
         opacity: 1;
       }
       &:active {

@@ -15,7 +15,6 @@
         <n-text class="name">{{ item.label }}</n-text>
         <n-switch
           :value="settingStore.contextMenuOptions[item.key]"
-          :round="false"
           @update:value="(val) => updateSetting(item.key, val)"
         />
       </n-card>
@@ -71,7 +70,7 @@ const updateSetting = (key: ContextMenuOptionKey, val: boolean) => {
     background-color: rgba(128, 128, 128, 0.3);
     border-radius: var(--ui-radius-small);
     &:hover {
-      background-color: rgba(128, 128, 128, 0.5);
+      background-color: var(--ui-hover-filled);
     }
   }
   &::-webkit-scrollbar-track {

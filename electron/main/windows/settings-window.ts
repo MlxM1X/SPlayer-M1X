@@ -1,7 +1,7 @@
 import { app, BrowserWindow, screen, shell } from "electron";
 import { UI_TUNING } from "@shared";
 import { processLog } from "../logger";
-import { appName, mainWinUrl } from "../utils/config";
+import { mainWinUrl } from "../utils/config";
 import { createWindow } from "./index";
 import mainWindow from "./main-window";
 
@@ -25,8 +25,13 @@ class SettingsWindow {
   }
 
   private getDefaultBounds(): Electron.Rectangle {
-    if (this.rememberedBounds) return { ...this.rememberedBounds };
     const cfg = UI_TUNING.settingsWindow;
+    if (this.rememberedBounds) {
+      return {
+        ...this.rememberedBounds,
+        height: Math.max(this.rememberedBounds.height, cfg.minHeight),
+      };
+    }
     const main = mainWindow.getWin();
     const mainBounds = main?.getBounds();
     const display = mainBounds ? screen.getDisplayMatching(mainBounds) : screen.getPrimaryDisplay();
@@ -37,12 +42,7 @@ class SettingsWindow {
         ? Math.max(cfg.minWidth, Math.min(cfg.maxWidth, mainBounds.width - cfg.widthMargin))
         : cfg.maxWidth,
     );
-    const height = Math.min(
-      workArea.height,
-      mainBounds
-        ? Math.max(cfg.minHeight, Math.round(mainBounds.height * cfg.heightRatio))
-        : Math.round(720 * cfg.heightRatio),
-    );
+    const height = Math.min(workArea.height, cfg.defaultHeight);
     const x = mainBounds
       ? Math.round(mainBounds.x + (mainBounds.width - width) / 2)
       : Math.round(workArea.x + (workArea.width - width) / 2);
@@ -58,7 +58,7 @@ class SettingsWindow {
     const cfg = UI_TUNING.settingsWindow;
     const win = createWindow({
       ...bounds,
-      title: `${appName} 设置`,
+      title: "全局设置",
       frame: true,
       titleBarStyle: "default",
       autoHideMenuBar: true,

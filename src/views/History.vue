@@ -8,6 +8,7 @@
       <n-button
         :focusable="false"
         :disabled="!dataStore.historyList?.length"
+        class="play-all-button"
         type="primary"
         strong
         secondary

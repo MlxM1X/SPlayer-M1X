@@ -222,7 +222,6 @@ const setOptions = computed<DropdownOption[]>(() => [
           ? "深色模式"
           : "跟随系统",
     key: "themeMode",
-    disabled: !!statusStore.backgroundImageUrl,
     icon: renderIcon(
       settingStore.themeMode === "auto"
         ? "LightTheme"
@@ -330,6 +329,11 @@ onMounted(async () => {
     }
   }
   .client-control {
+    // 透明扩展点击区覆盖在按钮上方，用外层 wrapper 的 hover 驱动按钮反馈
+    :is(.min-button-wrapper, .max-button-wrapper, .close-button-wrapper):hover .n-button {
+      background-color: var(--ui-hover-filled) !important;
+      transition-duration: 0s !important;
+    }
     .divider {
       margin: 0 0 0 12px;
     }

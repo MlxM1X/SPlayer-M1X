@@ -198,7 +198,7 @@ const settingStore = useSettingStore();
       border: 2px solid rgba(var(--primary), 0.12);
       padding: 12px 0;
       &:hover {
-        border-color: rgba(var(--primary), 0.58);
+        border-color: var(--ui-hover-accent-border);
       }
       .cover-data {
         height: 100%;

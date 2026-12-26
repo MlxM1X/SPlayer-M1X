@@ -21,6 +21,7 @@
           :focusable="false"
           :disabled="!streamingStore.isConnected || loading"
           :loading="loading"
+          class="play-all-button"
           type="primary"
           strong
           secondary
@@ -541,7 +542,7 @@ onMounted(async () => {
       width: 130px;
       display: flex;
       align-items: center;
-      border-radius: 25px;
+      border-radius: var(--ui-radius-round);
       transition: all 0.3s var(--n-bezier);
       &.n-input--focus {
         width: 200px;
@@ -549,7 +550,7 @@ onMounted(async () => {
     }
     .n-tabs {
       width: 260px;
-      --n-tab-border-radius: 25px !important;
+      --n-tab-border-radius: var(--ui-radius-round) !important;
       :deep(.n-tabs-rail) {
         outline: 1px solid var(--n-tab-color-segment);
       }
@@ -563,7 +564,7 @@ onMounted(async () => {
       height: 40px;
       :deep(.n-base-selection) {
         height: 40px;
-        border-radius: 25px;
+        border-radius: var(--ui-radius-round);
         .n-base-selection-label {
           height: 40px;
           line-height: 40px;

@@ -10,7 +10,7 @@
       class="greeting-item"
     >
       <n-text class="name">显示主页问好</n-text>
-      <n-switch v-model:value="settingStore.showHomeGreeting" :round="false" />
+      <n-switch v-model:value="settingStore.showHomeGreeting" />
     </n-card>
     <div ref="sortableRef" class="sortable-list">
       <n-card
@@ -26,7 +26,7 @@
       >
         <SvgIcon :depth="3" name="Menu" />
         <n-text class="name">{{ item.name }}</n-text>
-        <n-switch v-model:value="item.visible" :round="false" />
+        <n-switch v-model:value="item.visible" />
       </n-card>
     </div>
   </div>

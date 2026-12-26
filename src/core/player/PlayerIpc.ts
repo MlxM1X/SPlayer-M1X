@@ -49,10 +49,23 @@ export const sendSongChange = (title: string, name: string, artist: string, albu
  * 发送状态栏进度
  * @param progress 进度
  */
-export const sendTaskbarProgress: (progress: number | "none") => void = throttle(
+const throttledSendTaskbarProgress = throttle(
   (progress: number | "none") => sendIpc("set-bar-progress", progress),
   1000,
 );
+export const sendTaskbarProgress = (progress: number | "none"): void => {
+  if (progress === "none") {
+    throttledSendTaskbarProgress.cancel();
+    sendIpc("set-bar-progress", "none");
+    return;
+  }
+  throttledSendTaskbarProgress(progress);
+};
+/** 取消尚未发出的节流尾调用，并立即清空任务栏进度 */
+export const clearTaskbarProgress = (): void => {
+  throttledSendTaskbarProgress.cancel();
+  sendIpc("set-bar-progress", "none");
+};
 
 /**
  * 发送状态栏模式

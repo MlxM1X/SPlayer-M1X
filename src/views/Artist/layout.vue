@@ -78,6 +78,7 @@
             <n-flex class="left" align="flex-end">
               <n-button
                 :focusable="false"
+                class="play-all-button"
                 type="primary"
                 strong
                 secondary

@@ -23,6 +23,7 @@
         <n-button
           :focusable="false"
           :disabled="currentTab !== 'download-downloaded'"
+          class="play-all-button"
           type="primary"
           strong
           secondary
@@ -224,7 +225,7 @@ onActivated(() => {
     }
     .n-tabs {
       width: 200px;
-      --n-tab-border-radius: 25px !important;
+      --n-tab-border-radius: var(--ui-radius-round) !important;
       :deep(.n-tabs-rail) {
         outline: 1px solid var(--n-tab-color-segment);
       }

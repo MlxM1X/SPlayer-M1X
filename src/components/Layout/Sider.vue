@@ -1,16 +1,16 @@
 <!-- 侧边栏 -->
 <template>
-  <div class="sider-all">
+  <div class="sider-all" :class="{ borderless: useBorderless }">
     <!-- Logo -->
-    <div :class="['logo', { collapsed: statusStore.menuCollapsed }]" @click="router.push('/')">
+    <div
+      :class="['logo', { collapsed: statusStore.menuCollapsed }]"
+      data-hand-cursor
+      @click="router.push('/')"
+    >
       <Logo />
       <n-text>SPlayer</n-text>
     </div>
-    <n-scrollbar
-      :style="{
-        maxHeight: `calc(100vh - ${Math.round((musicStore.isHasPlayer && statusStore.showPlayBar ? 150 : 70) * UI_TUNING.scale)}px)`,
-      }"
-    >
+    <n-scrollbar :style="{ maxHeight: siderScrollMaxHeight }">
       <Menu />
     </n-scrollbar>
   </div>
@@ -19,10 +19,25 @@
 <script setup lang="ts">
 import { useStatusStore, useMusicStore } from "@/stores";
 import { UI_TUNING } from "@/types/shared/ui";
+import { isElectron } from "@/utils/env";
 
 const router = useRouter();
 const musicStore = useMusicStore();
 const statusStore = useStatusStore();
+const useBorderless = ref(false);
+
+const siderScrollMaxHeight = computed(() => {
+  const reserved =
+    Math.round((musicStore.isHasPlayer && statusStore.showPlayBar ? 150 : 70) * UI_TUNING.scale) +
+    (useBorderless.value ? 20 : 0);
+  return `calc(100vh - ${reserved}px)`;
+});
+
+onMounted(async () => {
+  if (!isElectron) return;
+  const windowConfig = await window.api.store.get("window");
+  useBorderless.value = windowConfig?.useBorderless ?? true;
+});
 </script>
 
 <style lang="scss" scoped>
@@ -61,6 +76,11 @@ const statusStore = useStatusStore();
     &:hover {
       filter: brightness(1.4);
     }
+  }
+  &.borderless .logo {
+    align-items: flex-start;
+    height: calc(var(--ui-nav-height) + 20px);
+    padding-top: 20px;
   }
 }
 </style>

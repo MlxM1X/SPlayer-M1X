@@ -70,7 +70,6 @@ export const openUserAgreement = async () => {
   const needReAgree = settingStore.userAgreementVersion !== CURRENT_AGREEMENT_VERSION;
   // 如果已经同意了当前版本，则不需要再弹窗
   if (!needReAgree) return;
-  if (openPopupWindow("user-agreement")) return;
   const { default: UserAgreement } = await import("@/components/Modal/UserAgreement.vue");
   const modal = window.$modal.create({
     preset: "card",

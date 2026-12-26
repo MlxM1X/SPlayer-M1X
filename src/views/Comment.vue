@@ -164,7 +164,7 @@ watch(
         transition: background-color 0.3s;
         cursor: default;
         &:hover {
-          background-color: rgba(var(--primary), 0.2);
+          background-color: var(--ui-hover-accent-soft);
         }
       }
     }

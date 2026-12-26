@@ -42,7 +42,7 @@
     <!-- 推荐 -->
     <div class="rec">
       <!-- 热门推荐 -->
-      <n-h3 class="title" prefix="bar">
+      <n-h3 class="title">
         <n-text class="name">热门推荐</n-text>
       </n-h3>
       <CoverList
@@ -53,7 +53,7 @@
       />
       <!-- 分类推荐 -->
       <template v-for="(item, index) in radioCatRecData" :key="index">
-        <n-h3 class="title" prefix="bar">
+        <n-h3 class="title">
           <n-text class="name">{{ item.name }}</n-text>
           <SvgIcon :size="26" name="Right" />
         </n-h3>

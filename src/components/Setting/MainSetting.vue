@@ -70,9 +70,8 @@
         :content-style="{ overflow: 'hidden', padding: '40px 10px' }"
       >
         <Transition
-          name="fade"
+          :name="`router-${settingStore.routeAnimation}`"
           mode="out-in"
-          :duration="70"
           @after-leave="setScrollbar?.scrollTo({ top: 0 })"
         >
           <!-- 常规 -->
@@ -135,7 +134,7 @@ import type { SettingType } from "@/types/main";
 import { useMobile } from "@/composables/useMobile";
 import { renderIcon } from "@/utils/helper";
 import { isElectron } from "@/utils/env";
-import { useStatusStore } from "@/stores";
+import { useSettingStore, useStatusStore } from "@/stores";
 import { getDisplayVersion, isNightly } from "@/utils/version";
 import packageJson from "@/../package.json";
 import { usePlaySettings } from "./config/play";
@@ -186,6 +185,7 @@ const allSettingGroups = computed(() => {
 });
 
 const statusStore = useStatusStore();
+const settingStore = useSettingStore();
 const displayVersion = getDisplayVersion();
 const { isSmallScreen } = useMobile();
 
@@ -379,6 +379,9 @@ onMounted(() => {
     height: 100%;
     padding: calc(20px * var(--ui-scale));
     background-color: var(--surface-container-hex);
+    :deep(.n-scrollbar-content) {
+      padding-right: var(--ui-scrollbar-gutter);
+    }
     .title {
       height: 60px;
       margin: 10px 0 20px 10px;
@@ -484,9 +487,6 @@ onMounted(() => {
   }
   .n-card__content {
     padding: 0;
-    .setting-type {
-      transition: opacity 0.2s ease-in-out;
-    }
     .set-content {
       padding: 0 30px;
     }
@@ -512,7 +512,7 @@ onMounted(() => {
       width: 100%;
       border-radius: var(--ui-radius-large);
       border: none !important;
-      background-color: var(--ui-hover-card) !important;
+      background-color: var(--ui-settings-card-bg) !important;
       box-shadow: none !important;
       margin-bottom: 6px;
       transition: margin 0.3s;

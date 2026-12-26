@@ -318,7 +318,7 @@ onMounted(() => {
         transition: background-color 0.3s;
         cursor: default;
         &:hover {
-          background-color: rgba(var(--main-cover-color), 0.29);
+          background-color: var(--ui-hover-cover);
         }
       }
     }

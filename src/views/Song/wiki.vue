@@ -32,6 +32,7 @@
                     <n-text
                       v-for="(ar, index) in currentSong.artists"
                       class="clickable-text"
+                      data-hand-cursor
                       :key="ar.id"
                       @click="$router.push({ name: 'artist', query: { id: ar.id } })"
                     >
@@ -51,6 +52,7 @@
                 <n-text
                   v-if="typeof currentSong.album !== 'string'"
                   class="text-hidden clickable-text"
+                  data-hand-cursor
                   @click="$router.push({ name: 'album', query: { id: currentSong.album.id } })"
                 >
                   {{
@@ -72,6 +74,7 @@
             </div>
             <n-flex class="actions">
               <n-button
+                class="play-all-button"
                 type="primary"
                 strong
                 secondary
@@ -102,7 +105,7 @@
         <div v-if="viewModel" class="wiki-content">
           <!-- 音乐故事 -->
           <div v-if="viewModel.story" class="section">
-            <n-h3 prefix="bar">音乐故事</n-h3>
+            <n-h3>音乐故事</n-h3>
             <n-grid x-gap="16" y-gap="16" cols="1 s:2 m:3" responsive="screen">
               <n-gi v-if="viewModel.story.firstListen">
                 <n-card
@@ -166,7 +169,7 @@
           </div>
           <!-- 音乐简介 -->
           <div v-if="viewModel.basicInfo.length > 0" class="section">
-            <n-h3 prefix="bar">音乐简介</n-h3>
+            <n-h3>音乐简介</n-h3>
             <n-grid x-gap="16" y-gap="16" cols="1 s:2 m:3 l:4" responsive="screen">
               <n-gi v-for="(item, index) in viewModel.basicInfo" :key="index">
                 <n-card
@@ -188,7 +191,7 @@
           </div>
           <!-- 乐谱 -->
           <div v-if="viewModel.sheets.length > 0" class="section">
-            <n-h3 prefix="bar">乐谱</n-h3>
+            <n-h3>乐谱</n-h3>
             <n-collapse @item-header-click="handleSheetExpand">
               <n-collapse-item
                 v-for="(sheet, index) in viewModel.sheets"
@@ -214,7 +217,7 @@
                         width="100%"
                         lazy
                         object-fit="contain"
-                        style="border-radius: 8px"
+                        style="border-radius: var(--ui-radius-large)"
                       />
                     </n-gi>
                   </n-grid>
@@ -228,7 +231,7 @@
             v-if="viewModel.awards.length > 0 || viewModel.credentials.length > 0"
             class="section"
           >
-            <n-h3 prefix="bar">相关成就</n-h3>
+            <n-h3>相关成就</n-h3>
             <n-grid x-gap="16" y-gap="16" cols="1 s:2 m:3" responsive="screen">
               <n-gi
                 v-for="(res, index) in [...viewModel.awards, ...viewModel.credentials]"
@@ -247,7 +250,7 @@
                       width="48"
                       height="48"
                       lazy
-                      style="border-radius: 6px"
+                      style="border-radius: var(--ui-radius-small)"
                       :render-toolbar="renderToolbar"
                       :img-props="{ alt: res.title }"
                     />
@@ -266,7 +269,7 @@
           </div>
           <!-- 相似歌曲 -->
           <div v-if="viewModel.similarSongs.length > 0" class="section">
-            <n-h3 prefix="bar">相似歌曲</n-h3>
+            <n-h3>相似歌曲</n-h3>
             <SongList :data="similarSongsList" height="auto" disabledSort />
           </div>
         </div>
@@ -277,7 +280,7 @@
       </div>
       <div v-else class="loading-skeleton" key="skeleton">
         <div class="header-skeleton">
-          <n-skeleton height="204px" width="204px" style="border-radius: 8px" />
+          <n-skeleton height="204px" width="204px" style="border-radius: var(--ui-radius-large)" />
           <div class="info-skeleton">
             <n-skeleton text height="40px" width="60%" style="margin-bottom: 12px" />
             <n-skeleton :repeat="2" text height="20px" width="40%" style="margin-bottom: 8px" />
@@ -286,7 +289,7 @@
         </div>
         <n-grid x-gap="16" y-gap="16" cols="1 s:2 m:3" responsive="screen" style="margin-top: 32px">
           <n-gi v-for="i in 3" :key="i">
-            <n-skeleton height="150px" style="border-radius: 8px" />
+            <n-skeleton height="150px" style="border-radius: var(--ui-radius-large)" />
           </n-gi>
         </n-grid>
       </div>

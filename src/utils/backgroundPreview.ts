@@ -39,4 +39,6 @@ export const createSettingsBackgroundPreview = async (source: Blob): Promise<Blo
 export const notifySettingsBackgroundPreviewChanged = (): void => {
   window.dispatchEvent(new Event(SETTINGS_BACKGROUND_PREVIEW_EVENT));
   window.electron?.ipcRenderer.send("settings-background-preview-changed");
+  // 主窗口也需要立即读取 IndexedDB 中新的背景资源
+  window.electron?.ipcRenderer.send("background-image-changed");
 };

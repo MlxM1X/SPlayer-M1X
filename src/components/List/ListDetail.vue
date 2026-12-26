@@ -73,6 +73,7 @@
                     v-for="(ar, arIndex) in detailData.artists"
                     :key="arIndex"
                     class="ar"
+                    data-hand-cursor
                     @click="openJumpArtist(detailData.artists, ar.id)"
                   >
                     {{
@@ -85,6 +86,7 @@
                 <div
                   v-else-if="config.showArtist"
                   class="artists text-hidden"
+                  data-hand-cursor
                   @click="openJumpArtist(detailData.artists || '')"
                 >
                   <n-text class="ar">
@@ -127,6 +129,7 @@
                 :disabled="loading"
                 :loading="loading"
                 type="primary"
+                class="play-all-button"
                 strong
                 secondary
                 round
@@ -466,7 +469,7 @@ const handleTabChange = (value: "songs" | "comments") => {
           width: calc(130px * var(--ui-scale));
           display: flex;
           align-items: center;
-          border-radius: 25px;
+          border-radius: var(--ui-radius-round);
           transition: all 0.3s var(--n-bezier);
           &.n-input--focus {
             width: calc(200px * var(--ui-scale));
@@ -474,7 +477,7 @@ const handleTabChange = (value: "songs" | "comments") => {
         }
         .tabs {
           width: calc(200px * var(--ui-scale));
-          --n-tab-border-radius: 25px !important;
+          --n-tab-border-radius: var(--ui-radius-round) !important;
           :deep(.n-tabs-rail) {
             outline: 1px solid var(--n-tab-color-segment);
           }

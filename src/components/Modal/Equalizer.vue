@@ -15,7 +15,7 @@
           {{ preset.label }}
         </n-tag>
       </n-flex>
-      <n-switch v-model:value="enabled" :round="false" :disabled="!isElectron" />
+      <n-switch v-model:value="enabled" :disabled="!isElectron" />
     </n-flex>
 
     <div class="eq-sliders">

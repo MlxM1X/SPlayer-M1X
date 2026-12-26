@@ -118,6 +118,7 @@
                   v-for="ar in song.artists"
                   :key="ar.id"
                   class="ar"
+                  data-hand-cursor
                   @click="openJumpArtist(song.artists, ar.id)"
                 >
                   {{ settingStore.hideBracketedContent ? removeBrackets(ar.name) : ar.name }}
@@ -126,7 +127,7 @@
               <div v-else-if="song.type === 'radio'" class="artists">
                 <n-text class="ar"> 电台节目 </n-text>
               </div>
-              <div v-else class="artists" @click="openJumpArtist(song.artists)">
+              <div v-else class="artists" data-hand-cursor @click="openJumpArtist(song.artists)">
                 <n-text class="ar">
                   {{
                     settingStore.hideBracketedContent
@@ -147,6 +148,7 @@
         <n-text
           v-if="isObject(song.album)"
           class="album-text"
+          data-hand-cursor
           @click="
             router.push({
               name: 'album',
@@ -301,7 +303,7 @@ const albumName = computed(() => {
     }
     &.play,
     &.play:hover {
-      background-color: rgba(var(--primary), var(--ui-playing-card-opacity));
+      background-color: var(--ui-hover-playing-card);
     }
   }
   .num {
@@ -444,7 +446,7 @@ const albumName = computed(() => {
     .n-icon {
       color: var(--primary-hex);
       opacity: 0.72;
-      transition: opacity 0.3s;
+      transition: opacity var(--ui-hover-duration);
       &:hover {
         opacity: 1;
       }

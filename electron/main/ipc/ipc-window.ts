@@ -5,7 +5,7 @@ import { isDev } from "../utils/config";
 import { initThumbar } from "../thumbar";
 import { processProtocolFromCommand } from "../utils/protocol";
 import mainWindow from "../windows/main-window";
-import loadWindow from "../windows/load-window";
+import splashWindow from "../windows/splash-screen";
 import loginWindow from "../windows/login-window";
 import settingsWindow from "../windows/settings-window";
 import { processLog } from "../logger";
@@ -32,9 +32,8 @@ const initWindowsIpc = (): void => {
 
   // 加载完成
   ipcMain.on("win-loaded", () => {
-    const loadWin = loadWindow.getWin();
     const mainWin = mainWindow.getWin();
-    if (loadWin && !loadWin.isDestroyed()) loadWin.destroy();
+    splashWindow.destroy();
     const { maximized, zoomFactor } = store.get("window");
     if (maximized) mainWin?.maximize();
     if (!mainWin) return;
@@ -246,7 +245,7 @@ const initWindowsIpc = (): void => {
     const mainWin = mainWindow.getWin();
     if (!mainWin) return;
     mainWin?.webContents.openDevTools({
-      title: "SPlayer-M1X DevTools",
+      title: "开发者工具",
       mode: isDev ? "right" : "detach",
     });
   });
@@ -256,7 +255,9 @@ const initWindowsIpc = (): void => {
     // 网页登录挂在发起它的登录窗口上；Cookie 登录监听也在这个窗口
     const parent = BrowserWindow.fromWebContents(event.sender) || mainWindow.getWin();
     if (!parent) return;
-    loginWindow.create(parent);
+    void loginWindow.create(parent).catch((error) => {
+      console.error("打开网页登录窗口异常：", error);
+    });
   });
 
   // 开启设置
@@ -273,6 +274,13 @@ const initWindowsIpc = (): void => {
   ipcMain.on("settings-background-preview-changed", () => {
     settingsWindow.getWin()?.webContents.send("settings-background-preview-changed");
   });
+
+  // 主题配置窗口更换/清除背景后，通知主窗口立即刷新背景资源
+  ipcMain.on("background-image-changed", () => {
+    mainWindow.getWin()?.webContents.send("background-image-changed");
+  });
+
+  // 同步应用明暗主题到 Windows 原生标题栏
 };
 
 export default initWindowsIpc;

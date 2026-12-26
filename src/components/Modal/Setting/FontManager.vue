@@ -1,7 +1,7 @@
 <template>
   <n-scrollbar style="max-height: 70vh" class="font-manager">
     <div class="set-list">
-      <n-h3 prefix="bar">通用字体</n-h3>
+      <n-h3>通用字体</n-h3>
       <n-card v-if="isElectron" class="set-item">
         <div class="label">
           <n-text class="name">字体设置样式</n-text>
@@ -24,7 +24,6 @@
             },
           ]"
           class="set"
-          :round="false"
         />
       </n-card>
       <n-card class="set-item" :class="{ 'input-mode': isInputMode }">
@@ -77,7 +76,7 @@
       </n-card>
     </div>
     <div class="set-list" v-if="isElectron">
-      <n-h3 prefix="bar">桌面歌词</n-h3>
+      <n-h3>桌面歌词</n-h3>
       <n-card class="set-item" :class="{ 'input-mode': isInputMode }">
         <div class="label">
           <div class="label-header">
@@ -195,7 +194,7 @@
       </n-card>
     </div>
     <div class="set-list">
-      <n-h3 prefix="bar">歌词字体</n-h3>
+      <n-h3>歌词字体</n-h3>
       <n-card
         v-for="font in lyricFontConfigs"
         :key="font.keySetting"

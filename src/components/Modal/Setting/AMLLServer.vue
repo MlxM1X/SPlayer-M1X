@@ -90,7 +90,7 @@ watch(serverUrl, (url: string) => {
   .n-card {
     cursor: default;
     &:hover {
-      border-color: rgba(var(--primary), 0.58);
+      border-color: var(--ui-hover-accent-border);
     }
   }
   .server-url {

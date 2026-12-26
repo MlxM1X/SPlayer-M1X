@@ -15,7 +15,6 @@
         <n-text class="name">{{ item.label }}</n-text>
         <n-switch
           :value="settingStore.playlistPageElements[item.key]"
-          :round="false"
           @update:value="(val) => updateSetting(item.key, val)"
         />
       </n-card>

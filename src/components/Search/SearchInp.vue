@@ -227,8 +227,8 @@ onMounted(() => {
     width 0.3s;
   .search-input {
     width: 200px;
-    height: 40px;
-    border-radius: 50px;
+    height: var(--ui-account-capsule-height);
+    border-radius: var(--ui-radius-round);
     transition:
       background-color 0.3s var(--n-bezier),
       width 0.3s var(--n-bezier);

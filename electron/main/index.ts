@@ -1,8 +1,6 @@
 import { electronApp } from "@electron-toolkit/utils";
 import { APP_ID } from "@shared";
-import { app, BrowserWindow, dialog, session } from "electron";
-import { existsSync, mkdirSync } from "fs";
-import { join } from "path";
+import { app, BrowserWindow, dialog, nativeTheme, session } from "electron";
 import initAppServer from "../server";
 import initIpc from "./ipc";
 import { shutdownMedia } from "./ipc/ipc-media";
@@ -14,7 +12,7 @@ import { initTray, MainTray } from "./tray";
 import { appName, isMac, port } from "./utils/config";
 import { trySendCustomProtocol } from "./utils/protocol";
 import { initSingleLock } from "./utils/single-lock";
-import loadWindow from "./windows/load-window";
+import splashWindow from "./windows/splash-screen";
 import mainWindow from "./windows/main-window";
 import settingsWindow from "./windows/settings-window";
 import popupWindows from "./windows/popup-window";
@@ -24,20 +22,10 @@ import { closeTaskbarLyricWindow } from "./windows/taskbar-lyric-window";
 // 屏蔽报错
 process.env.ELECTRON_DISABLE_SECURITY_WARNINGS = "true";
 
-// 便携模式下设置用户数据路径
-if (process.env.PORTABLE_EXECUTABLE_DIR) {
-  processLog.info(
-    "🔍 Portable mode detected, setting userData path to:",
-    join(process.env.PORTABLE_EXECUTABLE_DIR, "UserData"),
-  );
-  const userDataPath = join(process.env.PORTABLE_EXECUTABLE_DIR, "UserData");
-  if (!existsSync(userDataPath)) mkdirSync(userDataPath, { recursive: true });
-  app.setPath("userData", userDataPath);
-}
-
 // 启动失败时提示用户并退出，避免无窗口进程占用单实例锁
 const showStartupError = (error: unknown): void => {
   processLog.error("应用启动失败", error);
+  splashWindow.destroy();
   const code =
     typeof error === "object" && error !== null && "code" in error
       ? String((error as { code?: unknown }).code)
@@ -54,7 +42,6 @@ const showStartupError = (error: unknown): void => {
 class MainProcess {
   // 窗口
   mainWindow: BrowserWindow | null = null;
-  loadWindow: BrowserWindow | null = null;
   // 托盘
   mainTray: MainTray | null = null;
   // 是否退出
@@ -118,18 +105,19 @@ class MainProcess {
 
         // 设置应用程序名称
         electronApp.setAppUserModelId(APP_ID);
+        // 主窗口创建前先应用上次主题，避免原生标题栏文字沿用系统主题配色
+        // 应用界面跟随用户主题设置；原生标题栏深色由 createWindow 的 DWM 固定
+        nativeTheme.themeSource = "system";
         // 启动主服务进程
         await initAppServer();
         // 启动窗口
-        this.loadWindow = loadWindow.create();
         this.mainWindow = mainWindow.create();
         // 注册其他服务
         this.mainTray = initTray(this.mainWindow!);
         // 注册 IPC 通信
         initIpc();
-        // 预建隐藏的设置窗口，首次点击时即时显示
+        // 固定深色主题下预建隐藏窗口
         settingsWindow.prewarm();
-        // 主题配置同样预建隐藏新窗口，首次打开即时显示原生动画
         popupWindows.prewarm("theme-config");
         // 自动启动 WebSocket
         SocketService.tryAutoStart();
@@ -142,7 +130,6 @@ class MainProcess {
     app.on("window-all-closed", () => {
       if (!isMac) app.quit();
       this.mainWindow = null;
-      this.loadWindow = null;
     });
 
     // 应用被激活

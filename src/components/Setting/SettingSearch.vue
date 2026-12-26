@@ -16,7 +16,7 @@
 
     <Transition name="fadeDown">
       <n-card v-show="isFocus && inputValue" class="search-result" content-style="padding: 0">
-        <n-scrollbar style="max-height: calc(75vh - 280px); border-radius: 8px">
+        <n-scrollbar style="max-height: calc(75vh - 280px); border-radius: var(--ui-radius-large)">
           <div v-if="resultList.length === 0" class="empty">
             <n-text depth="3">未找到相关设置</n-text>
           </div>
@@ -111,7 +111,7 @@ const handleSelect = (value: string | number) => {
   z-index: 100;
   .search-input {
     width: 100%;
-    border-radius: var(--ui-radius-large);
+    border-radius: 4px;
   }
   .search-result {
     position: absolute;
@@ -129,7 +129,7 @@ const handleSelect = (value: string | number) => {
       cursor: default;
       transition: background-color 0.2s;
       &:hover {
-        background-color: var(--n-close-color-hover);
+        background-color: var(--ui-hover-card);
       }
       .group-label {
         font-size: calc(12px * var(--ui-scale));

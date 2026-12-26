@@ -347,6 +347,16 @@ export const useAppearanceSettings = (): SettingConfig => {
             }),
           },
           {
+            key: "playerLyricSwitchAnimation",
+            label: "播放器歌词切换动画",
+            type: "switch",
+            description: "底部歌词的切换动画与全屏播放器打开评论区时，顶上歌词的切换动画。",
+            value: computed({
+              get: () => settingStore.playerLyricSwitchAnimation,
+              set: (v) => (settingStore.playerLyricSwitchAnimation = v),
+            }),
+          },
+          {
             key: "playerFollowCoverColor",
             label: "播放器主色跟随封面",
             type: "switch",

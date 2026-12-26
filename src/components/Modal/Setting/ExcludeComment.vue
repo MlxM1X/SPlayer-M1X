@@ -4,7 +4,7 @@
       <n-card class="switch-card" size="small">
         <n-flex align="center" justify="space-between">
           <n-text>启用评论排除</n-text>
-          <n-switch v-model:value="enableExcludeComments" :round="false" />
+          <n-switch v-model:value="enableExcludeComments" />
         </n-flex>
       </n-card>
 

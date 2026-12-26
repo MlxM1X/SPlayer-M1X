@@ -148,7 +148,7 @@ onMounted(getArtistData);
       font-size: calc(16px * var(--ui-scale));
     }
     &:hover {
-      border-color: rgba(var(--primary), 0.58);
+      border-color: var(--ui-hover-accent-border);
     }
   }
 }

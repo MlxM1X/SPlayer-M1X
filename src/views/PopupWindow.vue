@@ -12,9 +12,6 @@ const popupKey = computed(() => String(route.query.key || ""));
 const components: Record<string, Component> = {
   "theme-config": defineAsyncComponent(() => import("@/views/ThemeConfigWindow.vue")),
   login: defineAsyncComponent(() => import("@/components/Modal/Login/Login.vue")),
-  "login-cookie": defineAsyncComponent(() => import("@/components/Modal/Login/LoginCookie.vue")),
-  "login-uid": defineAsyncComponent(() => import("@/components/Modal/Login/LoginUID.vue")),
-  "user-agreement": defineAsyncComponent(() => import("@/components/Modal/UserAgreement.vue")),
   "playlist-page-manager": defineAsyncComponent(
     () => import("@/components/Modal/Setting/PlaylistPageManager.vue"),
   ),
@@ -105,5 +102,11 @@ onMounted(async () => {
     background-color: var(--ui-hover-card) !important;
     box-shadow: none !important;
   }
+}
+
+// 账号登录窗口固定620px，压缩上下留白让验证码表单完整显示且不出现滚动条
+.popup-window.login {
+  padding: 12px 20px;
+  overflow: hidden;
 }
 </style>

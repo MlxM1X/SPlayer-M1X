@@ -51,7 +51,6 @@
           v-if="item.type === 'switch'"
           v-model:value="modelValue"
           class="set"
-          :round="false"
           :disabled="isDisabled"
           :title="title"
           v-bind="item.componentProps"

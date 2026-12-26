@@ -5,7 +5,7 @@
       请勿输入来源不明或他人提供的代码！恶意代码可能窃取您的账号信息、泄露隐私数据，或导致应用崩溃等异常行为。
     </n-alert>
     <div class="code-section">
-      <n-h3 prefix="bar">自定义 CSS</n-h3>
+      <n-h3>自定义 CSS</n-h3>
       <n-text :depth="3"> 输入自定义 CSS 样式，将会被注入到页面中 </n-text>
       <n-input
         v-model:value="customCss"
@@ -16,7 +16,7 @@
       />
     </div>
     <div class="code-section">
-      <n-h3 prefix="bar">自定义 JavaScript</n-h3>
+      <n-h3>自定义 JavaScript</n-h3>
       <n-text :depth="3"> 输入自定义 JavaScript 代码，将在应用启动时执行（ 重启后生效 ） </n-text>
       <n-input
         v-model:value="customJs"

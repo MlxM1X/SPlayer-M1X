@@ -55,6 +55,9 @@ export interface AutomationPoint {
   highCut: number
 }
 
+/** 禁用指定窗口的 DWM 过渡动画，用于 Splash 无动画显示 */
+export declare function disableWindowTransitions(hwnd: Buffer): boolean
+
 export interface DownloadProgress {
   percent: number
   transferredBytes: number
@@ -90,6 +93,9 @@ export interface ScanProgress {
   current: number
   total: number
 }
+
+/** 强制设置原生标题栏明暗与标题文字颜色，浅色下文字为深色。 */
+export declare function setTitlebarTheme(hwnd: Buffer, dark: boolean): boolean
 
 export interface SongMetadata {
   title: string

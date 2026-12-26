@@ -227,7 +227,7 @@ onMounted(() => {
         margin-bottom: 0;
       }
       &:hover {
-        background-color: rgba(var(--primary), 0.12);
+        background-color: var(--ui-hover-card);
       }
     }
   }

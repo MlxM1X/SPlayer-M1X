@@ -872,7 +872,7 @@ onBeforeUnmount(() => {
         }
       }
       &:hover {
-        background-color: rgba(255, 255, 255, 0.3);
+        background-color: var(--ui-hover-media-overlay);
       }
       &:active {
         transform: scale(0.98);

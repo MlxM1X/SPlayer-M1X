@@ -226,7 +226,7 @@ onBeforeUnmount(() => {
       margin-left: 2px;
     }
     &:hover {
-      background-color: rgba(var(--main-cover-color), 0.28);
+      background-color: var(--ui-hover-cover);
     }
   }
   .menu-icon {
@@ -244,7 +244,7 @@ onBeforeUnmount(() => {
       color: rgb(var(--main-cover-color));
     }
     &:hover {
-      background-color: rgba(var(--main-cover-color), 0.14);
+      background-color: var(--ui-hover-ghost);
     }
     &:active {
       transform: scale(1);

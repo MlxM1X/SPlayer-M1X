@@ -226,7 +226,7 @@ onBeforeUnmount(() => {
     left: 0;
     width: 100%;
     height: 100%;
-    border-radius: 32px;
+    border-radius: var(--ui-radius-extra-large);
     overflow: hidden;
     z-index: 1;
     opacity: 0;
@@ -350,7 +350,7 @@ onBeforeUnmount(() => {
     }
   }
   &.cover {
-    border-radius: 32px;
+    border-radius: var(--ui-radius-extra-large);
     overflow: hidden;
     transform: scale(0.9);
     &.playing {

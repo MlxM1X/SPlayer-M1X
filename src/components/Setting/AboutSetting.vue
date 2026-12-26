@@ -94,7 +94,7 @@
           </n-flex>
         </n-card>
       </n-flex>
-      <n-flex :size="12" class="link">
+      <n-flex :size="12" class="link" data-hand-cursor>
         <n-card
           v-for="(item, index) in contributors"
           :key="index"
@@ -113,7 +113,7 @@
     </div>
     <div class="set-list">
       <n-h3> 开发人员 </n-h3>
-      <n-flex :size="12" class="link">
+      <n-flex :size="12" class="link" data-hand-cursor>
         <n-card
           v-for="(item, index) in developers"
           :key="index"
@@ -143,7 +143,7 @@
       <div v-if="allContributors.length > 0" class="set-list">
         <n-collapse arrow-placement="right">
           <n-collapse-item title="更多贡献者" name="1">
-            <n-flex :size="12" class="link">
+            <n-flex :size="12" class="link" data-hand-cursor>
               <n-card
                 v-for="(item, index) in allContributors"
                 :key="index"
@@ -174,7 +174,7 @@
     </Transition>
     <div class="set-list">
       <n-h3> 社区与资讯 </n-h3>
-      <n-flex :size="12" class="link">
+      <n-flex :size="12" class="link" data-hand-cursor>
         <n-card
           v-for="(item, index) in communityData"
           :key="index"
@@ -433,7 +433,6 @@ onMounted(() => {
 }
 .link-item {
   border-radius: var(--ui-radius-large);
-  cursor: pointer;
   :deep(.n-card__content) {
     display: flex;
     padding: 12px;

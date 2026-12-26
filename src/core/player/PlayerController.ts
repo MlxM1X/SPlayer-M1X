@@ -539,7 +539,7 @@ class PlayerController {
         playerIpc.sendPlayStatus(false);
         playerIpc.sendTaskbarState({ isPlaying: false });
         playerIpc.sendTaskbarMode("paused");
-        if (seek > 0) {
+        if (seek > 0 && settingStore.showTaskbarProgress) {
           const safeDuration = duration || this.getDuration() || statusStore.duration;
           const progress = calculateProgress(seek, safeDuration);
           playerIpc.sendTaskbarProgress(progress);
@@ -707,7 +707,9 @@ class PlayerController {
       playerIpc.sendPlayStatus(true);
       playerIpc.sendTaskbarState({ isPlaying: true });
       playerIpc.sendTaskbarMode("normal");
-      playerIpc.sendTaskbarProgress(statusStore.progress);
+      if (settingStore.showTaskbarProgress) {
+        playerIpc.sendTaskbarProgress(statusStore.progress);
+      }
       console.log(`▶️ [${musicStore.playSong?.id}] 歌曲播放:`, name);
     });
     // 暂停
@@ -720,7 +722,9 @@ class PlayerController {
       playerIpc.sendPlayStatus(false);
       playerIpc.sendTaskbarState({ isPlaying: false });
       playerIpc.sendTaskbarMode("paused");
-      playerIpc.sendTaskbarProgress(statusStore.progress);
+      if (settingStore.showTaskbarProgress) {
+        playerIpc.sendTaskbarProgress(statusStore.progress);
+      }
       lastfmScrobbler.pause();
       console.log(`⏸️ [${musicStore.playSong?.id}] 歌曲暂停`);
     });
@@ -785,8 +789,6 @@ class PlayerController {
       // 任务栏进度
       if (settingStore.showTaskbarProgress) {
         playerIpc.sendTaskbarProgress(statusStore.progress);
-      } else {
-        playerIpc.sendTaskbarProgress("none");
       }
       // 任务栏歌词进度
       playerIpc.sendTaskbarProgressData({
@@ -1235,7 +1237,7 @@ class PlayerController {
     // 清空播放列表
     await dataStore.setPlayList([]);
     await dataStore.clearOriginalPlayList();
-    playerIpc.sendTaskbarProgress("none");
+    playerIpc.clearTaskbarProgress();
   }
 
   /**

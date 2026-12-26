@@ -21,6 +21,7 @@
           :focusable="false"
           :disabled="loading && !localStore.localSongs?.length"
           :loading="loading"
+          class="play-all-button"
           type="primary"
           strong
           secondary
@@ -591,7 +592,7 @@ onUnmounted(() => {
       width: 130px;
       display: flex;
       align-items: center;
-      border-radius: 25px;
+      border-radius: var(--ui-radius-round);
       transition: all 0.3s var(--n-bezier);
       &.n-input--focus {
         width: 200px;
@@ -601,7 +602,7 @@ onUnmounted(() => {
       height: 40px;
       :deep(.n-base-selection) {
         height: 40px;
-        border-radius: 25px;
+        border-radius: var(--ui-radius-round);
         .n-base-selection-label {
           height: 40px;
           line-height: 40px;
@@ -610,7 +611,7 @@ onUnmounted(() => {
     }
     .n-tabs {
       width: 320px;
-      --n-tab-border-radius: 25px !important;
+      --n-tab-border-radius: var(--ui-radius-round) !important;
       :deep(.n-tabs-rail) {
         outline: 1px solid var(--n-tab-color-segment);
       }

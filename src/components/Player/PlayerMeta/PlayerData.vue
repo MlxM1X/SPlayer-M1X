@@ -90,6 +90,7 @@
             v-for="ar in musicStore.playSong.artists"
             :key="ar.id"
             class="ar"
+            data-hand-cursor
             @click="jumpPage({ name: 'artist', query: { id: ar.id } })"
           >
             {{ settingStore.hideBracketedContent ? removeBrackets(ar.name) : ar.name }}
@@ -117,6 +118,7 @@
         <span
           v-if="isObject(musicStore.playSong.album)"
           class="name-text text-hidden"
+          data-hand-cursor
           @click="jumpPage({ name: 'album', query: { id: musicStore.playSong.album.id } })"
         >
           {{
@@ -383,8 +385,8 @@ const jumpToRadio = debounce(
         cursor: default;
         transition: all 0.2s ease;
         &:hover {
-          background-color: rgba(var(--main-cover-color), 0.08);
-          border-color: rgb(var(--main-cover-color));
+          background-color: var(--ui-hover-cover-soft);
+          border-color: var(--ui-hover-cover-border);
         }
         &.loading {
           opacity: 0.6;

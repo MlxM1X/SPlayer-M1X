@@ -15,6 +15,7 @@ const config: Configuration = {
   // 使用通配符 ! 表示排除不需要的文件
   files: [
     "public/**",
+    "splash/**",
     "out/**",
     "!**/.vscode/*",
     "!src/*",
@@ -27,6 +28,10 @@ const config: Configuration = {
   asarUnpack: ["public/**"],
   // 将原生插件作为外部资源复制
   extraResources: [
+    {
+      from: "splash",
+      to: "splash",
+    },
     {
       from: "native/external-media-integration",
       to: "native",

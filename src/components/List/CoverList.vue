@@ -268,8 +268,8 @@ const getListData = async (id: number | string): Promise<SongType[]> => {
     height: auto;
     border-radius: var(--ui-radius-large);
     z-index: 0;
-    // 卡片本身不参与悬停过渡，只保留描述和播放按钮的动画
-    transition: none;
+    // 卡片底色走全局容器悬停规则，描述和播放按钮保留各自动画
+    transition: background-color var(--ui-hover-duration) ease;
     cursor: default;
     .cover {
       position: relative;
@@ -426,7 +426,7 @@ const getListData = async (id: number | string): Promise<SongType[]> => {
       padding: 0;
       overflow: hidden;
       &:hover {
-        border-color: rgba(var(--primary), 0.58);
+        border-color: var(--ui-hover-accent-border);
       }
       .cover-data {
         height: 100%;

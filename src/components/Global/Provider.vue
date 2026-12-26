@@ -47,8 +47,6 @@ import themeColor from "@/assets/data/themeColor.json";
 
 const statusStore = useStatusStore();
 const settingStore = useSettingStore();
-
-// 操作系统主题
 const osTheme = useOsTheme();
 
 // 全局主题
@@ -58,17 +56,14 @@ const toRGBA = (rgb: string, alpha: number) => `rgba(${rgb}, ${alpha})`;
 // 主题缓存键
 let lastThemeCacheKey: string | null = null;
 
-// 获取明暗模式
+// 应用界面明暗模式（Windows 标题栏始终固定深色）
 const theme = computed(() => {
-  // 图片模式强制深色
   if (statusStore.isCustomBackground) return darkTheme;
   return settingStore.themeMode === "auto"
-    ? // 跟随系统
-      osTheme.value === "dark"
+    ? osTheme.value === "dark"
       ? darkTheme
       : null
-    : // 自定义
-      settingStore.themeMode === "dark"
+    : settingStore.themeMode === "dark"
       ? darkTheme
       : null;
 });
@@ -141,6 +136,7 @@ const changeGlobalTheme = () => {
     // 全站控件按 UI_TUNING.scale 缩放文字与常用控件高度
     const uiSize = (px: number) => `${Math.round(px * UI_TUNING.scale * 100) / 100}px`;
     const smallRadius = `${UI_TUNING.radiusSmall}px`;
+    const roundRadius = `${UI_TUNING.radiusRound}px`;
     const baseButtonStyle = { borderRadiusLarge: `${UI_TUNING.radiusLarge}px` };
     const baseMenuStyle = { itemHeight: uiSize(42) };
     const baseSwitchStyle = {
@@ -211,6 +207,7 @@ const changeGlobalTheme = () => {
       Tabs: {
         colorSegment: colors.surface,
         tabColorSegment: colors.primary12,
+        tabBorderRadius: roundRadius,
       },
       Button: baseButtonStyle,
       Menu: baseMenuStyle,
@@ -327,6 +324,9 @@ const NaiveProviderContent = defineComponent({
 
 // 应用背景模式类名
 const applyThemeBackgroundMode = () => {
+  const isDark = Boolean(theme.value);
+  document.documentElement.dataset.theme = isDark ? "dark" : "light";
+  document.documentElement.style.colorScheme = isDark ? "dark" : "light";
   if (statusStore.isCustomBackground) {
     document.documentElement.classList.add("image");
   } else {

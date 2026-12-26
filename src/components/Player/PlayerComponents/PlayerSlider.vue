@@ -146,6 +146,16 @@ const formatTooltip = (value: number) => {
 <style scoped lang="scss">
 .player-slider {
   width: 100%;
+  --n-rail-height: var(--ui-slider-rail-base);
+  --n-handle-size: var(--ui-slider-handle-base);
+  &:hover,
+  &.drag,
+  &:active {
+    --n-rail-height: calc(var(--ui-slider-rail-base) + var(--ui-slider-hover-expand)) !important;
+    --n-handle-size: calc(
+      var(--ui-slider-handle-base) + var(--ui-slider-handle-hover-expand)
+    ) !important;
+  }
   &:not(.drag) {
     :deep(.n-slider-rail) {
       .n-slider-rail__fill {
@@ -157,10 +167,21 @@ const formatTooltip = (value: number) => {
       }
     }
   }
+  :deep(.n-slider-rail) {
+    transition-property: height !important;
+    transition-duration: var(--ui-hover-duration) !important;
+    transition-timing-function: ease !important;
+  }
   :deep(.n-slider-handles) {
+    // 让手柄行程覆盖整条轨道，圆心才会在 fill 与未播放段的分界线上并跟随指针
+    left: 0 !important;
+    right: 0 !important;
     .n-slider-handle {
       opacity: 0;
       transform: scale(0.6);
+      transition-property: opacity, transform, background-color, box-shadow !important;
+      transition-duration: var(--ui-hover-duration) !important;
+      transition-timing-function: ease !important;
     }
   }
   &:hover,
@@ -170,6 +191,15 @@ const formatTooltip = (value: number) => {
         opacity: 1;
         transform: scale(1);
       }
+    }
+  }
+  // 拖动中不能有位置或尺寸过渡，否则圆圈会落后于鼠标和填充条
+  &.drag,
+  &:active {
+    transition-duration: 0s !important;
+    :deep(*) {
+      transition-duration: 0s !important;
+      transition-delay: 0s !important;
     }
   }
 }

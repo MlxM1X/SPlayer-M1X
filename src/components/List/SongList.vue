@@ -161,11 +161,11 @@
         <Transition name="fade" mode="out-in">
           <div v-if="floatToolShow" class="list-menu">
             <n-float-button-group position="relative">
-              <n-float-button v-if="hasPlaySong >= 0" width="42" @click="scrollToCurrentSong">
-                <SvgIcon :size="22" name="Location" />
-              </n-float-button>
               <n-float-button :class="{ hidden: scrollTop <= 100 }" width="42" @click="scrollToTop">
                 <SvgIcon :size="22" name="Up" />
+              </n-float-button>
+              <n-float-button v-if="hasPlaySong >= 0" width="42" @click="scrollToCurrentSong">
+                <SvgIcon :size="22" name="Location" />
               </n-float-button>
             </n-float-button-group>
           </div>
@@ -727,7 +727,7 @@ onBeforeUnmount(() => {
     right: 0;
     height: 2px;
     background-color: var(--primary-hex);
-    border-radius: 2px;
+    border-radius: var(--ui-radius-indicator);
     z-index: 10;
     pointer-events: none;
 
@@ -770,7 +770,7 @@ onBeforeUnmount(() => {
   position: fixed;
   z-index: 9999;
   padding: 8px 16px;
-  border-radius: 20px;
+  border-radius: var(--ui-radius-round);
   background-color: rgba(var(--primary), 0.15);
   backdrop-filter: blur(8px);
   pointer-events: none;
@@ -803,9 +803,9 @@ onBeforeUnmount(() => {
         --n-font-size: calc(13px * var(--ui-scale));
         padding: 4px 8px;
         border-radius: var(--ui-radius-small);
-        transition: background-color 0.3s;
+        transition: background-color var(--ui-hover-duration);
         &:hover {
-          background-color: var(--n-color-target);
+          background-color: var(--ui-hover-card);
         }
       }
     }

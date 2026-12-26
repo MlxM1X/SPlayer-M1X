@@ -135,7 +135,7 @@ onMounted(() => songManager.initPersonalFM());
   justify-content: center;
   border-radius: var(--ui-radius-large);
   border: none;
-  transition: background-color 0.15s;
+  transition: background-color var(--ui-hover-duration) ease;
   overflow: hidden;
   cursor: default;
   :deep(.n-card__content) {
@@ -231,7 +231,7 @@ onMounted(() => songManager.initPersonalFM());
           transform 0.3s;
         cursor: default;
         &:hover {
-          background-color: rgba(var(--primary), 0.08);
+          background-color: var(--ui-hover-ghost);
         }
         &:active {
           transform: scale(1);
@@ -261,7 +261,7 @@ onMounted(() => songManager.initPersonalFM());
           height: 42px;
           background-color: rgba(var(--primary), 0.06);
           &:hover {
-            background-color: rgba(var(--primary), 0.12);
+            background-color: var(--ui-hover-accent-soft);
           }
         }
         .play {

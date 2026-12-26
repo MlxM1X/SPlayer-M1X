@@ -184,7 +184,7 @@ const handleRemoveDownload = (id: number) => {
         transition: border-color 0.3s;
 
         &:hover {
-          border-color: rgba(var(--primary), 0.58);
+          border-color: var(--ui-hover-accent-border);
         }
 
         .num {

@@ -17,7 +17,7 @@
       >
         <SvgIcon :depth="3" name="Menu" />
         <n-text class="name">{{ item.key }}</n-text>
-        <n-switch v-model:value="item.enabled" :round="false" />
+        <n-switch v-model:value="item.enabled" />
       </n-card>
     </div>
   </div>

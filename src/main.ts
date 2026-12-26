@@ -12,6 +12,8 @@ import initIpc from "@/utils/initIpc";
 // use-store
 import { useSettingStore, useStatusStore } from "@/stores";
 import { UI_TUNING } from "@/types/shared/ui";
+import { DARK_VISUAL_THEME } from "@/types/shared/visualThemeDark";
+import { LIGHT_VISUAL_THEME } from "@/types/shared/visualThemeLight";
 import { sendRegisterProtocol } from "@/utils/protocol";
 // 全局样式
 import "@/style/main.scss";
@@ -22,15 +24,45 @@ import { isElectron } from "./utils/env";
 
 // 可调 UI 参数统一写入 CSS 变量，供样式与组件读取
 const rootStyle = document.documentElement.style;
+// 主题色变量定义在 body：颜色 token 引用了 body 上的 primary/main-cover-color
+const colorStyle = document.body.style;
 rootStyle.setProperty("--ui-scale", String(UI_TUNING.scale));
 rootStyle.setProperty("--ui-radius-large", `${UI_TUNING.radiusLarge}px`);
 rootStyle.setProperty("--ui-radius-small", `${UI_TUNING.radiusSmall}px`);
-rootStyle.setProperty("--ui-hover-filled", UI_TUNING.hoverFilled);
-rootStyle.setProperty("--ui-hover-ghost", UI_TUNING.hoverGhost);
-rootStyle.setProperty("--ui-hover-card", UI_TUNING.hoverCard);
+rootStyle.setProperty("--ui-radius-extra-large", `${UI_TUNING.radiusExtraLarge}px`);
+rootStyle.setProperty("--ui-radius-indicator", `${UI_TUNING.radiusIndicator}px`);
+rootStyle.setProperty("--ui-radius-round", `${UI_TUNING.radiusRound}px`);
+rootStyle.setProperty("--ui-scrollbar-gutter", `${UI_TUNING.scrollbarGutter}px`);
+const setStates = (name: string, states: { normal: string; hover: string; pressed: string }) => {
+  colorStyle.setProperty(`--ui-color-${name}-normal`, states.normal);
+  colorStyle.setProperty(`--ui-color-${name}-hover`, states.hover);
+  colorStyle.setProperty(`--ui-color-${name}-pressed`, states.pressed);
+};
+const publishPalette = (
+  mode: "dark" | "light",
+  palette: typeof DARK_VISUAL_THEME | typeof LIGHT_VISUAL_THEME,
+) => {
+  setStates(`${mode}-filled`, palette.filled);
+  setStates(`${mode}-ghost`, palette.ghost);
+  setStates(`${mode}-surface`, palette.surface);
+  setStates(`${mode}-text`, palette.text);
+  setStates(`${mode}-border`, palette.border);
+  setStates(`${mode}-accent-soft`, palette.accent.soft);
+  setStates(`${mode}-accent-strong`, palette.accent.strong);
+  setStates(`${mode}-accent-border`, palette.accent.border);
+  setStates(`${mode}-cover-soft`, palette.cover.soft);
+  setStates(`${mode}-cover-strong`, palette.cover.strong);
+  setStates(`${mode}-cover-border`, palette.cover.border);
+  setStates(`${mode}-overlay-solid`, palette.overlay.solid);
+  setStates(`${mode}-overlay-media`, palette.overlay.media);
+  colorStyle.setProperty(`--ui-color-${mode}-playing-list`, palette.playing.list);
+  colorStyle.setProperty(`--ui-color-${mode}-playing-full`, palette.playing.full);
+};
+publishPalette("dark", DARK_VISUAL_THEME);
+publishPalette("light", LIGHT_VISUAL_THEME);
 rootStyle.setProperty("--ui-hover-duration", `${UI_TUNING.hoverDuration}s`);
+rootStyle.setProperty("--ui-hover-enter-duration", `${UI_TUNING.hoverEnterDuration}s`);
 rootStyle.setProperty("--ui-fullplayer-enter-duration", `${UI_TUNING.fullPlayerEnterDuration}s`);
-rootStyle.setProperty("--ui-playing-card-opacity", String(UI_TUNING.playingCardOpacity));
 rootStyle.setProperty("--ui-nav-height", `${Math.round(70 * UI_TUNING.scale)}px`);
 rootStyle.setProperty("--ui-player-height", `${Math.round(80 * UI_TUNING.scale)}px`);
 rootStyle.setProperty("--ui-song-row-height", `${UI_TUNING.songRowHeight}px`);
@@ -40,10 +72,31 @@ rootStyle.setProperty(
 );
 rootStyle.setProperty("--ui-queue-info-gap-adjust", `${UI_TUNING.queueInfoGapAdjust}px`);
 const contextMenuScale = UI_TUNING.scale * UI_TUNING.contextMenuItemHeightRatio;
-rootStyle.setProperty("--ui-context-option-height-small", `${28 * contextMenuScale}px`);
-rootStyle.setProperty("--ui-context-option-height-medium", `${34 * contextMenuScale}px`);
-rootStyle.setProperty("--ui-context-option-height-large", `${40 * contextMenuScale}px`);
-rootStyle.setProperty("--ui-context-option-height-huge", `${46 * contextMenuScale}px`);
+const contextMenuExtra = UI_TUNING.contextMenuItemExtraHeight;
+rootStyle.setProperty(
+  "--ui-context-option-height-small",
+  `${28 * contextMenuScale + contextMenuExtra}px`,
+);
+rootStyle.setProperty(
+  "--ui-context-option-height-medium",
+  `${34 * contextMenuScale + contextMenuExtra}px`,
+);
+rootStyle.setProperty(
+  "--ui-context-option-height-large",
+  `${40 * contextMenuScale + contextMenuExtra}px`,
+);
+rootStyle.setProperty(
+  "--ui-context-option-height-huge",
+  `${46 * contextMenuScale + contextMenuExtra}px`,
+);
+rootStyle.setProperty("--ui-slider-rail-base", `${4 * UI_TUNING.scale}px`);
+rootStyle.setProperty("--ui-slider-handle-base", `${18 * UI_TUNING.scale}px`);
+rootStyle.setProperty("--ui-slider-hover-expand", `${UI_TUNING.sliderHoverExpand}px`);
+rootStyle.setProperty("--ui-slider-handle-hover-expand", `${UI_TUNING.sliderHandleHoverExpand}px`);
+rootStyle.setProperty("--ui-full-queue-bg-opacity", String(UI_TUNING.fullQueueBackgroundOpacity));
+rootStyle.setProperty("--ui-close-hit-scale", String(UI_TUNING.closeButtonHitScale));
+rootStyle.setProperty("--ui-account-capsule-height", `${UI_TUNING.accountCapsuleHeight}px`);
+rootStyle.setProperty("--ui-blocked-blur-duration", `${UI_TUNING.blockedBlurExitDuration}s`);
 rootStyle.setProperty("--ui-song-cover-size", `${UI_TUNING.songCoverSize}px`);
 rootStyle.setProperty("--ui-song-info-gap", `${UI_TUNING.songInfoGap}px`);
 

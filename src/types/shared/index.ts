@@ -6,3 +6,5 @@ export * from "./play-mode";
 export * from "./taskbar-ipc";
 export * from "./branding";
 export * from "./ui";
+export * from "./visualThemeDark";
+export * from "./visualThemeLight";

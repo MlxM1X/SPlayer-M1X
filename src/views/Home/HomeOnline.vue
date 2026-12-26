@@ -37,7 +37,7 @@
         justify="space-between"
         @click="router.push({ path: item.path ?? undefined })"
       >
-        <n-h3 prefix="bar">
+        <n-h3>
           <n-text>{{ item.name }}</n-text>
           <SvgIcon v-if="item.path" :size="26" name="Right" />
         </n-h3>

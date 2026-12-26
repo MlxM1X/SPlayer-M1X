@@ -1,25 +1,122 @@
-// 仅约束交互控件本身的常规悬停淡出，不再给全站元素/浮层位置器设置过渡
-$hoverable-controls: ".n-button, .n-menu-item-content, .n-base-selection, .n-switch, .n-scrollbar-rail__scrollbar, .n-radio, .n-checkbox, .n-tag, .n-tabs-tab, .n-float-button, .n-pagination-item, .n-rate__item, .n-upload-trigger, .n-tree-node-content, .n-collapse-item__header, .n-dropdown-option-body, .n-base-select-option, .song-content, .song-item, .song-data-card, .artist-item, .title.has-sort, .logo, .btn-icon, .play-icon, .menu-icon, .control-btn, .like, .more, .play-pause";
+// 悬停视觉的唯一入口：容器只控制自身，内部原子控件各自管理过渡
+$hover-containers: ".n-menu-item-content, .n-tree-node-content, .song-content, .song-item, .song-data-card, .artist-item, .cover-item, .personal-fm";
+$hover-atoms: ".n-button, .n-base-close, .n-scrollbar-rail__scrollbar, .n-radio, .n-checkbox, .n-tag, .n-tabs-tab, .n-float-button, .n-pagination-item, .n-rate__item, .n-upload-trigger, .n-collapse-item__header, .n-dropdown-option-body, .n-base-select-option, .n-icon, .title.has-sort, .logo, .user, .btn-icon, .play-icon, .menu-icon, .control-btn, .like, .more, .play-pause, .down, .delete-btn, .color-item, .context-menu-manager, .fullscreen-player-manager, .result-item, .meta-item, .cover-item .ar, .song-content .ar, .album-text, .song-data-card .name, .artist-item .name, .song-item .remove, .search-suggest .direct, .search-suggest .suggest-item";
+
+// 两套配色只在这里按当前主题选择，组件统一消费 --ui-hover-*
+body {
+  --ui-hover-filled: var(--ui-color-dark-filled-hover);
+  --ui-hover-ghost: var(--ui-color-dark-ghost-hover);
+  --ui-hover-card: var(--ui-color-dark-surface-hover);
+  --ui-hover-text: var(--ui-color-dark-text-hover);
+  --ui-text-normal: var(--ui-color-dark-text-normal);
+  --ui-slider-hover-color: var(--ui-color-dark-text-normal);
+  --ui-light-button-hover-overlay: var(--ui-color-dark-overlay-solid-hover);
+  --ui-hover-accent-soft: var(--ui-color-dark-accent-soft-hover);
+  --ui-hover-accent: var(--ui-color-dark-accent-strong-hover);
+  --ui-hover-remove: var(--ui-color-dark-accent-strong-hover);
+  --ui-hover-accent-border: var(--ui-color-dark-accent-border-hover);
+  --ui-hover-cover-soft: var(--ui-color-dark-cover-soft-hover);
+  --ui-hover-cover-border: var(--ui-color-dark-cover-border-hover);
+  --ui-hover-cover: var(--ui-color-dark-cover-strong-hover);
+  --ui-hover-playing-card: var(--ui-color-dark-playing-list);
+  --ui-hover-cover-playing: var(--ui-color-dark-playing-full);
+  // 桌面歌词/媒体浮层永远是暗色背景，不跟随浅色主题
+  --ui-hover-media-overlay: var(--ui-color-dark-overlay-media-hover);
+  --ui-settings-card-bg: var(--ui-color-dark-surface-hover);
+}
+
+html[data-theme="light"] body {
+  --ui-hover-filled: var(--ui-color-light-filled-hover);
+  --ui-hover-ghost: var(--ui-color-light-ghost-hover);
+  --ui-hover-card: var(--ui-color-light-surface-hover);
+  --ui-hover-text: var(--ui-color-light-text-hover);
+  --ui-text-normal: var(--ui-color-light-text-normal);
+  --ui-slider-hover-color: var(--ui-color-light-text-hover);
+  --ui-light-button-hover-overlay: var(--ui-color-light-overlay-solid-hover);
+  --ui-hover-accent-soft: var(--ui-color-light-accent-soft-hover);
+  --ui-hover-accent: var(--ui-color-light-accent-strong-hover);
+  --ui-hover-remove: var(--ui-color-light-accent-soft-hover);
+  --ui-hover-accent-border: var(--ui-color-light-accent-border-hover);
+  --ui-hover-cover-soft: var(--ui-color-light-cover-soft-hover);
+  --ui-hover-cover-border: var(--ui-color-light-cover-border-hover);
+  --ui-hover-cover: var(--ui-color-light-cover-strong-hover);
+  --ui-hover-playing-card: var(--ui-color-light-playing-list);
+  --ui-hover-cover-playing: var(--ui-color-light-playing-full);
+  --ui-settings-card-bg: var(--ui-color-light-surface-normal);
+}
+
+// 全屏播放器是一块深色媒体画布：其内部控件永远使用深色方案，不随应用浅色主题变化
+.full-player {
+  --primary: var(--main-cover-color);
+  --primary-hex: rgb(var(--main-cover-color));
+  // 这里必须直接用封面色表达式，不能继承 body 上已按浅色 primary 解析过的变量
+  --ui-hover-filled: rgba(255, 255, 255, 0.16);
+  --ui-hover-ghost: rgba(255, 255, 255, 0.09);
+  --ui-hover-card: rgba(255, 255, 255, 0.1);
+  --ui-hover-text: #ffffff;
+  --ui-text-normal: rgb(var(--main-cover-color));
+  --ui-light-button-hover-overlay: rgba(0, 0, 0, 0.1);
+  --ui-hover-accent-soft: rgba(var(--main-cover-color), 0.12);
+  --ui-hover-accent: rgba(var(--main-cover-color), 0.26);
+  --ui-hover-remove: rgba(var(--main-cover-color), 0.26);
+  --ui-hover-accent-border: rgba(var(--main-cover-color), 0.58);
+  --ui-hover-cover-soft: rgba(var(--main-cover-color), 0.12);
+  --ui-hover-cover-border: rgb(var(--main-cover-color));
+  --ui-hover-cover: rgba(var(--main-cover-color), 0.29);
+  --ui-hover-playing-card: rgba(var(--main-cover-color), 0.187);
+  --ui-hover-cover-playing: rgba(var(--main-cover-color), 0.187);
+  --ui-hover-media-overlay: rgba(255, 255, 255, 0.3);
+}
+
+// 全屏播放队列滚动条固定使用深色方案的封面主色
+html body .full-player .n-scrollbar-rail__scrollbar {
+  background-color: rgba(var(--main-cover-color), 0.28) !important;
+}
+
+html body .full-player .n-scrollbar-rail__scrollbar:hover {
+  background-color: rgba(var(--main-cover-color), 0.5) !important;
+}
+
+// 开关只按胶囊轨道本身响应悬停；设置项里的 200px 控件列不参与命中区域
+html body .n-switch {
+  width: max-content !important;
+  min-width: 0 !important;
+}
 
 @media (hover: hover) {
-  // 普通控件：移出时 0.15s 淡出；悬停中立即进入
-  :is(#{$hoverable-controls}):not(:focus-within),
-  :is(#{$hoverable-controls}):not(:focus-within) *,
-  :is(#{$hoverable-controls}):not(:focus-within)::before,
-  :is(#{$hoverable-controls}):not(:focus-within)::after,
-  :is(#{$hoverable-controls}):not(:focus-within) *::before,
-  :is(#{$hoverable-controls}):not(:focus-within) *::after {
+  // 原子控件：内部伪元素/图标与它同进同出
+  :is(#{$hover-atoms}),
+  :is(#{$hover-atoms}) *,
+  :is(#{$hover-atoms})::before,
+  :is(#{$hover-atoms})::after,
+  :is(#{$hover-atoms}) *::before,
+  :is(#{$hover-atoms}) *::after {
     transition-duration: var(--ui-hover-duration) !important;
     transition-delay: 0s !important;
   }
 
-  :is(#{$hoverable-controls}):not(:focus-within):hover,
-  :is(#{$hoverable-controls}):not(:focus-within):hover *,
-  :is(#{$hoverable-controls}):not(:focus-within):hover::before,
-  :is(#{$hoverable-controls}):not(:focus-within):hover::after,
-  :is(#{$hoverable-controls}):not(:focus-within):hover *::before,
-  :is(#{$hoverable-controls}):not(:focus-within):hover *::after {
-    transition-duration: 0s !important;
+  :is(#{$hover-atoms}):hover,
+  :is(#{$hover-atoms}):hover *,
+  :is(#{$hover-atoms}):hover::before,
+  :is(#{$hover-atoms}):hover::after,
+  :is(#{$hover-atoms}):hover *::before,
+  :is(#{$hover-atoms}):hover *::after {
+    transition-duration: var(--ui-hover-enter-duration) !important;
+    transition-delay: 0s !important;
+  }
+
+  // 容器卡片只改变自身，不能把内部按钮/图标的移出过渡锁死为 0s
+  :is(#{$hover-containers}),
+  :is(#{$hover-containers})::before,
+  :is(#{$hover-containers})::after {
+    transition-duration: var(--ui-hover-duration) !important;
+    transition-delay: 0s !important;
+  }
+
+  :is(#{$hover-containers}):hover,
+  :is(#{$hover-containers}):hover::before,
+  :is(#{$hover-containers}):hover::after {
+    transition-duration: var(--ui-hover-enter-duration) !important;
     transition-delay: 0s !important;
   }
 
@@ -44,6 +141,27 @@ $hoverable-controls: ".n-button, .n-menu-item-content, .n-base-selection, .n-swi
     transition-delay: 0s !important;
   }
 
+  // 下拉框同样保留聚焦展开动画，未聚焦时悬停即时响应
+  html body .n-base-selection:not(:focus-within),
+  html body .n-base-selection:not(:focus-within) *,
+  html body .n-base-selection:not(:focus-within)::before,
+  html body .n-base-selection:not(:focus-within)::after,
+  html body .n-base-selection:not(:focus-within) *::before,
+  html body .n-base-selection:not(:focus-within) *::after {
+    transition-duration: var(--ui-hover-duration) !important;
+    transition-delay: 0s !important;
+  }
+
+  html body .n-base-selection:not(:focus-within):hover,
+  html body .n-base-selection:not(:focus-within):hover *,
+  html body .n-base-selection:not(:focus-within):hover::before,
+  html body .n-base-selection:not(:focus-within):hover::after,
+  html body .n-base-selection:not(:focus-within):hover *::before,
+  html body .n-base-selection:not(:focus-within):hover *::after {
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+  }
+
   // 进度条、滑动条和主播放器封面的悬停进入/移出保持可见的 0.15s 过渡
   html body .n-slider,
   html body .n-slider:hover,
@@ -60,6 +178,15 @@ $hoverable-controls: ".n-button, .n-menu-item-content, .n-base-selection, .n-swi
     transition-duration: var(--ui-hover-duration) !important;
   }
 
+  // 拖动或按住滑块时不等待过渡，圆圈和填充条实时跟手
+  html body .n-slider:active,
+  html body .n-slider:active *,
+  html body .n-slider.drag,
+  html body .n-slider.drag * {
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+  }
+
   // 全屏播放器的上滑/流动入场动画保持原速
   html body .up-enter-active,
   html body .up-leave-active,
@@ -73,17 +200,100 @@ $hoverable-controls: ".n-button, .n-menu-item-content, .n-base-selection, .n-swi
     background-color: var(--ui-hover-filled) !important;
   }
 
-  // 开关悬停时提亮轨道并加一圈柔和高亮
+  // 浅色实心主按钮保持原底色，只叠一层 10% 黑，避免悬停突变成半透明白
+  html
+    body
+    .n-button:is(
+      .n-button--primary-type,
+      .n-button--info-type,
+      .n-button--success-type,
+      .n-button--warning-type,
+      .n-button--error-type
+    ):not(.n-button--secondary):not(.n-button--ghost):not(.n-button--disabled):hover {
+    background-color: var(--n-color) !important;
+    background-image: linear-gradient(
+      var(--ui-light-button-hover-overlay),
+      var(--ui-light-button-hover-overlay)
+    ) !important;
+  }
+
+  // 播放按钮高亮在原有底色基础上把不透明度增加 15%
+  html body .main-player .play-pause:hover {
+    background-color: var(--ui-hover-accent) !important;
+  }
+
+  html body .player-control .play-pause:hover {
+    background-color: var(--ui-hover-cover) !important;
+  }
+
+  // 页面顶部主播放按钮共用同一悬停底色，不依赖所在页面
+  html body .n-button.play-all-button:hover {
+    background-color: var(--ui-hover-accent) !important;
+  }
+
+  // 浅色开关悬停时提亮轨道并加一圈柔和高亮
   html body .n-switch:not(.n-switch--disabled):hover .n-switch__rail {
     filter: brightness(1.28);
-    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.09);
+    box-shadow: 0 0 0 3px var(--ui-hover-ghost);
+  }
+
+  // 深色开关的白色外描边：移入即时出现，移出按通用悬停时长淡出
+  html[data-theme="dark"] body .n-switch:not(.n-switch--disabled) .n-switch__rail {
+    outline: 2px solid transparent;
+    outline-offset: 0px;
+    transition:
+      opacity 0.3s var(--n-bezier),
+      background 0.3s var(--n-bezier),
+      box-shadow 0.3s var(--n-bezier),
+      outline-color var(--ui-hover-duration) ease !important;
+  }
+
+  // 深色开关悬停不增亮，显示 1px 白色描边并与胶囊保持 2px 间距
+  html[data-theme="dark"] body .n-switch:not(.n-switch--disabled):hover .n-switch__rail {
+    filter: none;
+    box-shadow: none;
+    outline-color: rgba(255, 255, 255, 0.78);
+    transition:
+      opacity 0.3s var(--n-bezier),
+      background 0.3s var(--n-bezier),
+      box-shadow 0.3s var(--n-bezier),
+      outline-color 0s ease !important;
   }
 
   html body .menu-icon:hover,
   html body .btn-icon:hover,
-  html body .play-icon:hover,
-  html body .n-float-button:hover {
+  html body .play-icon:hover {
     background-color: var(--ui-hover-ghost) !important;
+  }
+
+  // 定位/回顶按钮保留正常底色，只叠加 10% 白色，不直接替换成白色9%
+  html body .n-float-button:hover {
+    background-color: var(--n-color) !important;
+    background-image: linear-gradient(var(--ui-hover-card), var(--ui-hover-card)) !important;
+  }
+
+  // 实际按钮盒和悬停底色同步放大，叉号仅由 --n-close-icon-size 控制，大小保持不变
+  html body .n-base-close {
+    width: calc(var(--n-close-size) * var(--ui-close-hit-scale)) !important;
+    height: calc(var(--n-close-size) * var(--ui-close-hit-scale)) !important;
+  }
+
+  html body .n-base-close::before {
+    width: 100% !important;
+    height: 100% !important;
+  }
+
+  // 抽屉关闭按钮在右侧，外扩后向右补回一半宽度保持中心不变
+  html body .n-drawer-header__close {
+    margin-right: calc(var(--n-close-size) * (1 - var(--ui-close-hit-scale)) / 2) !important;
+  }
+
+  // 弹窗关闭按钮绝对定位在右上角，放大后向右上回移一半增量以保持原视觉中心
+  html body .n-dialog__close {
+    transform: translate(
+      calc(var(--n-close-size) * (var(--ui-close-hit-scale) - 1) / 2),
+      calc(var(--n-close-size) * (1 - var(--ui-close-hit-scale)) / 2)
+    );
   }
 }
 

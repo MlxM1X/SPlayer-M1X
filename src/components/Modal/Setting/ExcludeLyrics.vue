@@ -4,7 +4,7 @@
       <n-card class="switch-card" size="small">
         <n-flex align="center" justify="space-between">
           <n-text>启用歌词排除</n-text>
-          <n-switch v-model:value="enableExcludeLyrics" :round="false" />
+          <n-switch v-model:value="enableExcludeLyrics" />
         </n-flex>
       </n-card>
 
@@ -20,7 +20,7 @@
                   对此有硬性规定，不得包含作词、作曲等歌词无关内容，因此大多情况下无需开启
                 </n-text>
               </div>
-              <n-switch v-model:value="enableExcludeTTML" class="set" :round="false" />
+              <n-switch v-model:value="enableExcludeTTML" class="set" />
             </n-card>
             <n-card v-if="isElectron" class="set-item">
               <div class="label">
@@ -29,7 +29,7 @@
                   是否要对来自本地的歌词进行歌词排除，这包含本地覆盖的在线歌词和本地歌曲中的歌词
                 </n-text>
               </div>
-              <n-switch v-model:value="enableExcludeLocalLyrics" class="set" :round="false" />
+              <n-switch v-model:value="enableExcludeLocalLyrics" class="set" />
             </n-card>
           </div>
         </n-tab-pane>

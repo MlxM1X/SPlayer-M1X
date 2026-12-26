@@ -11,11 +11,7 @@
             </n-text>
           </Transition>
         </n-flex>
-        <n-switch
-          v-model:value="statusStore.autoClose.enable"
-          :round="false"
-          @update:value="handleUpdate"
-        />
+        <n-switch v-model:value="statusStore.autoClose.enable" @update:value="handleUpdate" />
       </n-flex>
     </n-card>
     <!-- 时间选择 -->

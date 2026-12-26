@@ -81,7 +81,8 @@
             </n-dropdown>
           </div>
           <div class="lyric-container">
-            <Transition
+            <component
+              :is="settingStore.playerLyricSwitchAnimation ? VueTransition : 'div'"
               :name="settingStore.lyricTransition === 'fade' ? 'fade' : 'lyric-slide'"
               :mode="settingStore.lyricTransition === 'fade' ? 'out-in' : undefined"
             >
@@ -109,6 +110,7 @@
                       v-for="(item, index) in musicStore.playSong.artists"
                       :key="index"
                       class="ar-item"
+                      data-hand-cursor
                       @click="openJumpArtist(musicStore.playSong.artists, item.id)"
                     >
                       {{
@@ -119,6 +121,7 @@
                   <n-text
                     v-else
                     class="ar-item"
+                    data-hand-cursor
                     @click="openJumpArtist(musicStore.playSong.artists)"
                   >
                     {{
@@ -129,7 +132,7 @@
                   </n-text>
                 </TextContainer>
               </div>
-            </Transition>
+            </component>
           </div>
         </div>
       </Transition>
@@ -217,7 +220,7 @@
             class="time-container"
             vertical
           >
-            <div class="time" @click="toggleTimeFormat">
+            <div class="time" data-hand-cursor @click="toggleTimeFormat">
               <n-text depth="2">{{ timeDisplay[0] }}</n-text>
               <n-text depth="2">{{ timeDisplay[1] }}</n-text>
             </div>
@@ -245,6 +248,7 @@
 
 <script setup lang="ts">
 import { usePlayerController } from "@/core/player/PlayerController";
+import { Transition as VueTransition } from "vue";
 import { useSongManager } from "@/core/player/SongManager";
 import { useDataStore, useMusicStore, useSettingStore, useStatusStore } from "@/stores";
 import { toLikeSong } from "@/utils/auth";
@@ -456,8 +460,37 @@ const showCreatorTip = () => window.$message.info("暂不支持查看主播主�
     top: calc(-8px * var(--ui-scale));
     left: 0;
     margin: 0;
-    --n-rail-height: calc(3px * var(--ui-scale));
-    --n-handle-size: calc(14px * var(--ui-scale));
+    --ui-slider-rail-base: calc(3px * var(--ui-scale));
+    --ui-slider-handle-base: calc(14px * var(--ui-scale));
+    --n-rail-height: var(--ui-slider-rail-base);
+    --n-handle-size: var(--ui-slider-handle-base);
+    :deep(.n-slider-rail__fill) {
+      background-color: var(--primary-hex);
+      border-radius: 0 !important;
+      transition:
+        width 0.3s,
+        background-color var(--ui-hover-duration) ease !important;
+    }
+    :deep(.n-slider-handle) {
+      background-color: var(--primary-hex);
+      transition:
+        opacity var(--ui-hover-duration) ease,
+        transform var(--ui-hover-duration) ease,
+        background-color var(--ui-hover-duration) ease,
+        box-shadow var(--ui-hover-duration) ease !important;
+    }
+    :deep(.n-slider-rail) {
+      border-radius: 0 !important;
+    }
+    &:hover,
+    &.drag {
+      height: calc(16px * var(--ui-scale) + var(--ui-slider-hover-expand));
+      top: calc(-8px * var(--ui-scale) - var(--ui-slider-hover-expand) / 2);
+      :deep(.n-slider-rail__fill),
+      :deep(.n-slider-handle) {
+        background-color: var(--ui-slider-hover-color) !important;
+      }
+    }
   }
   .play-data {
     position: relative;
@@ -537,13 +570,16 @@ const showCreatorTip = () => window.$message.info("暂不支持查看主播主�
           flex-shrink: 0;
         }
         .like {
-          color: var(--primary-hex);
+          color: var(--ui-text-normal);
           margin-left: 8px;
           opacity: 0.72;
-          transition: opacity 0.3s;
+          transition:
+            color 0.3s,
+            opacity 0.3s;
           flex-shrink: 0;
           &:hover {
             opacity: 1;
+            color: var(--ui-hover-text) !important;
           }
           &:active {
             opacity: 0.6;
@@ -551,8 +587,17 @@ const showCreatorTip = () => window.$message.info("暂不支持查看主播主�
         }
         .more {
           margin-left: 8px;
+          color: var(--ui-text-normal);
+          opacity: 0.72;
+          transition:
+            color 0.3s,
+            opacity 0.3s;
           cursor: default;
           flex-shrink: 0;
+          &:hover {
+            opacity: 1;
+            color: var(--ui-hover-text) !important;
+          }
         }
       }
       .lyric-container {
@@ -619,6 +664,7 @@ const showCreatorTip = () => window.$message.info("暂不支持查看主播主�
         transform 0.3s;
       .n-icon {
         transition: opacity 0.1s ease-in-out;
+        color: var(--ui-text-normal);
       }
       &:active {
         transform: scale(1);
@@ -638,10 +684,10 @@ const showCreatorTip = () => window.$message.info("暂不支持查看主播主�
       cursor: default;
       margin: 0 2px;
       .n-icon {
-        color: var(--primary-hex);
+        color: var(--ui-text-normal);
       }
       &:hover {
-        background-color: rgba(var(--primary), 0.16);
+        background-color: var(--ui-hover-ghost);
       }
       &:active {
         transform: scale(1);

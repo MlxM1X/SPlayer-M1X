@@ -2,7 +2,10 @@
 <template>
   <n-drawer
     v-model:show="statusStore.playListShow"
-    :class="{ 'full-player': statusStore.showFullPlayer }"
+    :class="{
+      'full-player': statusStore.showFullPlayer,
+      'borderless-queue': useBorderless && !statusStore.showFullPlayer,
+    }"
     :auto-focus="false"
     id="main-playlist"
     style="width: 400px"
@@ -25,8 +28,8 @@
           :default-scroll-index="statusStore.playIndex"
           class="playlist-list"
           :class="{ 'is-dragging-global': isDragging }"
-          style="max-height: calc(100vh - 142px)"
-          :height="`calc(100vh - 142px)`"
+          :style="{ maxHeight: queueListHeight }"
+          :height="queueListHeight"
         >
           <template #default="{ item: songData, index }">
             <div class="song-node">
@@ -49,6 +52,7 @@
                   'song-item',
                   { on: statusStore.playIndex === index },
                   { 'is-dragging': isDragging && draggedIndex === index },
+                  { removing: removingKeys.includes(songData.key) },
                 ]"
                 v-debounce="
                   () => {
@@ -102,7 +106,7 @@
                   </div>
                 </div>
                 <!-- 移除 -->
-                <div class="remove" @click.stop="player.removeSongIndex(index)">
+                <div class="remove" @click.stop="handleRemoveSong(songData)">
                   <SvgIcon :size="20" name="Delete" />
                 </div>
               </div>
@@ -172,14 +176,29 @@ import { useDataStore, useSettingStore, useStatusStore } from "@/stores";
 import { removeBrackets } from "@/utils/format";
 import { useDragSort } from "@/composables/List/useDragSort";
 import { UI_TUNING } from "@/types/shared/ui";
+import { isElectron } from "@/utils/env";
 
 const dataStore = useDataStore();
 const statusStore = useStatusStore();
 const settingStore = useSettingStore();
 const player = usePlayerController();
 const SONG_ITEM_HEIGHT = Math.round(UI_TUNING.songRowHeight * UI_TUNING.queueRowHeightRatio);
+const useBorderless = ref(false);
+const queueListHeight = computed(() =>
+  useBorderless.value && !statusStore.showFullPlayer
+    ? "calc(100vh - 160px)"
+    : "calc(100vh - 142px)",
+);
 
 const playListRef = ref<InstanceType<typeof VirtualScroll> | null>(null);
+const removingKeys = ref<Array<string | number>>([]);
+const removeTimers = new Map<string | number, number>();
+
+onMounted(async () => {
+  if (!isElectron) return;
+  const windowConfig = await window.api.store.get("window");
+  useBorderless.value = windowConfig?.useBorderless ?? true;
+});
 
 // 播放列表数据
 const playListData = computed(() => {
@@ -210,6 +229,20 @@ const cleanPlayList = () => {
   });
 };
 
+// 先播放行离场动画，再真正从播放队列移除
+const handleRemoveSong = (songData: { key: string | number }) => {
+  const key = songData.key;
+  if (removingKeys.value.includes(key)) return;
+  removingKeys.value = [...removingKeys.value, key];
+  const timer = window.setTimeout(() => {
+    const currentIndex = playListData.value.findIndex((item) => item.key === key);
+    if (currentIndex >= 0) player.removeSongIndex(currentIndex);
+    removingKeys.value = removingKeys.value.filter((item) => item !== key);
+    removeTimers.delete(key);
+  }, 200);
+  removeTimers.set(key, timer);
+};
+
 const {
   isDragging,
   draggedIndex,
@@ -223,6 +256,11 @@ const {
   onReorder: (from, to) => player.moveSong(from, to),
   paddingTop: 16,
   triggerMode: "handle",
+});
+
+onBeforeUnmount(() => {
+  removeTimers.forEach((timer) => clearTimeout(timer));
+  removeTimers.clear();
 });
 </script>
 
@@ -261,7 +299,7 @@ const {
       right: 0;
       height: 2px;
       background-color: var(--primary-hex);
-      border-radius: 2px;
+      border-radius: var(--ui-radius-indicator);
       z-index: 10;
       pointer-events: none;
 
@@ -282,7 +320,7 @@ const {
     height: var(--ui-queue-row-height);
     min-height: var(--ui-queue-row-height);
     overflow: hidden;
-    border-radius: var(--ui-radius-large);
+    border-radius: var(--ui-radius-small);
     margin-bottom: 0;
     padding: 0 12px;
     border: 1px solid transparent;
@@ -299,6 +337,10 @@ const {
       transform: scale(0.95);
       border-color: transparent;
     }
+    &.removing {
+      pointer-events: none;
+      animation: queue-item-out 0.2s ease forwards;
+    }
 
     .drag-handle {
       display: flex;
@@ -312,7 +354,7 @@ const {
       margin-right: 4px;
 
       &:hover {
-        color: rgba(var(--text-color), 0.8);
+        color: var(--ui-hover-text);
       }
       &:active {
         cursor: grabbing;
@@ -370,24 +412,38 @@ const {
       border-radius: var(--ui-radius-small);
       transition: background-color 0.3s;
       cursor: default;
+      .n-icon {
+        color: var(--ui-text-normal);
+      }
       &:hover {
-        background-color: rgba(var(--primary), 0.29);
+        background-color: var(--ui-hover-remove);
       }
     }
     &.on {
       border-color: transparent;
-      background-color: rgba(var(--primary), var(--ui-playing-card-opacity));
+      background-color: var(--ui-hover-playing-card);
     }
     &:not(.on):hover {
       background-color: var(--ui-hover-card);
     }
   }
 }
+
+@keyframes queue-item-out {
+  0% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+}
 .playlist-menu {
   height: 40px;
   .n-button {
     width: 100%;
-    border-radius: var(--ui-radius-large);
+    border-radius: var(--ui-radius-small);
   }
 }
 
@@ -395,7 +451,7 @@ const {
   position: fixed;
   z-index: 9999;
   padding: 8px 16px;
-  border-radius: 20px;
+  border-radius: var(--ui-radius-round);
   background-color: rgba(var(--primary), 0.15);
   backdrop-filter: blur(8px);
   pointer-events: none;
@@ -433,6 +489,10 @@ const {
   .n-drawer-header {
     height: 70px;
   }
+  &.borderless-queue .n-drawer-header {
+    height: 88px;
+    padding-top: 50px;
+  }
   .n-scrollbar-content {
     padding: 0;
     height: 100%;
@@ -440,6 +500,7 @@ const {
   .custom-virtual-list {
     .n-scrollbar-content {
       height: auto;
+      padding-right: var(--ui-scrollbar-gutter);
     }
   }
   .n-drawer-footer {
@@ -449,7 +510,9 @@ const {
   &.full-player {
     --n-color: rgb(var(--main-cover-color));
     --n-close-icon-color: rgba(var(--main-cover-color), 0.58);
-    background-color: transparent;
+    background-color: rgba(0, 0, 0, var(--ui-full-queue-bg-opacity)) !important;
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
     box-shadow: none;
     .n-drawer-header,
     .n-drawer-footer {
@@ -477,7 +540,7 @@ const {
       }
       .song-item {
         &.on {
-          background-color: rgba(var(--main-cover-color), var(--ui-playing-card-opacity));
+          background-color: var(--ui-hover-cover-playing);
         }
         .num {
           color: rgba(var(--main-cover-color), 0.52);

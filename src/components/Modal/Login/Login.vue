@@ -35,7 +35,6 @@ import { setCookies } from "@/utils/cookie";
 import { updateSpecialUserData, updateUserData } from "@/utils/auth";
 import { useDataStore } from "@/stores";
 import { LoginType } from "@/types/main";
-import { isElectron } from "@/utils/env";
 import LoginUID from "./LoginUID.vue";
 import LoginCookie from "./LoginCookie.vue";
 
@@ -83,13 +82,6 @@ const saveLogin = async (loginData: any, type: LoginType = "qr") => {
 // 特殊登录
 const specialLogin = (type: "uid" | "cookie" = "uid") => {
   qrPause.value = true;
-  if (isElectron) {
-    window.electron.ipcRenderer.send(
-      "popup-window:open",
-      type === "uid" ? "login-uid" : "login-cookie",
-    );
-    return;
-  }
   const loginModal = window.$modal.create({
     title: type === "uid" ? "UID 登录" : "Cookie 登录",
     preset: "card",
@@ -107,24 +99,6 @@ const specialLogin = (type: "uid" | "cookie" = "uid") => {
     },
   });
 };
-
-const handlePopupEvent = (_event: unknown, key: string, eventName: string, data?: unknown) => {
-  if (key !== "login-cookie" && key !== "login-uid") return;
-  if (eventName === "saveLogin" && Array.isArray(data)) {
-    void saveLogin(data[0], (data[1] as LoginType) || "cookie");
-  } else if (eventName === "close") {
-    qrPause.value = false;
-  }
-};
-
-onMounted(() => {
-  if (isElectron) window.electron.ipcRenderer.on("popup-window:event", handlePopupEvent);
-});
-
-onBeforeUnmount(() => {
-  if (isElectron)
-    window.electron.ipcRenderer.removeListener("popup-window:event", handlePopupEvent);
-});
 
 onBeforeMount(() => {
   if (dataStore.userLoginStatus && !props.force) {
@@ -144,10 +118,10 @@ onBeforeMount(() => {
   .logo {
     width: 60px;
     height: 60px;
-    margin: 20px auto 30px auto;
+    margin: 12px auto 16px auto;
   }
   .other {
-    margin: 20px 0;
+    margin: 12px 0 8px;
     .n-button {
       width: 140px;
     }

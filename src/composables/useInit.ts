@@ -105,95 +105,101 @@ export const useInit = () => {
   });
 };
 
-// 事件监听
-const initEventListener = () => {
-  // 键盘事件
-  useEventListener(window, "keydown", keyDownEvent);
+// 可编辑区域保留按键默认行为
+const isEditableTarget = (target: EventTarget | null) => {
+  const element = target as HTMLElement | null;
+  if (!element) return false;
+  const tagName = element.tagName?.toLowerCase();
+  return (
+    ["input", "textarea", "select"].includes(tagName) ||
+    element.isContentEditable ||
+    Boolean(element.closest?.('[contenteditable="true"], [contenteditable="plaintext-only"]'))
+  );
 };
 
-// 键盘事件
-const keyDownEvent = debounce((event: KeyboardEvent) => {
-  const player = usePlayerController();
+// 匹配当前按下的快捷键（修饰键必须完全一致）
+const getMatchedShortcutKeys = (event: KeyboardEvent): string[] => {
   const shortcutStore = useShortcutStore();
-  const statusStore = useStatusStore();
-  const target = event.target as HTMLElement;
-  // 排除元素
-  const extendsDom = ["input", "textarea"];
-  if (extendsDom.includes(target.tagName.toLowerCase())) return;
-  event.preventDefault();
-  event.stopPropagation();
-  // 获取按键信息
-  const key = event.code;
   const isCtrl = event.ctrlKey || event.metaKey;
-  const isShift = event.shiftKey;
-  const isAlt = event.altKey;
-  // 循环注册快捷键
+  const matched: string[] = [];
   for (const shortcutKey in shortcutStore.shortcutList) {
-    const shortcut = shortcutStore.shortcutList[shortcutKey];
+    const shortcut =
+      shortcutStore.shortcutList[shortcutKey as keyof typeof shortcutStore.shortcutList];
     const shortcutParts = shortcut.shortcut.split("+");
-    // 标志位
-    let match = true;
-    // 检查是否包含修饰键
     const hasCmdOrCtrl = shortcutParts.includes("CmdOrCtrl");
     const hasShift = shortcutParts.includes("Shift");
     const hasAlt = shortcutParts.includes("Alt");
-    // 检查修饰键匹配
-    if (hasCmdOrCtrl && !isCtrl) match = false;
-    if (hasShift && !isShift) match = false;
-    if (hasAlt && !isAlt) match = false;
-    // 如果快捷键定义中没有修饰键，确保没有按下任何修饰键
-    if (!hasCmdOrCtrl && !hasShift && !hasAlt) {
-      if (isCtrl || isShift || isAlt) match = false;
+    if (hasCmdOrCtrl !== isCtrl || hasShift !== event.shiftKey || hasAlt !== event.altKey) {
+      continue;
     }
-    // 检查实际按键
     const mainKey = shortcutParts.find(
       (part: string) => part !== "CmdOrCtrl" && part !== "Shift" && part !== "Alt",
     );
-    if (mainKey !== key) match = false;
-    if (match && shortcutKey) {
-      console.log(shortcutKey, `快捷键触发: ${shortcut.name}`);
-      switch (shortcutKey) {
-        case "playOrPause":
-          player.playOrPause();
-          break;
-        case "playPrev":
-          player.nextOrPrev("prev");
-          break;
-        case "playNext":
-          player.nextOrPrev("next");
-          break;
-        case "seekForward":
-          player.seekBy(5000);
-          break;
-        case "seekBackward":
-          player.seekBy(-5000);
-          break;
-        case "volumeUp":
-          player.setVolume("up");
-          break;
-        case "volumeDown":
-          player.setVolume("down");
-          break;
-        case "toggle-desktop-lyric":
-          player.toggleDesktopLyric();
-          break;
-        case "openPlayer":
-          // 打开播放界面（任意界面）
-          statusStore.showFullPlayer = true;
-          break;
-        case "closePlayer":
-          // 关闭播放界面（仅在播放界面时）
-          if (statusStore.showFullPlayer) {
-            statusStore.showFullPlayer = false;
-          }
-          break;
-        case "openPlayList":
-          // 打开播放列表（任意界面）
-          statusStore.playListShow = !statusStore.playListShow;
-          break;
-        default:
-          break;
-      }
+    if (mainKey === event.code) matched.push(shortcutKey);
+  }
+  return matched;
+};
+
+// 必须同步阻止默认行为，不能放进 debounce；否则空格会先触发浏览器翻页
+const handleKeyDown = (event: KeyboardEvent) => {
+  if (event.isComposing || isEditableTarget(event.target)) return;
+  const matchedKeys = getMatchedShortcutKeys(event);
+  if (matchedKeys.length === 0) return;
+  event.preventDefault();
+  event.stopPropagation();
+  keyDownEvent(matchedKeys);
+};
+
+// 事件监听
+const initEventListener = () => {
+  // 键盘事件
+  useEventListener(window, "keydown", handleKeyDown);
+};
+
+// 快捷键动作本身去抖，避免连续触发播放/暂停
+const keyDownEvent = debounce((matchedKeys: string[]) => {
+  const player = usePlayerController();
+  const statusStore = useStatusStore();
+  for (const shortcutKey of matchedKeys) {
+    console.log(shortcutKey, "快捷键触发");
+    switch (shortcutKey) {
+      case "playOrPause":
+        player.playOrPause();
+        break;
+      case "playPrev":
+        player.nextOrPrev("prev");
+        break;
+      case "playNext":
+        player.nextOrPrev("next");
+        break;
+      case "seekForward":
+        player.seekBy(5000);
+        break;
+      case "seekBackward":
+        player.seekBy(-5000);
+        break;
+      case "volumeUp":
+        player.setVolume("up");
+        break;
+      case "volumeDown":
+        player.setVolume("down");
+        break;
+      case "toggle-desktop-lyric":
+        player.toggleDesktopLyric();
+        break;
+      case "openPlayer":
+        statusStore.showFullPlayer = true;
+        break;
+      case "closePlayer":
+        if (statusStore.showFullPlayer) {
+          statusStore.showFullPlayer = false;
+        }
+        break;
+      case "openPlayList":
+        statusStore.playListShow = !statusStore.playListShow;
+        break;
+      default:
+        break;
     }
   }
 }, 100);

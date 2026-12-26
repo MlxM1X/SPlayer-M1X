@@ -149,11 +149,11 @@ watch(
       }
     }
     &:hover {
-      border-color: rgba(var(--primary), 0.58);
+      border-color: var(--ui-hover-accent-border);
     }
     &.choose {
-      border-color: rgba(var(--primary), 0.58);
-      background-color: rgba(var(--primary), 0.28);
+      border-color: var(--ui-hover-accent-border);
+      background-color: var(--ui-hover-accent-soft);
     }
   }
   .song-list {

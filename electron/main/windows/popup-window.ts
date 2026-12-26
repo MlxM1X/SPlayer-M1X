@@ -1,5 +1,5 @@
 import { app, BrowserWindow, ipcMain, screen, shell } from "electron";
-import { appName, mainWinUrl } from "../utils/config";
+import { mainWinUrl } from "../utils/config";
 import { processLog } from "../logger";
 import { createWindow } from "./index";
 import mainWindow from "./main-window";
@@ -12,15 +12,13 @@ type PopupMeta = {
   minHeight?: number;
   blocking?: boolean;
   prewarm?: boolean;
+  resizable?: boolean;
 };
 
 // 设置相关子窗口与需要独立显示的弹窗
 const POPUP_META: Record<string, PopupMeta> = {
   "theme-config": { title: "主题配置", width: 560, height: 720, prewarm: true },
-  login: { title: "账号登录", width: 440, height: 600, blocking: true },
-  "login-cookie": { title: "Cookie 登录", width: 440, height: 520, blocking: true },
-  "login-uid": { title: "UID 登录", width: 440, height: 420, blocking: true },
-  "user-agreement": { title: "用户协议", width: 820, height: 720, blocking: true },
+  login: { title: "账号登录", width: 440, height: 620, blocking: true, resizable: false },
   "playlist-page-manager": { title: "歌单界面配置", width: 520, height: 600 },
   "fullscreen-player-manager": { title: "全屏播放器配置", width: 520, height: 600 },
   "context-menu-manager": { title: "右键菜单配置", width: 520, height: 640 },
@@ -89,7 +87,7 @@ class PopupWindows {
   }
 
   private getBounds(key: string, meta: PopupMeta): Electron.Rectangle {
-    const remembered = this.bounds.get(key);
+    const remembered = meta.resizable === false ? undefined : this.bounds.get(key);
     if (remembered) return { ...remembered };
     const main = mainWindow.getWin();
     const mainBounds = main?.getBounds();
@@ -124,12 +122,12 @@ class PopupWindows {
     const parent = owner && !owner.isDestroyed() ? owner : mainWindow.getWin();
     const win = createWindow({
       ...bounds,
-      title: `${appName} ${meta.title}`,
+      title: meta.title,
       frame: true,
       titleBarStyle: "default",
       autoHideMenuBar: true,
       show: false,
-      resizable: true,
+      resizable: meta.resizable !== false,
       center: false,
       minWidth: meta.minWidth ?? Math.min(360, bounds.width),
       minHeight: meta.minHeight ?? Math.min(260, bounds.height),
@@ -150,15 +148,39 @@ class PopupWindows {
     this.states.set(key, state);
     this.initPayloads.set(webContentsId, { key, payload: payload ?? null });
     win.on("page-title-updated", (event) => event.preventDefault());
-    win.on("close", () => {
-      if (!this.quitting) this.bounds.set(key, win.getNormalBounds());
+    let destroyingModal = false;
+    win.on("close", (event) => {
+      // 先隐藏模态让父窗口恢复并拿回焦点，再销毁隐藏窗口，避免 Windows 在销毁瞬间激活终端
+      if (meta.blocking && !destroyingModal && !this.quitting) {
+        event.preventDefault();
+        destroyingModal = true;
+        const owner = this.getOwner(state);
+        win.hide();
+        this.restoreOwnerFocus(owner);
+        setImmediate(() => {
+          this.restoreOwnerFocus(owner);
+          if (!win.isDestroyed()) win.destroy();
+        });
+        return;
+      }
+      if (!this.quitting && meta.resizable !== false) {
+        this.bounds.set(key, win.getNormalBounds());
+      }
     });
     const blockerId = meta.blocking ? this.registerBlocker(win) : null;
     win.on("closed", () => {
+      const owner = this.getOwner(state);
       this.initPayloads.delete(webContentsId);
       if (blockerId !== null) this.unregisterBlocker(blockerId);
       if (this.states.get(key) === state) this.states.delete(key);
-      this.getOwner(state)?.webContents.send("popup-window:event", key, "close");
+      owner?.webContents.send("popup-window:event", key, "close");
+      if (meta.blocking && owner && !owner.isDestroyed()) {
+        // 立即还焦点，避免先闪到之前的终端；仅当系统还没激活任何 Electron 窗口时补一次
+        this.restoreOwnerFocus(owner);
+        setImmediate(() => {
+          if (!BrowserWindow.getFocusedWindow()) this.restoreOwnerFocus(owner);
+        });
+      }
       if (meta.prewarm && !this.quitting) {
         setImmediate(() => {
           if (!this.states.has(key)) this.create(key, meta, undefined);
@@ -186,7 +208,18 @@ class PopupWindows {
     if (win.isDestroyed()) return;
     if (win.isMinimized()) win.restore();
     win.show();
-    win.focus();
+  }
+
+  /** 在模态窗口尚未销毁时把焦点交还父窗口 */
+  private restoreOwnerFocus(owner: BrowserWindow | null): void {
+    if (!owner || owner.isDestroyed()) return;
+    try {
+      if (!owner.isVisible()) return;
+      if (owner.isMinimized()) owner.restore();
+      owner.focus();
+    } catch (error) {
+      processLog.warn("[PopupWindow] 恢复父窗口焦点失败", error);
+    }
   }
 
   show(key: string, payload?: unknown, owner?: BrowserWindow | null): void {

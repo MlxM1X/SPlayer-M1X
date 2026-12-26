@@ -230,7 +230,7 @@ watch([() => dataStore.userData.vipType, () => settingStore.disableAiAudio], asy
       color: var(--primary-hex);
     }
     &:hover {
-      background-color: rgba(var(--primary), 0.28);
+      background-color: var(--ui-hover-ghost);
     }
     &:active {
       transform: scale(1);
@@ -253,8 +253,9 @@ watch([() => dataStore.userData.vipType, () => settingStore.disableAiAudio], asy
       color 0.15s,
       border-color 0.15s;
     &:hover {
-      color: #fff !important;
-      border-color: #fff !important;
+      color: var(--ui-hover-text) !important;
+      border-color: var(--ui-hover-text) !important;
+      box-shadow: inset 0 0 0 1px var(--ui-hover-text);
     }
   }
   @media (max-width: 810px) {

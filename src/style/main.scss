@@ -15,6 +15,12 @@
 html.window-blocked #app {
   filter: blur(8px);
   pointer-events: none;
+  transition: none;
+}
+
+// 阻塞窗口打开时立即模糊，关闭后主窗口在 0.25s 内从模糊恢复清晰
+#app {
+  transition: filter var(--ui-blocked-blur-duration) ease;
 }
 
 :root {
@@ -191,7 +197,7 @@ audio {
   }
 }
 .n-slider-handle-indicator {
-  --n-indicator-border-radius: 8px !important;
+  --n-indicator-border-radius: var(--ui-radius-large) !important;
 }
 
 // popover
@@ -235,7 +241,7 @@ audio {
 
 // notification
 .n-notification {
-  --n-border-radius: 8px !important;
+  --n-border-radius: var(--ui-radius-large) !important;
 }
 
 // image

@@ -56,12 +56,3 @@ export const lyricWinUrl =
   isDev && process.env["ELECTRON_RENDERER_URL"]
     ? `${process.env["ELECTRON_RENDERER_URL"]}/#/desktop-lyric`
     : `http://localhost:${port}/#/desktop-lyric`;
-
-/**
- * 加载窗口地址
- * @returns string
- */
-export const loadWinUrl =
-  isDev && process.env["ELECTRON_RENDERER_URL"]
-    ? `${process.env["ELECTRON_RENDERER_URL"]}/web/loading/index.html`
-    : `http://localhost:${port}/web/loading/index.html`;

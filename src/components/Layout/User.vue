@@ -261,8 +261,8 @@ onBeforeMount(() => {
 .user {
   display: flex;
   align-items: center;
-  height: 34px;
-  border-radius: 25px;
+  height: var(--ui-account-capsule-height);
+  border-radius: var(--ui-radius-round);
   background-color: rgba(var(--primary), 0.08);
   transition: background-color 0.3s;
   cursor: default;
@@ -368,12 +368,12 @@ onBeforeMount(() => {
           background-color 0.2s,
           color 0.2s;
         &:hover {
-          background-color: rgba(var(--primary), 0.1);
+          background-color: var(--ui-hover-card);
           color: var(--primary-color);
         }
       }
       &:hover {
-        background-color: rgba(var(--primary), 0.08);
+        background-color: var(--ui-hover-card);
         .delete-btn {
           opacity: 1;
         }

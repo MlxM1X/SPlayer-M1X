@@ -102,7 +102,7 @@
     <!-- 评论 -->
     <div class="comment">
       <n-flex class="title" justify="space-between">
-        <n-h3 prefix="bar">
+        <n-h3>
           评论
           <n-text class="num" depth="3">{{ videoData?.commentCount || 0 }}</n-text>
         </n-h3>
@@ -399,7 +399,7 @@ onUnmounted(() => {
           backdrop-filter: blur(10px);
         }
         &:hover {
-          background-color: rgba(var(--primary), 0.56);
+          background-color: var(--ui-hover-accent);
         }
       }
     }

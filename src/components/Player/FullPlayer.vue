@@ -19,12 +19,16 @@
         <!-- 桌面端 -->
         <template v-else>
           <!-- 独立歌词 -->
-          <Transition name="fade" mode="out-in">
+          <component
+            :is="settingStore.playerLyricSwitchAnimation ? VueTransition : 'div'"
+            name="fade"
+            mode="out-in"
+          >
             <div v-if="showInstantLyrics" :key="instantLyrics.content" class="lrc-instant">
               <span class="lrc">{{ instantLyrics.content }}</span>
               <span v-if="instantLyrics.tran" class="lrc-tran">{{ instantLyrics.tran }}</span>
             </div>
-          </Transition>
+          </component>
           <!-- 菜单 -->
           <PlayerMenu @mouseenter.stop="stopHide" @mouseleave.stop="resumeHide" />
           <!-- 全屏封面 -->
@@ -94,6 +98,7 @@
 
 <script setup lang="ts">
 import { useMobile } from "@/composables/useMobile";
+import { Transition as VueTransition } from "vue";
 import { useStatusStore, useMusicStore, useSettingStore } from "@/stores";
 import { isElectron } from "@/utils/env";
 
@@ -296,6 +301,9 @@ onBeforeUnmount(() => {
   .lrc-instant {
     position: absolute;
     top: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
     height: 80px;
     display: flex;
     flex-direction: column;

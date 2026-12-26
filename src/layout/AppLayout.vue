@@ -164,6 +164,39 @@ const loadBackgroundImage = async () => {
   }
 };
 
+// 释放当前背景 Blob，避免切换图片后残留旧资源
+const clearBackgroundImageUrl = () => {
+  if (!statusStore.backgroundImageUrl) return;
+  blobURLManager.revokeBlobURL("background-image");
+  statusStore.backgroundImageUrl = null;
+};
+
+// 主题配置变更后实时重载主窗口背景
+const refreshBackgroundImage = async () => {
+  if (!statusStore.isCustomBackground) {
+    clearBackgroundImageUrl();
+    return;
+  }
+  clearBackgroundImageUrl();
+  await loadBackgroundImage();
+};
+
+// 其他窗口通过持久化状态同步背景模式时立即加载
+watch(
+  () => statusStore.themeBackgroundMode,
+  (mode) => {
+    if (mode === "image" || mode === "video") {
+      void refreshBackgroundImage();
+    } else {
+      clearBackgroundImageUrl();
+    }
+  },
+);
+
+const handleBackgroundImageChanged = () => {
+  void refreshBackgroundImage();
+};
+
 watchEffect(() => {
   statusStore.mainContentHeight = contentHeight.value;
 });
@@ -173,6 +206,9 @@ useInit();
 
 onMounted(() => {
   loadBackgroundImage();
+  if (isElectron) {
+    window.electron.ipcRenderer.on("background-image-changed", handleBackgroundImageChanged);
+  }
   if (!isElectron) {
     window.addEventListener("beforeunload", (event) => {
       event.preventDefault();
@@ -180,6 +216,15 @@ onMounted(() => {
       blobURLManager.revokeAllBlobURLs();
       event.returnValue = "";
     });
+  }
+});
+
+onBeforeUnmount(() => {
+  if (isElectron) {
+    window.electron.ipcRenderer.removeListener(
+      "background-image-changed",
+      handleBackgroundImageChanged,
+    );
   }
 });
 </script>

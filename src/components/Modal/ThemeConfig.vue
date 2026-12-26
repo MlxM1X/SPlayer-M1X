@@ -16,7 +16,6 @@
         <n-switch
           v-model:value="settingStore.themeGlobalColor"
           class="set"
-          :round="false"
           :disabled="isCustomBackground"
           @update:value="themeGlobalColorChange"
         />
@@ -30,7 +29,6 @@
           v-model:value="settingStore.themeFollowCover"
           :disabled="isEmpty(statusStore.songCoverTheme) || isCustomBackground"
           class="set"
-          :round="false"
         />
       </n-card>
       <n-card class="set-item">
@@ -456,7 +454,7 @@ const clearBackgroundImage = async () => {
         background-color 0.3s,
         box-shadow 0.3s;
       &:hover {
-        background-color: rgba(var(--primary), 0.08);
+        background-color: var(--ui-hover-card);
       }
       &.active {
         background-color: rgba(var(--primary), 0.12);

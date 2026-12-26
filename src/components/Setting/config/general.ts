@@ -1,5 +1,6 @@
 import { useDataStore, useMusicStore, useSettingStore } from "@/stores";
 import { usePlayerController } from "@/core/player/PlayerController";
+import * as playerIpc from "@/core/player/PlayerIpc";
 import { isElectron } from "@/utils/env";
 import { openExcludeComment } from "@/utils/modal";
 import { sendRegisterProtocol } from "@/utils/protocol";
@@ -67,7 +68,7 @@ export const useGeneralSettings = (): SettingConfig => {
   // 任务栏进度
   const closeTaskbarProgress = (val: boolean) => {
     if (!isElectron) return;
-    if (!val) window.electron.ipcRenderer.send("set-bar", "none");
+    if (!val) playerIpc.clearTaskbarProgress();
   };
   // Orpheus 协议
   const handleOrpheusChange = async (isRegistry: boolean) => {

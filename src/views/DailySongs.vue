@@ -14,6 +14,7 @@
       <n-flex class="menu">
         <n-button
           :focusable="false"
+          class="play-all-button"
           type="primary"
           size="large"
           strong

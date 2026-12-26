@@ -126,13 +126,17 @@
             :class="['slider', { 'automix-active': showAutomixFx }]"
             @animationend="onFxAnimationEnd"
           >
-            <span @click="toggleTimeFormat">{{ timeDisplay[0] }}</span>
+            <span data-hand-cursor @click="toggleTimeFormat">{{ timeDisplay[0] }}</span>
             <PlayerSlider :show-tooltip="false" />
             <div class="time-container">
               <Transition name="fade" mode="out-in">
-                <span v-if="!showAutomixLabel" key="time" @click="toggleTimeFormat">{{
-                  timeDisplay[1]
-                }}</span>
+                <span
+                  v-if="!showAutomixLabel"
+                  key="time"
+                  data-hand-cursor
+                  @click="toggleTimeFormat"
+                  >{{ timeDisplay[1] }}</span
+                >
                 <span v-else key="automix" class="automix-label">混音</span>
               </Transition>
             </div>
@@ -319,7 +323,7 @@ onBeforeUnmount(() => {
         color: rgb(var(--main-cover-color));
       }
       &:hover {
-        background-color: rgba(var(--main-cover-color), 0.14);
+        background-color: var(--ui-hover-ghost);
       }
       &:active {
         transform: scale(1);
@@ -343,9 +347,9 @@ onBeforeUnmount(() => {
         background-color: transparent !important;
         border-color: rgba(var(--main-cover-color), 0.1) !important;
         &:hover {
-          color: #fff !important;
-          border-color: #fff !important;
-          box-shadow: inset 0 0 0 1px #fff;
+          color: var(--ui-hover-text) !important;
+          border-color: var(--ui-hover-text) !important;
+          box-shadow: inset 0 0 0 1px var(--ui-hover-text);
         }
       }
     }
@@ -378,7 +382,7 @@ onBeforeUnmount(() => {
           color: rgb(var(--main-cover-color));
         }
         &:hover {
-          background-color: rgba(var(--main-cover-color), 0.14);
+          background-color: var(--ui-hover-ghost);
         }
         &:active {
           transform: scale(1);
@@ -411,14 +415,18 @@ onBeforeUnmount(() => {
       display: flex;
       flex-direction: row;
       align-items: center;
+      // 给悬停放大预留固定高度，圆圈在固定轨道高度内上下伸展，不把上方按钮顶走
+      height: calc(12px * var(--ui-scale) + 12px);
       width: 100%;
       max-width: 480px;
       font-size: calc(12px * var(--ui-scale));
       position: relative;
+      --ui-slider-handle-base: calc(12px * var(--ui-scale));
+      --ui-slider-rail-base: calc(4px * var(--ui-scale));
       .n-slider {
         margin: 6px 8px;
-        --n-handle-size: calc(12px * var(--ui-scale));
-        --n-rail-height: calc(4px * var(--ui-scale));
+        --n-handle-size: var(--ui-slider-handle-base);
+        --n-rail-height: var(--ui-slider-rail-base);
       }
       .time-container {
         position: relative;
@@ -457,7 +465,7 @@ onBeforeUnmount(() => {
         bottom: 0;
         left: 0;
         right: 0;
-        border-radius: 999px;
+        border-radius: var(--ui-radius-round);
         background: linear-gradient(
           90deg,
           rgba(var(--main-cover-color), 0) 0%,

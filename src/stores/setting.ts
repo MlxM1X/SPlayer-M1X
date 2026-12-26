@@ -12,6 +12,7 @@ export interface SettingState {
   schemaVersion?: number;
   /** 明暗模式 */
   themeMode: "light" | "dark" | "auto";
+  /** 明暗模式 */
   /** 主题类别 */
   themeColorType: ThemeColorType;
   /** 偏好繁体中文 */
@@ -290,6 +291,8 @@ export interface SettingState {
   routeAnimation: "none" | "fade" | "zoom" | "slide" | "up" | "flow" | "mask-left" | "mask-top";
   /** 播放器展开动画 */
   playerExpandAnimation: "up" | "flow";
+  /** 播放器歌词切换动画：底部歌词淡入淡出与全屏评论区顶部歌词切换 */
+  playerLyricSwitchAnimation: boolean;
   /** 是否使用真实 IP */
   useRealIP: boolean;
   /** 真实 IP 地址 */
@@ -506,6 +509,7 @@ export const useSettingStore = defineStore("setting", {
     menuExpandedKeys: [],
     routeAnimation: "slide",
     playerExpandAnimation: "up",
+    playerLyricSwitchAnimation: true,
     useOnlineService: true,
     shareUrlFormat: "web",
     showCloseAppTip: true,
@@ -769,6 +773,30 @@ export const useSettingStore = defineStore("setting", {
     },
   },
   actions: {
+    // 更换明暗模式
+    setThemeMode(mode?: "auto" | "light" | "dark") {
+      if (mode === undefined) {
+        if (this.themeMode === "auto") {
+          this.themeMode = "light";
+        } else if (this.themeMode === "light") {
+          this.themeMode = "dark";
+        } else {
+          this.themeMode = "auto";
+        }
+      } else {
+        this.themeMode = mode;
+      }
+      window.$message.info(
+        `已切换至${
+          this.themeMode === "auto"
+            ? "跟随系统"
+            : this.themeMode === "light"
+              ? "浅色模式"
+              : "深色模式"
+        }`,
+        { showIcon: false },
+      );
+    },
     /**
      * 检查并执行数据迁移
      * 应在应用启动时调用
@@ -797,34 +825,6 @@ export const useSettingStore = defineStore("setting", {
         this.schemaVersion = targetVersion;
         console.log(`[Setting Migration] 迁移完成，已更新到版本 ${targetVersion}`);
       }
-    },
-    // 更换明暗模式
-    setThemeMode(mode?: "auto" | "light" | "dark") {
-      // 若未传入
-      if (mode === undefined) {
-        if (this.themeMode === "auto") {
-          this.themeMode = "light";
-        } else if (this.themeMode === "light") {
-          this.themeMode = "dark";
-        } else {
-          this.themeMode = "auto";
-        }
-      } else {
-        this.themeMode = mode;
-      }
-      window.$message.info(
-        `已切换至
-        ${
-          this.themeMode === "auto"
-            ? "跟随系统"
-            : this.themeMode === "light"
-              ? "浅色模式"
-              : "深色模式"
-        }`,
-        {
-          showIcon: false,
-        },
-      );
     },
   },
   // 持久化

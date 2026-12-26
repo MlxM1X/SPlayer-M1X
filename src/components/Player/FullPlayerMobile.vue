@@ -57,9 +57,13 @@
 
           <!-- 进度条 -->
           <div class="progress-section">
-            <span class="time" @click="toggleTimeFormat">{{ timeDisplay[0] }}</span>
+            <span class="time" data-hand-cursor @click="toggleTimeFormat">{{
+              timeDisplay[0]
+            }}</span>
             <PlayerSlider class="player" :show-tooltip="false" />
-            <span class="time" @click="toggleTimeFormat">{{ timeDisplay[1] }}</span>
+            <span class="time" data-hand-cursor @click="toggleTimeFormat">{{
+              timeDisplay[1]
+            }}</span>
           </div>
 
           <!-- 主控制按钮 -->

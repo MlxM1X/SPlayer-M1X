@@ -252,15 +252,15 @@ watchDebounced(
     display: flex;
     align-items: center;
     padding: 6px;
-    border-radius: var(--ui-radius-large);
-    transition: background-color 0.3s;
+    border-radius: var(--ui-radius-small);
+    transition: background-color var(--ui-hover-duration) ease;
     cursor: default;
     .n-icon {
       font-size: calc(16px * var(--ui-scale));
       margin-right: 6px;
     }
     &:hover {
-      background-color: var(--n-border-color);
+      background-color: var(--ui-hover-card);
     }
   }
   .all-suggest {
@@ -281,10 +281,12 @@ watchDebounced(
         }
       }
       .suggest-item {
-        padding: 14px 18px 14px 22px;
+        display: flex;
+        align-items: center;
+        padding: 6px 12px;
         margin-bottom: 8px;
-        border-radius: var(--ui-radius-large);
-        transition: background-color 0.3s;
+        border-radius: var(--ui-radius-small);
+        transition: background-color var(--ui-hover-duration) ease;
         cursor: default;
         .name {
           white-space: normal;
@@ -298,7 +300,7 @@ watchDebounced(
           margin-bottom: 0;
         }
         &:hover {
-          background-color: var(--n-border-color);
+          background-color: var(--ui-hover-card);
         }
       }
       &:last-child {
