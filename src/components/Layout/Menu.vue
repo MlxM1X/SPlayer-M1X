@@ -543,17 +543,12 @@ watch(
   :deep(.n-menu-item) {
     .n-menu-item-content {
       &::before {
-        border-left: 4px solid transparent;
-        transition:
-          border 0.3s var(--n-bezier),
-          background-color 0.3s var(--n-bezier);
+        border-left: none;
+        transition: background-color 0.3s var(--n-bezier);
       }
       &.n-menu-item-content--selected {
         .n-text {
           color: var(--primary-hex);
-        }
-        &::before {
-          border-left-color: var(--n-item-text-color-active);
         }
       }
     }

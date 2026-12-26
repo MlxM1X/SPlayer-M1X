@@ -379,6 +379,9 @@ onMounted(() => {
     height: 100%;
     padding: calc(20px * var(--ui-scale));
     background-color: var(--surface-container-hex);
+    .search-wrapper {
+      padding-right: var(--ui-scrollbar-gutter);
+    }
     :deep(.n-scrollbar-content) {
       padding-right: var(--ui-scrollbar-gutter);
     }
