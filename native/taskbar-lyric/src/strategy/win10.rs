@@ -280,8 +280,8 @@ impl TaskbarStrategy for LegacyStrategy {
                 }
 
                 for (widget, &cursor_y) in widgets.iter().zip(&plan.widget_positions) {
+                    self.remember_widget(widget);
                     if (widget.y - cursor_y).abs() > WIDGET_MOVE_TOLERANCE {
-                        self.remember_widget(widget);
                         let _ = SetWindowPos(
                             widget.hwnd,
                             None,
@@ -338,8 +338,8 @@ impl TaskbarStrategy for LegacyStrategy {
                 }
 
                 for (widget, &cursor_x) in widgets.iter().zip(&plan.widget_positions) {
+                    self.remember_widget(widget);
                     if (widget.x - cursor_x).abs() > WIDGET_MOVE_TOLERANCE {
-                        self.remember_widget(widget);
                         let _ = SetWindowPos(
                             widget.hwnd,
                             None,

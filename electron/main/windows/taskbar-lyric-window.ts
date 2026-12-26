@@ -150,9 +150,24 @@ const applyLayout = (layout: JsTaskbarLayout): void => {
   });
 };
 
+/** 等第三方任务栏窗口完成一轮位置调整后再重排，避免被它的第二次 MoveWindow 覆盖 */
+const LAYOUT_DEBOUNCE_MS = 120;
+let layoutChangeTimer: ReturnType<typeof setTimeout> | null = null;
+
+const clearLayoutChangeTimer = (): void => {
+  if (layoutChangeTimer) {
+    clearTimeout(layoutChangeTimer);
+    layoutChangeTimer = null;
+  }
+};
+
 /** Watcher 回调——任何任务栏相关变化都回到这里重算布局 */
 const onLayoutChange = (): void => {
-  service?.update(resolveLyricWidth());
+  clearLayoutChangeTimer();
+  layoutChangeTimer = setTimeout(() => {
+    layoutChangeTimer = null;
+    service?.update(resolveLyricWidth());
+  }, LAYOUT_DEBOUNCE_MS);
 };
 
 /** 安全创建原生 watcher，失败只 warn 不中断启动 */
@@ -181,6 +196,7 @@ const startWatchers = (mod: TaskbarLyricNative): void => {
 
 /** 停止布局相关的四个 watcher（不包含 TaskbarCreatedWatcher） */
 const stopLayoutWatchers = (): void => {
+  clearLayoutChangeTimer();
   advancedRegWatcher?.stop();
   advancedRegWatcher = null;
   themeRegWatcher?.stop();
