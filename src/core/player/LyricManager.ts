@@ -735,6 +735,7 @@ class LyricManager {
         window.electron.ipcRenderer.send("desktop-lyric:update-data", {
           lyricLoading: false,
         });
+        musicStore.resendTaskbarLyrics();
       }
       return;
     }

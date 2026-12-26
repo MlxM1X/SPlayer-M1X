@@ -88,6 +88,10 @@ export const useMusicStore = defineStore("music", {
         window.electron.ipcRenderer.send("play-song-change", null);
       }
     },
+    /** 歌词复用缓存时补发任务栏歌词 */
+    resendTaskbarLyrics() {
+      if (isElectron) sendTaskbarLyrics(this.songLyric);
+    },
     /**
      * 设置/更新歌曲歌词数据
      * @param updates 部分或完整歌词数据

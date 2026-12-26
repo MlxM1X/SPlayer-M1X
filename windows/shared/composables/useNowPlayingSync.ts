@@ -56,6 +56,26 @@ export const useNowPlayingSync = (options: NowPlayingSyncOptions): NowPlayingSyn
   let lyricOffsetMs = 0;
   /** 已知曲目时长（用于末行 endTime 兜底） */
   let trackDurationMs: number | undefined;
+  let hydrated = false;
+  let hydrationRetryTimer: number | null = null;
+  let hydrationAttempts = 0;
+
+  const clearHydrationRetry = (): void => {
+    if (hydrationRetryTimer !== null) {
+      window.clearTimeout(hydrationRetryTimer);
+      hydrationRetryTimer = null;
+    }
+  };
+
+  const requestHydration = (): void => {
+    const ipc = window.electron?.ipcRenderer;
+    if (!ipc) return;
+    ipc.send(TASKBAR_IPC_CHANNELS.REQUEST_DATA);
+    hydrationAttempts++;
+    if (!hydrated && hydrationAttempts < 20) {
+      hydrationRetryTimer = window.setTimeout(requestHydration, 250);
+    }
+  };
 
   const resetAnchor = (positionMs: number, sendTimestamp: number): void => {
     const ipcDelay = Math.max(0, Date.now() - sendTimestamp);
@@ -99,7 +119,7 @@ export const useNowPlayingSync = (options: NowPlayingSyncOptions): NowPlayingSyn
   const setLyric = (lines: LyricLine[]): void => {
     const mainLines = lines.filter((line) => !line.isBG);
     lyric.value = clampLastLineEnd(mainLines, trackDurationMs);
-    primaryIndex.value = -1;
+    syncOnce();
   };
 
   const onSyncState = (_event: unknown, payload: SyncStatePayload): void => {
@@ -107,11 +127,13 @@ export const useNowPlayingSync = (options: NowPlayingSyncOptions): NowPlayingSyn
       case "full-hydration": {
         const { track: t, playback, lyrics } = payload.data;
         track.value = t;
+        hydrated = true;
+        clearHydrationRetry();
         trackDurationMs = playback.tick[1];
         lyricOffsetMs = playback.tick[2];
-        setLyric(lyrics.lines);
         playing.value = playback.isPlaying;
         resetAnchor(playback.tick[0], Date.now());
+        setLyric(lyrics.lines);
         kickTick();
         break;
       }
@@ -125,9 +147,16 @@ export const useNowPlayingSync = (options: NowPlayingSyncOptions): NowPlayingSyn
         break;
       }
       case "playback-state": {
-        playing.value = payload.data.isPlaying;
-        if (playing.value) kickTick();
-        else syncOnce();
+        const nextPlaying = payload.data.isPlaying;
+        if (playing.value && !nextPlaying) {
+          anchorPos += performance.now() - anchorPerf;
+          anchorPerf = performance.now();
+        } else if (!playing.value && nextPlaying) {
+          anchorPerf = performance.now();
+        }
+        playing.value = nextPlaying;
+        syncOnce();
+        if (nextPlaying) kickTick();
         break;
       }
       default:
@@ -151,14 +180,15 @@ export const useNowPlayingSync = (options: NowPlayingSyncOptions): NowPlayingSyn
       }
       ipc.on(TASKBAR_IPC_CHANNELS.SYNC_STATE, onSyncState);
       ipc.on(TASKBAR_IPC_CHANNELS.SYNC_TICK, onSyncTick);
-      // 请求初始数据
-      ipc.send(TASKBAR_IPC_CHANNELS.REQUEST_DATA);
+      // 请求初始数据，未收到回包时重试
+      requestHydration();
     } catch (error) {
       console.error(`[${logTag}] 初始化同步失败`, error);
     }
   });
 
   onBeforeUnmount(() => {
+    clearHydrationRetry();
     if (rafId !== null) {
       cancelAnimationFrame(rafId);
       rafId = null;
