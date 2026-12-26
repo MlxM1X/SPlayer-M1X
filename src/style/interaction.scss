@@ -1,6 +1,6 @@
 // 悬停视觉的唯一入口：容器只控制自身，内部原子控件各自管理过渡
 $hover-containers: ".n-menu-item-content, .n-tree-node-content, .song-content, .song-item, .song-data-card, .artist-item, .cover-item, .personal-fm";
-$hover-atoms: ".n-button, .n-base-close, .n-scrollbar-rail__scrollbar, .n-radio, .n-checkbox, .n-tag, .n-tabs-tab, .n-float-button, .n-pagination-item, .n-rate__item, .n-upload-trigger, .n-collapse-item__header, .n-dropdown-option-body, .n-base-select-option, .n-icon, .title.has-sort, .logo, .user, .btn-icon, .play-icon, .menu-icon, .control-btn, .like, .more, .play-pause, .down, .delete-btn, .color-item, .context-menu-manager, .fullscreen-player-manager, .result-item, .meta-item, .cover-item .ar, .song-content .ar, .album-text, .song-data-card .name, .artist-item .name, .song-item .remove, .search-suggest .direct, .search-suggest .suggest-item";
+$hover-atoms: ".n-button, .n-base-close, .n-scrollbar-rail__scrollbar, .n-radio, .n-checkbox, .n-tag, .n-tabs-tab, .n-float-button, .n-back-top, .n-pagination-item, .n-rate__item, .n-upload-trigger, .n-collapse-item__header, .n-dropdown-option-body, .n-base-select-option, .n-icon, .title.has-sort, .logo, .user, .btn-icon, .play-icon, .menu-icon, .control-btn, .like, .more, .play-pause, .down, .delete-btn, .color-item, .context-menu-manager, .fullscreen-player-manager, .result-item, .meta-item, .cover-item .ar, .song-content .ar, .album-text, .song-data-card .name, .artist-item .name, .song-item .remove, .search-suggest .direct, .search-suggest .suggest-item";
 
 // 两套配色只在这里按当前主题选择，组件统一消费 --ui-hover-*
 body {
@@ -267,7 +267,8 @@ html body .n-switch {
   }
 
   // 定位/回顶按钮保留正常底色，只叠加 10% 白色，不直接替换成白色9%
-  html body .n-float-button:hover {
+  html body .n-float-button:hover,
+  html body .n-back-top:hover {
     background-color: var(--n-color) !important;
     background-image: linear-gradient(var(--ui-hover-card), var(--ui-hover-card)) !important;
   }
