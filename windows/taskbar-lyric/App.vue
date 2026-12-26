@@ -148,23 +148,22 @@ onBeforeUnmount(() => {
         <img class="cover" :src="coverSrc" alt="" draggable="false" />
       </div>
 
-      <!-- 播放控件 -->
-      <div class="controls-wrapper">
-        <div class="controls-inner">
-          <button class="control-btn" type="button" @click.stop="handlePrev" @dblclick.stop>
-            <SvgIcon name="SkipPrev" :size="18" />
-          </button>
-          <button class="control-btn" type="button" @click.stop="handleTogglePlay" @dblclick.stop>
-            <SvgIcon :name="playing ? 'Pause' : 'Play'" :size="16" />
-          </button>
-          <button class="control-btn" type="button" @click.stop="handleNext" @dblclick.stop>
-            <SvgIcon name="SkipNext" :size="18" />
-          </button>
-        </div>
-      </div>
-
       <!-- 文本区 -->
       <div class="lyric-area">
+        <!-- 播放控件直接覆盖在歌词区域上，不参与布局 -->
+        <div class="controls-wrapper">
+          <div class="controls-inner">
+            <button class="control-btn" type="button" @click.stop="handlePrev" @dblclick.stop>
+              <SvgIcon name="SkipPrev" :size="18" />
+            </button>
+            <button class="control-btn" type="button" @click.stop="handleTogglePlay" @dblclick.stop>
+              <SvgIcon :name="playing ? 'Pause' : 'Play'" :size="16" />
+            </button>
+            <button class="control-btn" type="button" @click.stop="handleNext" @dblclick.stop>
+              <SvgIcon name="SkipNext" :size="18" />
+            </button>
+          </div>
+        </div>
         <!-- 歌词层 -->
         <TransitionGroup tag="div" name="line" class="lyric-column">
           <div v-for="item in items" :key="item.key" class="lyric-line" :data-role="item.role">
@@ -205,7 +204,7 @@ onBeforeUnmount(() => {
   /* 深色主题 */
   --tbl-text-primary: #ffffff;
   --tbl-text-secondary: rgba(255, 255, 255, 0.5);
-  --tbl-hover-bg: rgba(255, 255, 255, 0.12);
+  --tbl-mask-bg: rgba(24, 24, 24, 0.94);
   --tbl-played: var(--tbl-text-primary);
   --tbl-unplayed: var(--tbl-text-secondary);
   position: relative;
@@ -218,7 +217,6 @@ onBeforeUnmount(() => {
   overflow: hidden;
   pointer-events: auto;
   color: var(--tbl-text-primary);
-  transition: background 0.3s;
 }
 .container[data-align="right"] {
   flex-direction: row-reverse;
@@ -226,10 +224,7 @@ onBeforeUnmount(() => {
 .container[data-theme="light"] {
   --tbl-text-primary: #1a1a1a;
   --tbl-text-secondary: rgba(0, 0, 0, 0.62);
-  --tbl-hover-bg: rgba(0, 0, 0, 0.08);
-}
-.container:hover {
-  background: var(--tbl-hover-bg);
+  --tbl-mask-bg: rgba(243, 243, 243, 0.94);
 }
 /* 封面 */
 .cover-wrapper {
@@ -249,29 +244,30 @@ onBeforeUnmount(() => {
   display: block;
 }
 .controls-wrapper {
-  flex: 0 0 auto;
-  align-self: stretch;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 3;
   display: flex;
-  max-width: 0;
-  overflow: hidden;
   pointer-events: none;
-  transition: max-width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+.container[data-align="left"] .controls-wrapper {
+  left: 0;
+}
+.container[data-align="right"] .controls-wrapper {
+  right: 0;
 }
 .controls-inner {
   display: flex;
   align-items: center;
   gap: 4px;
   padding: 4px;
-  opacity: 0;
-  transition: opacity 0.25s ease;
 }
 .container.is-hovered .controls-wrapper {
-  max-width: calc(3 * (100vh - 16px) + 16px);
-  pointer-events: auto;
-}
-.container.is-hovered .controls-inner {
   opacity: 1;
-  transition-delay: 0.1s;
+  pointer-events: auto;
 }
 .control-btn {
   flex: 0 0 auto;
@@ -286,15 +282,10 @@ onBeforeUnmount(() => {
   border: 1px solid color-mix(in srgb, var(--tbl-text-primary) 24%, transparent);
   color: var(--tbl-text-primary);
   cursor: pointer;
-  transition:
-    background 0.3s,
-    transform 0.3s;
+  transition: background 0.3s;
 }
 .control-btn:hover {
   background: color-mix(in srgb, var(--tbl-text-primary) 16%, transparent);
-}
-.control-btn:active {
-  transform: scale(0.9);
 }
 
 .lyric-area {
@@ -306,9 +297,25 @@ onBeforeUnmount(() => {
   overflow: hidden;
 }
 
+.lyric-area::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 6px;
+  background: var(--tbl-mask-bg);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease;
+}
+.container.is-hovered .lyric-area::before {
+  opacity: 1;
+}
+
 .lyric-column {
   position: absolute;
   inset: 0;
+  z-index: 0;
   display: flex;
   flex-direction: column;
   justify-content: space-evenly;
@@ -369,6 +376,7 @@ onBeforeUnmount(() => {
 .song-info {
   position: absolute;
   inset: 0;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   justify-content: space-evenly;
