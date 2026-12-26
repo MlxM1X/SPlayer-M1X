@@ -17,60 +17,6 @@ const config = reactive<TaskbarLyricSettings>({ ...DEFAULT_TASKBAR_LYRIC_SETTING
 const anchor = ref<"left" | "right">("left");
 const taskbarIsLight = ref(false);
 const isHovered = ref(false);
-/** 控件区占位与内容显示分开控制，所有布局切换都在对应内容完全透明后发生 */
-const isLayoutExpanded = ref(false);
-const showOverlay = ref(false);
-const showLyrics = ref(true);
-let hoverTimer: ReturnType<typeof setTimeout> | null = null;
-
-const clearHoverTimer = (): void => {
-  if (hoverTimer) {
-    clearTimeout(hoverTimer);
-    hoverTimer = null;
-  }
-};
-
-// 歌词、歌曲信息与控制按钮组的淡入淡出均为 0.1s
-const FADE_MS = 100;
-
-const handleMouseEnter = (): void => {
-  clearHoverTimer();
-  isHovered.value = true;
-  showLyrics.value = false;
-
-  if (isLayoutExpanded.value) {
-    showOverlay.value = true;
-    return;
-  }
-
-  hoverTimer = setTimeout(() => {
-    hoverTimer = null;
-    if (!isHovered.value) return;
-    isLayoutExpanded.value = true;
-    showOverlay.value = true;
-  }, FADE_MS);
-};
-
-const handleMouseLeave = (): void => {
-  clearHoverTimer();
-  isHovered.value = false;
-
-  // 退出发生在歌词淡出或控件展开之前，立即反向淡入歌词
-  if (!isLayoutExpanded.value) {
-    showOverlay.value = false;
-    showLyrics.value = true;
-    return;
-  }
-
-  showOverlay.value = false;
-
-  hoverTimer = setTimeout(() => {
-    hoverTimer = null;
-    if (isHovered.value) return;
-    isLayoutExpanded.value = false;
-    showLyrics.value = true;
-  }, FADE_MS);
-};
 
 const { track, lyric, primaryIndex, playing } = useNowPlayingSync({
   pickIndex: pickPrimaryIndex,
@@ -180,7 +126,6 @@ onMounted(async () => {
 });
 
 onBeforeUnmount(() => {
-  clearHoverTimer();
   const ipc = window.electron?.ipcRenderer;
   ipc?.removeListener(TASKBAR_IPC_CHANNELS.LAYOUT, onLayout);
   ipc?.removeListener(TASKBAR_IPC_CHANNELS.CONFIG_CHANGE, onConfigChange);
@@ -191,34 +136,41 @@ onBeforeUnmount(() => {
   <div class="wrapper" :data-align="anchor">
     <div
       class="container"
-      :class="{
-        'is-expanded': isLayoutExpanded,
-        'show-overlay': showOverlay,
-        'is-lyrics-hidden': !showLyrics,
-      }"
+      :class="{ 'is-hovered': isHovered }"
       :data-theme="effectiveTheme"
       :data-align="anchor"
+      :data-has-cover="config.showCover && coverSrc ? 'true' : 'false'"
       :style="rootStyle"
-      @mouseenter="handleMouseEnter"
-      @mouseleave="handleMouseLeave"
+      @mouseenter="isHovered = true"
+      @mouseleave="isHovered = false"
       @dblclick="handleFocusMain"
     >
       <div v-if="config.showCover && coverSrc" class="cover-wrapper">
         <img class="cover" :src="coverSrc" alt="" draggable="false" />
       </div>
 
-      <!-- 播放控件 -->
-      <div class="controls-wrapper">
-        <div class="controls-inner">
-          <button class="control-btn" type="button" @click.stop="handlePrev" @dblclick.stop>
-            <SvgIcon name="SkipPrev" :size="18" />
-          </button>
-          <button class="control-btn" type="button" @click.stop="handleTogglePlay" @dblclick.stop>
-            <SvgIcon :name="playing ? 'Pause' : 'Play'" :size="16" />
-          </button>
-          <button class="control-btn" type="button" @click.stop="handleNext" @dblclick.stop>
-            <SvgIcon name="SkipNext" :size="18" />
-          </button>
+      <!-- 悬停浮层：固定使用原版悬停终态的位置，不参与歌词区域布局 -->
+      <div class="overlay-layer">
+        <!-- 播放控件 -->
+        <div class="controls-wrapper">
+          <div class="controls-inner">
+            <button class="control-btn" type="button" @click.stop="handlePrev" @dblclick.stop>
+              <SvgIcon name="SkipPrev" :size="18" />
+            </button>
+            <button class="control-btn" type="button" @click.stop="handleTogglePlay" @dblclick.stop>
+              <SvgIcon :name="playing ? 'Pause' : 'Play'" :size="16" />
+            </button>
+            <button class="control-btn" type="button" @click.stop="handleNext" @dblclick.stop>
+              <SvgIcon name="SkipNext" :size="18" />
+            </button>
+          </div>
+        </div>
+        <!-- 歌曲信息（hover 时显示） -->
+        <div class="song-info">
+          <div class="song-title">{{ titleText }}</div>
+          <div v-if="config.doubleLine" class="song-artist">
+            {{ artistsText }}
+          </div>
         </div>
       </div>
 
@@ -235,13 +187,6 @@ onBeforeUnmount(() => {
             />
           </div>
         </TransitionGroup>
-        <!-- 歌曲信息（hover 时显示） -->
-        <div class="song-info">
-          <div class="song-title">{{ titleText }}</div>
-          <div v-if="config.doubleLine" class="song-artist">
-            {{ artistsText }}
-          </div>
-        </div>
       </div>
     </div>
   </div>
@@ -266,6 +211,8 @@ onBeforeUnmount(() => {
   --tbl-text-secondary: rgba(255, 255, 255, 0.5);
   --tbl-played: var(--tbl-text-primary);
   --tbl-unplayed: var(--tbl-text-secondary);
+  --tbl-cover-offset: 0px;
+  --tbl-controls-width: calc(3 * (100vh - 16px) + 16px);
   position: relative;
   width: 100%;
   height: 100%;
@@ -279,6 +226,9 @@ onBeforeUnmount(() => {
 }
 .container[data-align="right"] {
   flex-direction: row-reverse;
+}
+.container[data-has-cover="true"] {
+  --tbl-cover-offset: calc(100vh - 8px);
 }
 .container[data-theme="light"] {
   --tbl-text-primary: #1a1a1a;
@@ -301,30 +251,36 @@ onBeforeUnmount(() => {
   pointer-events: none;
   display: block;
 }
-.controls-wrapper {
-  flex: 0 0 auto;
-  align-self: stretch;
-  display: flex;
-  max-width: 0;
-  overflow: hidden;
+.overlay-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
   pointer-events: none;
+}
+.controls-wrapper {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+.container[data-align="left"] .controls-wrapper {
+  left: var(--tbl-cover-offset);
+}
+.container[data-align="right"] .controls-wrapper {
+  right: var(--tbl-cover-offset);
+}
+.container.is-hovered .controls-wrapper {
+  opacity: 1;
+  pointer-events: auto;
 }
 .controls-inner {
   display: flex;
   align-items: center;
   gap: 4px;
   padding: 4px;
-  opacity: 0;
-  transition: opacity 0.1s ease;
-}
-.container.is-expanded .controls-wrapper {
-  max-width: calc(3 * (100vh - 16px) + 16px);
-}
-.container.show-overlay .controls-wrapper {
-  pointer-events: auto;
-}
-.container.show-overlay .controls-inner {
-  opacity: 1;
 }
 .control-btn {
   flex: 0 0 auto;
@@ -367,12 +323,18 @@ onBeforeUnmount(() => {
   flex-direction: column;
   justify-content: space-evenly;
   opacity: 1;
-  transition: opacity 0.1s ease;
+  transition: opacity 0.25s ease;
 }
 .container[data-align="right"] .lyric-column {
   align-items: flex-end;
 }
-.container.is-lyrics-hidden .lyric-column {
+.container[data-align="left"].is-hovered .lyric-column {
+  left: var(--tbl-controls-width);
+}
+.container[data-align="right"].is-hovered .lyric-column {
+  right: var(--tbl-controls-width);
+}
+.container.is-hovered .lyric-column {
   opacity: 0;
   pointer-events: none;
 }
@@ -422,18 +384,27 @@ onBeforeUnmount(() => {
 
 .song-info {
   position: absolute;
-  inset: 0;
+  top: 0;
+  bottom: 0;
   display: flex;
   flex-direction: column;
   justify-content: space-evenly;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.1s ease;
+  transition: opacity 0.25s ease;
+}
+.container[data-align="left"] .song-info {
+  left: calc(var(--tbl-cover-offset) + var(--tbl-controls-width) + 4px);
+  right: 4px;
+}
+.container[data-align="right"] .song-info {
+  left: 4px;
+  right: calc(var(--tbl-cover-offset) + var(--tbl-controls-width) + 4px);
 }
 .container[data-align="right"] .song-info {
   align-items: flex-end;
 }
-.container.show-overlay .song-info {
+.container.is-hovered .song-info {
   opacity: 1;
   pointer-events: auto;
 }
