@@ -17,6 +17,53 @@ const config = reactive<TaskbarLyricSettings>({ ...DEFAULT_TASKBAR_LYRIC_SETTING
 const anchor = ref<"left" | "right">("left");
 const taskbarIsLight = ref(false);
 const isHovered = ref(false);
+/** 控件区占位与内容显示分开控制，所有布局切换都在对应内容完全透明后发生 */
+const isLayoutExpanded = ref(false);
+const showOverlay = ref(false);
+const showLyrics = ref(true);
+let hoverTimer: ReturnType<typeof setTimeout> | null = null;
+
+const clearHoverTimer = (): void => {
+  if (hoverTimer) {
+    clearTimeout(hoverTimer);
+    hoverTimer = null;
+  }
+};
+
+// 歌词淡出约 180ms，控件淡出 250ms，留出少量余量再切换占位
+const HOVER_EXPAND_DELAY = 200;
+const HOVER_COLLAPSE_DELAY = 280;
+
+const handleMouseEnter = (): void => {
+  clearHoverTimer();
+  isHovered.value = true;
+  showLyrics.value = false;
+
+  if (isLayoutExpanded.value) {
+    showOverlay.value = true;
+    return;
+  }
+
+  hoverTimer = setTimeout(() => {
+    hoverTimer = null;
+    if (!isHovered.value) return;
+    isLayoutExpanded.value = true;
+    showOverlay.value = true;
+  }, HOVER_EXPAND_DELAY);
+};
+
+const handleMouseLeave = (): void => {
+  clearHoverTimer();
+  isHovered.value = false;
+  showOverlay.value = false;
+
+  hoverTimer = setTimeout(() => {
+    hoverTimer = null;
+    if (isHovered.value) return;
+    isLayoutExpanded.value = false;
+    showLyrics.value = true;
+  }, HOVER_COLLAPSE_DELAY);
+};
 
 const { track, lyric, primaryIndex, playing } = useNowPlayingSync({
   pickIndex: pickPrimaryIndex,
@@ -126,6 +173,7 @@ onMounted(async () => {
 });
 
 onBeforeUnmount(() => {
+  clearHoverTimer();
   const ipc = window.electron?.ipcRenderer;
   ipc?.removeListener(TASKBAR_IPC_CHANNELS.LAYOUT, onLayout);
   ipc?.removeListener(TASKBAR_IPC_CHANNELS.CONFIG_CHANGE, onConfigChange);
@@ -136,12 +184,16 @@ onBeforeUnmount(() => {
   <div class="wrapper" :data-align="anchor">
     <div
       class="container"
-      :class="{ 'is-hovered': isHovered }"
+      :class="{
+        'is-expanded': isLayoutExpanded,
+        'show-overlay': showOverlay,
+        'is-lyrics-hidden': !showLyrics,
+      }"
       :data-theme="effectiveTheme"
       :data-align="anchor"
       :style="rootStyle"
-      @mouseenter="isHovered = true"
-      @mouseleave="isHovered = false"
+      @mouseenter="handleMouseEnter"
+      @mouseleave="handleMouseLeave"
       @dblclick="handleFocusMain"
     >
       <div v-if="config.showCover && coverSrc" class="cover-wrapper">
@@ -246,8 +298,7 @@ onBeforeUnmount(() => {
   flex: 0 0 auto;
   align-self: stretch;
   display: flex;
-  /* 始终占据原版悬停时展开后的宽度，避免悬停时挤动歌词 */
-  width: calc(3 * (100vh - 16px) + 16px);
+  max-width: 0;
   overflow: hidden;
   pointer-events: none;
 }
@@ -259,10 +310,13 @@ onBeforeUnmount(() => {
   opacity: 0;
   transition: opacity 0.25s ease;
 }
-.container.is-hovered .controls-wrapper {
+.container.is-expanded .controls-wrapper {
+  max-width: calc(3 * (100vh - 16px) + 16px);
+}
+.container.show-overlay .controls-wrapper {
   pointer-events: auto;
 }
-.container.is-hovered .controls-inner {
+.container.show-overlay .controls-inner {
   opacity: 1;
   transition-delay: 0.1s;
 }
@@ -311,7 +365,7 @@ onBeforeUnmount(() => {
 .container[data-align="right"] .lyric-column {
   align-items: flex-end;
 }
-.container.is-hovered .lyric-column {
+.container.is-lyrics-hidden .lyric-column {
   opacity: 0;
   pointer-events: none;
 }
@@ -372,7 +426,7 @@ onBeforeUnmount(() => {
 .container[data-align="right"] .song-info {
   align-items: flex-end;
 }
-.container.is-hovered .song-info {
+.container.show-overlay .song-info {
   opacity: 1;
   pointer-events: auto;
   transition-delay: 0.08s;
