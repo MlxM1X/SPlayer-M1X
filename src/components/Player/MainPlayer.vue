@@ -88,9 +88,9 @@
             >
               <!-- 歌词 -->
               <TextContainer
-                v-if="isShowLyrics && instantLyrics"
-                :key="instantLyrics"
-                :text="instantLyrics"
+                v-if="isShowLyrics && displayedLyrics"
+                :key="displayedLyrics"
+                :text="displayedLyrics"
                 :speed="0.5"
                 :delay="500"
                 class="lyric"
@@ -253,6 +253,7 @@ import { useSongManager } from "@/core/player/SongManager";
 import { useDataStore, useMusicStore, useSettingStore, useStatusStore } from "@/stores";
 import { toLikeSong } from "@/utils/auth";
 import { useTimeFormat } from "@/composables/useTimeFormat";
+import { useDelayedValue } from "@/composables/useDelayedValue";
 import { useSwipe } from "@vueuse/core";
 import { copyData, coverLoaded, renderIcon, getShareUrl } from "@/utils/helper";
 import {
@@ -431,6 +432,13 @@ const instantLyrics = computed(() => {
     ? `${contentStr}（ ${content?.translatedLyric} ）`
     : contentStr || "";
 });
+
+// 关闭歌词切换动画时，延后 0.25 秒更新底部歌词
+const displayedLyrics = useDelayedValue(
+  instantLyrics,
+  computed(() => !settingStore.playerLyricSwitchAnimation),
+  250,
+);
 
 // 暂不支持查看主播主页
 const showCreatorTip = () => window.$message.info("暂不支持查看主播主页");

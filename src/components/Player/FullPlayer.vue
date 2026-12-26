@@ -24,9 +24,11 @@
             name="fade"
             mode="out-in"
           >
-            <div v-if="showInstantLyrics" :key="instantLyrics.content" class="lrc-instant">
-              <span class="lrc">{{ instantLyrics.content }}</span>
-              <span v-if="instantLyrics.tran" class="lrc-tran">{{ instantLyrics.tran }}</span>
+            <div v-if="showInstantLyrics" :key="displayedInstantLyrics.content" class="lrc-instant">
+              <span class="lrc">{{ displayedInstantLyrics.content }}</span>
+              <span v-if="displayedInstantLyrics.tran" class="lrc-tran">{{
+                displayedInstantLyrics.tran
+              }}</span>
             </div>
           </component>
           <!-- 菜单 -->
@@ -98,6 +100,7 @@
 
 <script setup lang="ts">
 import { useMobile } from "@/composables/useMobile";
+import { useDelayedValue } from "@/composables/useDelayedValue";
 import { Transition as VueTransition } from "vue";
 import { useStatusStore, useMusicStore, useSettingStore } from "@/stores";
 import { isElectron } from "@/utils/env";
@@ -217,6 +220,13 @@ const instantLyrics = computed(() => {
   const contentStr = content?.words?.map((v) => v.word).join("") || "";
   return { content: contentStr, tran: settingStore.showTran && content?.translatedLyric };
 });
+
+// 关闭歌词切换动画时，延后 0.25 秒更新全屏评论区顶部歌词
+const displayedInstantLyrics = useDelayedValue(
+  instantLyrics,
+  computed(() => !settingStore.playerLyricSwitchAnimation),
+  250,
+);
 
 const {
   isPending,
