@@ -20,6 +20,7 @@ import "@/style/main.scss";
 import "@/style/animate.scss";
 import "github-markdown-css/github-markdown.css";
 import "@/style/interaction.scss";
+import "@/style/loading.scss";
 import { isElectron } from "./utils/env";
 
 // 可调 UI 参数统一写入 CSS 变量，供样式与组件读取
