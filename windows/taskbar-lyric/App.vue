@@ -30,9 +30,8 @@ const clearHoverTimer = (): void => {
   }
 };
 
-// 歌词与信息层 0.1s 淡出；按钮沿用原版 0.25s 淡出
-const LYRIC_FADE_MS = 100;
-const CONTROL_FADE_MS = 250;
+// 歌词、歌曲信息与控制按钮组的淡入淡出均为 0.1s
+const FADE_MS = 100;
 
 const handleMouseEnter = (): void => {
   clearHoverTimer();
@@ -49,7 +48,7 @@ const handleMouseEnter = (): void => {
     if (!isHovered.value) return;
     isLayoutExpanded.value = true;
     showOverlay.value = true;
-  }, LYRIC_FADE_MS);
+  }, FADE_MS);
 };
 
 const handleMouseLeave = (): void => {
@@ -70,7 +69,7 @@ const handleMouseLeave = (): void => {
     if (isHovered.value) return;
     isLayoutExpanded.value = false;
     showLyrics.value = true;
-  }, CONTROL_FADE_MS);
+  }, FADE_MS);
 };
 
 const { track, lyric, primaryIndex, playing } = useNowPlayingSync({
@@ -316,7 +315,7 @@ onBeforeUnmount(() => {
   gap: 4px;
   padding: 4px;
   opacity: 0;
-  transition: opacity 0.25s ease;
+  transition: opacity 0.1s ease;
 }
 .container.is-expanded .controls-wrapper {
   max-width: calc(3 * (100vh - 16px) + 16px);
@@ -326,7 +325,6 @@ onBeforeUnmount(() => {
 }
 .container.show-overlay .controls-inner {
   opacity: 1;
-  transition-delay: 0.1s;
 }
 .control-btn {
   flex: 0 0 auto;
@@ -342,11 +340,12 @@ onBeforeUnmount(() => {
   color: var(--tbl-text-primary);
   cursor: pointer;
   transition:
-    background 0.3s,
+    background-color var(--ui-hover-duration, 0.15s) ease,
     transform 0.3s;
 }
 .control-btn:hover {
-  background: color-mix(in srgb, var(--tbl-text-primary) 16%, transparent);
+  background-color: color-mix(in srgb, var(--tbl-text-primary) 16%, transparent);
+  transition-duration: 0s, 0.3s;
 }
 .control-btn:active {
   transform: scale(0.9);
