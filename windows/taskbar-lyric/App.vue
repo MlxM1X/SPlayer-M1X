@@ -30,8 +30,9 @@ const clearHoverTimer = (): void => {
   }
 };
 
-// 与 CSS 透明度过渡保持一致，淡出结束后再切换占位
-const FADE_MS = 100;
+// 歌词与信息层 0.1s 淡出；按钮沿用原版 0.25s 淡出
+const LYRIC_FADE_MS = 100;
+const CONTROL_FADE_MS = 250;
 
 const handleMouseEnter = (): void => {
   clearHoverTimer();
@@ -48,7 +49,7 @@ const handleMouseEnter = (): void => {
     if (!isHovered.value) return;
     isLayoutExpanded.value = true;
     showOverlay.value = true;
-  }, FADE_MS);
+  }, LYRIC_FADE_MS);
 };
 
 const handleMouseLeave = (): void => {
@@ -69,7 +70,7 @@ const handleMouseLeave = (): void => {
     if (isHovered.value) return;
     isLayoutExpanded.value = false;
     showLyrics.value = true;
-  }, FADE_MS);
+  }, CONTROL_FADE_MS);
 };
 
 const { track, lyric, primaryIndex, playing } = useNowPlayingSync({
@@ -315,7 +316,7 @@ onBeforeUnmount(() => {
   gap: 4px;
   padding: 4px;
   opacity: 0;
-  transition: opacity 0.1s ease;
+  transition: opacity 0.25s ease;
 }
 .container.is-expanded .controls-wrapper {
   max-width: calc(3 * (100vh - 16px) + 16px);
@@ -325,6 +326,7 @@ onBeforeUnmount(() => {
 }
 .container.show-overlay .controls-inner {
   opacity: 1;
+  transition-delay: 0.1s;
 }
 .control-btn {
   flex: 0 0 auto;
