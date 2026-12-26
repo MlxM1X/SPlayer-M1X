@@ -328,12 +328,6 @@ onBeforeUnmount(() => {
 .container[data-align="right"] .lyric-column {
   align-items: flex-end;
 }
-.container[data-align="left"].is-hovered .lyric-column {
-  left: var(--tbl-controls-width);
-}
-.container[data-align="right"].is-hovered .lyric-column {
-  right: var(--tbl-controls-width);
-}
 .container.is-hovered .lyric-column {
   opacity: 0;
   pointer-events: none;
