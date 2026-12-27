@@ -122,11 +122,16 @@ export const useStore = () => {
       // websocket
       websocket: {
         enabled: false,
-        port: 25885,
+        port: 25887,
       },
       downloadThreadCount: 8,
       enableDownloadHttp2: true,
     },
   });
+  // 旧版未启用的默认 WebSocket 端口迁到 fork 独立端口，已启用配置保持不动
+  const websocket = storeInstance.get("websocket");
+  if (websocket?.port === 25885 && !websocket.enabled) {
+    storeInstance.set("websocket.port", 25887);
+  }
   return storeInstance;
 };

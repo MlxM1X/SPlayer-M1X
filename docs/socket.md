@@ -1,6 +1,6 @@
 # WebSocket API
 
-**基础路径**: `ws://localhost:25885` (默认端口，可在设置中修改)
+**基础路径**: `ws://localhost:25887` (默认端口，可在设置中修改)
 
 ## 概述
 
@@ -9,7 +9,7 @@ WebSocket API 提供了实时双向通信能力，可以控制播放器并接收
 ## 连接
 
 ```javascript
-const ws = new WebSocket("ws://localhost:25885");
+const ws = new WebSocket("ws://localhost:25887");
 ```
 
 ## 消息格式
@@ -76,7 +76,7 @@ const ws = new WebSocket("ws://localhost:25885");
 
 ```javascript
 // 连接 WebSocket
-const ws = new WebSocket("ws://localhost:25885");
+const ws = new WebSocket("ws://localhost:25887");
 
 // 连接成功后发送控制命令
 ws.onopen = () => {

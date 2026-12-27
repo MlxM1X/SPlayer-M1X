@@ -64,14 +64,14 @@ export const useNetworkSettings = (): SettingConfig => {
   };
 
   // --- WebSocket Logic (from third.ts) ---
-  const socketPort = ref(25885);
+  const socketPort = ref(25887);
   const socketEnabled = ref(false);
   const socketPortSaved = ref<number | null>(null);
 
   const initSocketConfig = async () => {
     if (!isElectron) return;
     const wsOptions = await window.api.store.get("websocket");
-    const portFromStore = wsOptions?.port ?? 25885;
+    const portFromStore = wsOptions?.port ?? 25887;
     socketPort.value = portFromStore;
     socketPortSaved.value = portFromStore;
     socketEnabled.value = wsOptions?.enabled ?? false;
@@ -531,7 +531,7 @@ export const useNetworkSettings = (): SettingConfig => {
             disabled: computed(() => socketEnabled.value),
             value: computed({
               get: () => socketPort.value,
-              set: (v) => (socketPort.value = v || 25885),
+              set: (v) => (socketPort.value = v || 25887),
             }),
           },
           {

@@ -32,7 +32,7 @@ const showStartupError = (error: unknown): void => {
       : "";
   const message =
     code === "EADDRINUSE"
-      ? `本地服务端口 ${port} 已被占用。\n如果旧 SPlayer 正在运行，请先退出它；或关闭占用端口 ${port} 的其他程序后重试。`
+      ? `本地服务端口 ${port} 已被占用。\n请关闭占用端口 ${port} 的其他程序后重试；如设置了 VITE_SERVER_PORT，请确认该端口未被占用。`
       : `应用初始化失败：${error instanceof Error ? error.message : String(error)}\n请查看日志获取详情。`;
   dialog.showErrorBox(`${appName} 启动失败`, message);
   app.exit(1);

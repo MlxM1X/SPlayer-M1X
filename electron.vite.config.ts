@@ -27,7 +27,7 @@ export default defineConfig(({ mode }) => {
   };
   // 获取端口
   const webPort: number = Number(getEnv("VITE_WEB_PORT") || 14558);
-  const servePort: number = Number(getEnv("VITE_SERVER_PORT") || 25884);
+  const servePort: number = Number(getEnv("VITE_SERVER_PORT") || 25886);
   // 返回配置
   return {
     // 主进程

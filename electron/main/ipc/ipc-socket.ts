@@ -31,7 +31,7 @@ const initSocketIpc = (): void => {
     return withErrorCatch(async () => {
       const store = useStore();
       const websocketConfig = store.get("websocket");
-      const port = websocketConfig?.port ?? 25885;
+      const port = websocketConfig?.port ?? 25887;
       // 先检查端口是否可用
       const isAvailable = await socketService.testPort(port);
       if (!isAvailable) {

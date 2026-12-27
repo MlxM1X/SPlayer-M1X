@@ -62,7 +62,8 @@ const initAppServer = async () => {
     server.register(initControlAPI, { prefix: "/api" });
     server.register(initQQMusicAPI, { prefix: "/api" });
     // 启动端口
-    const port = Number(process.env["VITE_SERVER_PORT"] || 25884);
+    // fork 独立默认端口，确保可与原版 SPlayer 同时运行
+    const port = Number(process.env["VITE_SERVER_PORT"] || 25886);
     await server.listen({ port, host: "127.0.0.1" });
     serverLog.info(`🌐 Starting AppServer on port ${port}`);
     return server;

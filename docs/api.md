@@ -2,11 +2,11 @@
 
 ## 概述
 
-本软件提供了本地 HTTP API 服务，用于控制播放器和访问音乐服务。默认端口为 `25884`
+本软件提供了本地 HTTP API 服务，用于控制播放器和访问音乐服务。默认端口为 `25886`
 
 ## 基础信息
 
-- **基础 URL**: `http://localhost:25884`
+- **基础 URL**: `http://localhost:25886`
 - **API 前缀**: `/api`
 - **响应格式**: JSON
 
@@ -350,28 +350,28 @@
 
 ```bash
 # 播放
-curl http://localhost:25884/api/control/play
+curl http://localhost:25886/api/control/play
 
 # 暂停
-curl http://localhost:25884/api/control/pause
+curl http://localhost:25886/api/control/pause
 
 # 下一曲
-curl http://localhost:25884/api/control/next
+curl http://localhost:25886/api/control/next
 
 # 获取状态
-curl http://localhost:25884/api/control/status
+curl http://localhost:25886/api/control/status
 ```
 
 #### JavaScript 示例
 
 ```javascript
 // 播放
-fetch("http://localhost:25884/api/control/play")
+fetch("http://localhost:25886/api/control/play")
   .then((res) => res.json())
   .then((data) => console.log(data));
 
 // 获取状态
-fetch("http://localhost:25884/api/control/status")
+fetch("http://localhost:25886/api/control/status")
   .then((res) => res.json())
   .then((data) => console.log(data));
 ```
@@ -382,11 +382,11 @@ fetch("http://localhost:25884/api/control/status")
 import requests
 
 # 播放
-response = requests.get('http://localhost:25884/api/control/play')
+response = requests.get('http://localhost:25886/api/control/play')
 print(response.json())
 
 # 获取状态
-response = requests.get('http://localhost:25884/api/control/status')
+response = requests.get('http://localhost:25886/api/control/status')
 print(response.json())
 ```
 
@@ -395,8 +395,8 @@ print(response.json())
 ## 注意事项
 
 1. 所有接口仅在应用程序运行时可用
-2. HTTP API 默认端口为 `25884`，可在环境变量 `VITE_SERVER_PORT` 中配置
-3. WebSocket API 默认端口为 `25885`，可在应用程序设置中修改
+2. HTTP API 默认端口为 `25886`，可在环境变量 `VITE_SERVER_PORT` 中配置
+3. WebSocket API 默认端口为 `25887`，可在应用程序设置中修改
 4. 解锁接口仅供学习使用，请勿用于商业用途
 5. 网易云音乐 API 需要登录后才能使用部分功能
 6. 接口响应时间取决于网络状况和服务器负载

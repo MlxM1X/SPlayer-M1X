@@ -50,7 +50,7 @@ export class SocketService {
     const store = useStore();
     const websocketConfig = store.get("websocket");
     const portFromStore = websocketConfig?.port;
-    const port = portOverride ?? portFromStore ?? 25885;
+    const port = portOverride ?? portFromStore ?? 25887;
 
     // 如果服务已在运行
     if (this.wss && this.currentPort !== null) {

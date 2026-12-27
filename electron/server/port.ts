@@ -7,7 +7,7 @@ let servePort: number;
 const getSafePort = async () => {
   if (webPort && servePort) return { webPort, servePort };
   webPort = await getPort({ port: 14558 });
-  servePort = await getPort({ port: 25884 });
+  servePort = await getPort({ port: 25886 });
   return { webPort, servePort };
 };
 

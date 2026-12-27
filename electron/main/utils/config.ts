@@ -31,7 +31,8 @@ export const appName = app.getName() || APP_NAME;
  * 服务器端口
  * @returns number
  */
-export const port = Number(import.meta.env["VITE_SERVER_PORT"] || 25884);
+// fork 使用独立端口，避免与仍在使用 25884 的原版 SPlayer 同时运行时冲突
+export const port = Number(import.meta.env["VITE_SERVER_PORT"] || 25886);
 
 /**
  * 默认 AMLL TTML DB Server
