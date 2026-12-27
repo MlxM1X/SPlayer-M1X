@@ -129,7 +129,14 @@
     </n-tabs>
     <!-- 路由 -->
     <RouterView v-slot="{ Component }">
-      <Transition :name="`router-${settingStore.routeAnimation}`" mode="out-in">
+      <Transition
+        :name="`router-${settingStore.routeAnimation}`"
+        mode="out-in"
+        @enter="captureZoomOrigin"
+        @before-leave="captureZoomOrigin"
+        @after-enter="resetZoomOrigin"
+        @after-leave="resetZoomOrigin"
+      >
         <KeepAlive v-if="settingStore.useKeepAlive">
           <component
             ref="componentRef"
@@ -153,6 +160,7 @@
 </template>
 
 <script setup lang="ts">
+import { captureZoomOrigin, resetZoomOrigin } from "@/composables/useZoomTransitionOrigin";
 import type { DropdownOption } from "naive-ui";
 import type { ArtistType } from "@/types/main";
 import { coverLoaded, renderIcon, copyData, getShareUrl } from "@/utils/helper";

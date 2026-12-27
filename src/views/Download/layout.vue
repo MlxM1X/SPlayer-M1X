@@ -70,7 +70,14 @@
     </n-flex>
     <!-- Router View -->
     <RouterView v-slot="{ Component }">
-      <Transition :name="`router-${settingStore.routeAnimation}`" mode="out-in">
+      <Transition
+        :name="`router-${settingStore.routeAnimation}`"
+        mode="out-in"
+        @enter="captureZoomOrigin"
+        @before-leave="captureZoomOrigin"
+        @after-enter="resetZoomOrigin"
+        @after-leave="resetZoomOrigin"
+      >
         <component :is="Component" :data="listData" :loading="loading" class="router-view" />
       </Transition>
     </RouterView>
@@ -78,6 +85,7 @@
 </template>
 
 <script setup lang="ts">
+import { captureZoomOrigin, resetZoomOrigin } from "@/composables/useZoomTransitionOrigin";
 import { useSettingStore, useDataStore } from "@/stores";
 import type { SongType } from "@/types/main";
 import { formatSongsList } from "@/utils/format";

@@ -31,7 +31,14 @@
     </n-tabs>
     <!-- 路由 -->
     <RouterView v-slot="{ Component }">
-      <Transition :name="`router-${settingStore.routeAnimation}`" mode="out-in">
+      <Transition
+        :name="`router-${settingStore.routeAnimation}`"
+        mode="out-in"
+        @enter="captureZoomOrigin"
+        @before-leave="captureZoomOrigin"
+        @after-enter="resetZoomOrigin"
+        @after-leave="resetZoomOrigin"
+      >
         <KeepAlive v-if="settingStore.useKeepAlive">
           <component :is="Component" class="router-view" />
         </KeepAlive>
@@ -42,6 +49,7 @@
 </template>
 
 <script setup lang="ts">
+import { captureZoomOrigin, resetZoomOrigin } from "@/composables/useZoomTransitionOrigin";
 import { useMobile } from "@/composables/useMobile";
 import { useDataStore, useSettingStore } from "@/stores";
 

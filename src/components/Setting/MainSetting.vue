@@ -72,7 +72,13 @@
         <Transition
           :name="`router-${settingStore.routeAnimation}`"
           mode="out-in"
-          @after-leave="setScrollbar?.scrollTo({ top: 0 })"
+          @after-leave="
+            resetZoomOrigin($event);
+            setScrollbar?.scrollTo({ top: 0 });
+          "
+          @enter="captureZoomOrigin"
+          @before-leave="captureZoomOrigin"
+          @after-enter="resetZoomOrigin"
         >
           <!-- 常规 -->
           <UniversalSetting
@@ -127,6 +133,7 @@
 </template>
 
 <script setup lang="ts">
+import { captureZoomOrigin, resetZoomOrigin } from "@/composables/useZoomTransitionOrigin";
 import type { MenuOption, NScrollbar, SelectOption } from "naive-ui";
 import { APP_AUTHOR, APP_NAME } from "@shared";
 import { SettingItem, SettingGroup } from "@/types/settings";

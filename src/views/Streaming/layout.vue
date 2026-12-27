@@ -101,7 +101,14 @@
     </n-flex>
     <!-- 路由 -->
     <RouterView v-if="!showEmptyState" v-slot="{ Component }">
-      <Transition :name="`router-${settingStore.routeAnimation}`" mode="out-in">
+      <Transition
+        :name="`router-${settingStore.routeAnimation}`"
+        mode="out-in"
+        @enter="captureZoomOrigin"
+        @before-leave="captureZoomOrigin"
+        @after-enter="resetZoomOrigin"
+        @after-leave="resetZoomOrigin"
+      >
         <KeepAlive v-if="settingStore.useKeepAlive">
           <component :is="Component" :data="listData" :loading="loading" class="router-view" />
         </KeepAlive>
@@ -125,6 +132,7 @@
 </template>
 
 <script setup lang="ts">
+import { captureZoomOrigin, resetZoomOrigin } from "@/composables/useZoomTransitionOrigin";
 import type { StreamingServerConfig } from "@/types/streaming";
 import type { SongType } from "@/types/main";
 import type { DropdownOption } from "naive-ui";
