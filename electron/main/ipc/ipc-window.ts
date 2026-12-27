@@ -22,6 +22,43 @@ let isProtocolProcessed = false;
 const initWindowsIpc = (): void => {
   // store
   const store = useStore();
+  let mainWindowRevealed = false;
+
+  // 主题解析完成后先用正确底色显示主窗口，内容随后淡入
+  const revealMainWindow = (mainWin: BrowserWindow | null) => {
+    if (!mainWin || mainWin.isDestroyed()) return;
+    splashWindow.destroy();
+    if (!mainWindowRevealed) {
+      const { maximized, zoomFactor } = store.get("window");
+      if (maximized) mainWin.maximize();
+      if (zoomFactor) mainWin.webContents.setZoomFactor(zoomFactor);
+      mainWindowRevealed = true;
+    }
+    mainWin.show();
+    mainWin.focus();
+    if (!isFirstLaunch) {
+      // 解决窗口不立即显示
+      mainWin.setAlwaysOnTop(true);
+      // 100ms 后取消置顶
+      const timer = setTimeout(() => {
+        if (mainWin && !mainWin.isDestroyed()) {
+          mainWin.setAlwaysOnTop(false);
+          mainWin.focus();
+          clearTimeout(timer);
+        }
+      }, 100);
+      isFirstLaunch = true;
+    }
+  };
+
+  ipcMain.on("main-window:background", (event, color: unknown) => {
+    const mainWin = mainWindow.getWin();
+    if (!mainWin || event.sender.id !== mainWin.webContents.id) return;
+    if (typeof color === "string" && /^#[0-9a-f]{6}$/i.test(color)) {
+      mainWin.setBackgroundColor(color);
+    }
+    if (!mainWindowRevealed) revealMainWindow(mainWin);
+  });
 
   // 当前窗口状态
   ipcMain.on("win-state", (event) => {
@@ -33,27 +70,8 @@ const initWindowsIpc = (): void => {
   // 加载完成
   ipcMain.on("win-loaded", () => {
     const mainWin = mainWindow.getWin();
-    splashWindow.destroy();
-    const { maximized, zoomFactor } = store.get("window");
-    if (maximized) mainWin?.maximize();
     if (!mainWin) return;
-    // 应用缩放
-    if (zoomFactor) mainWin.webContents.setZoomFactor(zoomFactor);
-    mainWin?.show();
-    mainWin?.focus();
-    if (!isFirstLaunch) {
-      // 解决窗口不立即显示
-      mainWin?.setAlwaysOnTop(true);
-      // 100ms 后取消置顶
-      const timer = setTimeout(() => {
-        if (mainWin && !mainWin.isDestroyed()) {
-          mainWin.setAlwaysOnTop(false);
-          mainWin.focus();
-          clearTimeout(timer);
-        }
-      }, 100);
-      isFirstLaunch = true;
-    }
+    revealMainWindow(mainWin);
     // 初始化缩略图工具栏
     if (mainWin) {
       initThumbar(mainWin);
@@ -63,6 +81,7 @@ const initWindowsIpc = (): void => {
         isProtocolProcessed = true;
       }
     }
+    mainWin.webContents.send("main-window:content-ready");
   });
 
   // 设置缩放系数

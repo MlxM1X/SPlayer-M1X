@@ -132,6 +132,17 @@ audio {
   height: 100%;
   display: flex;
   flex-direction: column;
+  transition: opacity 0.25s ease;
+}
+
+html.window-booting #app {
+  opacity: 0;
+  pointer-events: none;
+}
+
+html.window-booting,
+html.window-booting body {
+  background-color: transparent !important;
 }
 
 // text-hidden

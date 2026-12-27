@@ -130,6 +130,7 @@ class MainWindow {
       minHeight: 600,
       minWidth: 800,
       show: false,
+      backgroundColor: "#101014",
     });
     if (!this.win) return null;
     // 加载地址

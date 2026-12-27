@@ -56,6 +56,15 @@ const toRGBA = (rgb: string, alpha: number) => `rgba(${rgb}, ${alpha})`;
 // 主题缓存键
 let lastThemeCacheKey: string | null = null;
 
+// 尽早把解析出的主题背景同步给主窗口，避免先显示错误的默认底色
+const syncMainWindowBackground = () => {
+  if (!window.electron) return;
+  const background = document.body.style.getPropertyValue("--background-hex").trim();
+  if (/^#[0-9a-f]{6}$/i.test(background)) {
+    window.electron.ipcRenderer.send("main-window:background", background);
+  }
+};
+
 // 应用界面明暗模式（Windows 标题栏始终固定深色）
 const theme = computed(() => {
   if (statusStore.isCustomBackground) return darkTheme;
@@ -107,6 +116,7 @@ const changeGlobalTheme = () => {
       themeOverrides.value = {};
       return;
     }
+    syncMainWindowBackground();
     // 构造主题缓存 Key
     const themeModeLabel = theme.value ? "dark" : "light";
     const themeCacheKey = `${themeModeLabel}|${settingStore.themeGlobalColor ? 1 : 0}|${settingStore.globalFont}|${colorSchemes.primary}|${colorSchemes.background}|${colorSchemes["surface-container"]}|${colorSchemes["theme-accent"]}`;

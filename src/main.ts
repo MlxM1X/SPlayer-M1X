@@ -107,6 +107,14 @@ const isMainWindow =
   !location.hash.includes("settings-window") &&
   !isPopupWindow;
 
+// 主窗口先显示纯主题底色，收到主进程就绪回执后再淡入界面
+if (isMainWindow && isElectron) {
+  document.documentElement.classList.add("window-booting");
+  window.electron.ipcRenderer.on("main-window:content-ready", () => {
+    document.documentElement.classList.remove("window-booting");
+  });
+}
+
 // 阻塞窗口打开期间模糊并禁止主窗口操作
 if (isMainWindow && isElectron) {
   window.electron.ipcRenderer.on("main-window:blocked", (_event, blocked: boolean) => {
