@@ -107,13 +107,26 @@ const isMainWindow =
   !location.hash.includes("settings-window") &&
   !isPopupWindow;
 
-// 主窗口先显示纯主题底色，界面挂载完成后淡入
+// 主窗口先显示主题底色，界面在遮罩下完成后淡出遮罩
 if (isMainWindow && isElectron) {
+  const bootCover = document.createElement("div");
+  bootCover.className = "window-boot-cover";
+  bootCover.setAttribute("aria-hidden", "true");
+  document.body.appendChild(bootCover);
   document.documentElement.classList.add("window-booting");
   window.electron.ipcRenderer.on("main-window:content-ready", () => {
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
         document.documentElement.classList.remove("window-booting");
+        bootCover.addEventListener(
+          "transitionend",
+          (event) => {
+            if (event.target === bootCover && event.propertyName === "opacity") {
+              bootCover.remove();
+            }
+          },
+          { once: true },
+        );
       });
     });
   });

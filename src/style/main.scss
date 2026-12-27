@@ -132,18 +132,26 @@ audio {
   height: 100%;
   display: flex;
   flex-direction: column;
-  transition: opacity 0.25s ease;
 }
 
-html.window-booting #app {
+.window-boot-cover {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  visibility: hidden;
   opacity: 0;
   pointer-events: none;
+  background-color: rgb(var(--background));
+  transition:
+    opacity 0.25s ease,
+    visibility 0s linear 0.25s;
   will-change: opacity;
 }
 
-html.window-booting,
-html.window-booting body {
-  background-color: transparent !important;
+html.window-booting .window-boot-cover {
+  visibility: visible;
+  opacity: 1;
+  transition: none;
 }
 
 // text-hidden
