@@ -20,7 +20,7 @@
         </template>
         <div ref="qualityTagRef">
           <n-tag
-            class="quality-tag hidden"
+            class="quality-tag hidden tag-button"
             type="primary"
             size="small"
             @click.stop="handleQualityClick"

@@ -4,6 +4,7 @@
     <n-flex align="center" justify="space-between" :size="8">
       <n-flex wrap :size="8" class="eq-presets">
         <n-tag
+          class="tag-button"
           v-for="(preset, key) in presetList"
           :key="key"
           :type="currentPreset === key ? 'primary' : 'default'"

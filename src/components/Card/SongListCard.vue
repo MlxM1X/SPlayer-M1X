@@ -1,6 +1,9 @@
 <!-- 歌曲列表卡片 -->
 <template>
-  <n-card :style="{ height: `${height}px` || 'auto' }" :class="['song-data-card', size]">
+  <n-card
+    :style="{ height: `${height}px` || 'auto' }"
+    :class="['song-data-card', 'song-list-card', size]"
+  >
     <n-flex v-if="size === 'normal'" align="center" justify="space-between" class="title">
       <n-text class="name">{{ title }}</n-text>
       <n-text v-if="description" depth="3" class="desc">{{ description }}</n-text>

@@ -53,6 +53,7 @@
         <n-flex align="center" class="cat-header">
           <n-text>歌单分类</n-text>
           <n-tag
+            class="tag-button"
             :type="catName == '全部歌单' ? 'primary' : 'default'"
             :bordered="false"
             round

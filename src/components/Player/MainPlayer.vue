@@ -57,6 +57,7 @@
             />
             <!-- 倍速 -->
             <n-tag
+              class="tag-button"
               v-if="statusStore.playRate !== 1"
               type="primary"
               size="small"
@@ -226,6 +227,7 @@
             </div>
             <!-- 定时关闭 -->
             <n-tag
+              class="tag-button"
               v-if="statusStore.autoClose.enable"
               size="small"
               type="primary"

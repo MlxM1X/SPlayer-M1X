@@ -4,6 +4,7 @@
       <!-- 字母分类 -->
       <n-flex class="initial">
         <n-tag
+          class="tag-button"
           v-for="(item, index) in artistInitials"
           :key="index"
           :type="item.key === artistInitialChoose ? 'primary' : 'default'"
@@ -17,6 +18,7 @@
       <!-- 地区分类 -->
       <n-flex class="category">
         <n-tag
+          class="tag-button"
           v-for="(item, index) in artistTypeNames"
           :key="item"
           :type="index === artistTypeNamesChoose ? 'primary' : 'default'"

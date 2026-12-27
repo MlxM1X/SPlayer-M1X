@@ -273,6 +273,63 @@ html body .n-switch {
     background-image: linear-gradient(var(--ui-hover-card), var(--ui-hover-card)) !important;
   }
 
+  // 背景图模式下的卡片底色由全局 !important 接管，悬停时恢复高亮
+  :root.image body .n-card.song-list-card:hover,
+  :root.image body .n-card.personal-fm:hover,
+  :root.image body .n-card.n-card--hoverable:hover {
+    background-color: var(--ui-hover-card) !important;
+  }
+
+  // 歌手卡片：封面光效和图标跟随容器悬停，移入立即显示、移出淡出
+  html body .artist-item .cover-img,
+  html body .artist-item .cover-img *,
+  html body .artist-item .cover-shadow,
+  html body .artist-item .cover-shadow *,
+  html body .artist-item .cover .n-icon {
+    transition-duration: var(--ui-hover-duration) !important;
+    transition-delay: 0s !important;
+  }
+
+  html body .artist-item .cover-img {
+    transition-property: filter, transform, box-shadow !important;
+  }
+
+  html body .artist-item:hover .cover-img,
+  html body .artist-item:hover .cover-img *,
+  html body .artist-item:hover .cover-shadow,
+  html body .artist-item:hover .cover-shadow *,
+  html body .artist-item:hover .cover .n-icon {
+    transition-duration: var(--ui-hover-enter-duration) !important;
+    transition-delay: 0s !important;
+  }
+
+  // 所有选项卡悬停时显示背景高亮
+  html body .n-tabs-tab:not(.n-tabs-tab--active):not(.n-tabs-tab--disabled):hover {
+    background-color: var(--ui-hover-filled) !important;
+  }
+
+  // 可点击标签（地区、分类、排序等筛选项）叠加大面积柔和高亮
+  html body .n-tag.tag-button:not(.n-tag--disabled) {
+    position: relative;
+    isolation: isolate;
+  }
+
+  html body .n-tag.tag-button:not(.n-tag--disabled)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background-color: var(--ui-hover-filled);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--ui-hover-duration) ease;
+  }
+
+  html body .n-tag.tag-button:not(.n-tag--disabled):hover::after {
+    opacity: 1;
+  }
+
   // 实际按钮盒和悬停底色同步放大，叉号仅由 --n-close-icon-size 控制，大小保持不变
   html body .n-base-close {
     width: calc(var(--n-close-size) * var(--ui-close-hit-scale)) !important;

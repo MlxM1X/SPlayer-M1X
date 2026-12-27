@@ -3,6 +3,7 @@
     <!-- 分类 -->
     <n-flex class="type">
       <n-tag
+        class="tag-button"
         v-for="(item, index) in plTypeName"
         :key="index"
         :bordered="index === plTypeChoose"

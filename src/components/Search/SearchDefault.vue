@@ -11,6 +11,7 @@
           </div>
           <n-flex class="history-list">
             <n-tag
+              class="tag-button"
               v-for="(item, index) in dataStore.searchHistory"
               :key="index"
               :bordered="false"

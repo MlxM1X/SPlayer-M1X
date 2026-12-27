@@ -17,6 +17,7 @@
     <!-- 时间选择 -->
     <n-flex size="large" align="center" justify="center">
       <n-tag
+        class="tag-button"
         v-for="(item, index) in [10, 20, 30, 45, 60, 90, 120]"
         :bordered="false"
         :key="index"

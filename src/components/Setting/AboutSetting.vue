@@ -18,7 +18,7 @@
           <SvgIcon name="SPlayer" size="26" />
           <n-text class="logo-name">SPlayer</n-text>
           <n-tag v-if="statusStore.isDeveloperMode" size="small" type="warning" round> DEV </n-tag>
-          <n-tag size="small" type="primary" round @click="openDeveloperMode">
+          <n-tag class="tag-button" size="small" type="primary" round @click="openDeveloperMode">
             {{ packageJson.version }}
           </n-tag>
         </n-flex>

@@ -3,6 +3,7 @@
     <n-flex class="menu" justify="space-between">
       <n-flex class="type">
         <n-tag
+          class="tag-button"
           v-for="(item, index) in newTypeNames"
           :key="index"
           :type="index === newTypeChoose ? 'primary' : 'default'"
@@ -15,6 +16,7 @@
       </n-flex>
       <n-flex class="area">
         <n-tag
+          class="tag-button"
           v-for="(item, index) in newAreaNames"
           :key="index"
           :type="index === newAreaChoose ? 'primary' : 'default'"

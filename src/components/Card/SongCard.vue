@@ -86,7 +86,7 @@
             <n-tag
               v-if="song?.mv"
               :bordered="false"
-              class="mv"
+              class="mv tag-button"
               type="warning"
               round
               @click.stop="
