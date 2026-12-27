@@ -50,7 +50,7 @@ export const UI_TUNING = {
     maxWidth: 1024,
     widthMargin: 40,
     defaultHeight: 590,
-    minWidth: 720,
+    minWidth: 520,
     minHeight: 590,
   },
   /** 设置窗口的背景预模糊缓存：低分辨率生成一次，之后直接显示缓存位图 */

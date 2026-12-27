@@ -400,7 +400,7 @@ const activeActions = computed(() => {
     min-width: auto;
   }
 
-  @media (max-width: 768px) {
+  @media (max-width: 767.98px) {
     width: 140px;
     min-width: 140px;
   }

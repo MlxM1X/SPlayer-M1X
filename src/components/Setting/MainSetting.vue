@@ -200,13 +200,11 @@ const { isSmallScreen } = useMobile();
 const setScrollbar = ref<InstanceType<typeof NScrollbar> | null>(null);
 
 // 移动端菜单显示状态
-const showLeftMenu = ref(true);
+const showLeftMenu = ref(!isSmallScreen.value);
 
-// 监听屏幕大小变化，非小屏时自动显示侧边栏
+// 窄屏默认收起侧栏，恢复宽屏时重新显示
 watch(isSmallScreen, (small) => {
-  if (!small) {
-    showLeftMenu.value = true;
-  }
+  showLeftMenu.value = !small;
 });
 
 // 菜单数据
@@ -437,7 +435,7 @@ onMounted(() => {
       display: none !important;
     }
   }
-  @media (max-width: 768px) {
+  @media (max-width: 767.98px) {
     .mobile-overlay {
       display: block;
       position: absolute;
@@ -559,7 +557,7 @@ onMounted(() => {
         }
       }
     }
-    @media (max-width: 768px) {
+    @media (max-width: 767.98px) {
       .set-content {
         padding: 0 16px;
         .n-scrollbar-content {
@@ -568,7 +566,7 @@ onMounted(() => {
       }
       .set-item {
         .set {
-          @media (max-width: 768px) {
+          @media (max-width: 767.98px) {
             width: 140px;
             min-width: 140px;
           }

@@ -78,13 +78,13 @@ const getThemeMainColor = () => {
     if (isSolid) return setColorSchemes(MONOTONOUS_THEME, themeType);
     const color = useCustomColor ? customColor : themeColor;
     // 强制使用 dark 模式生成
-    if (color) return setColorSchemes(color, "dark");
+    if (color) return setColorSchemes(color, "dark", true);
   }
   // 封面模式
   if (settingStore.themeFollowCover && statusStore.songCoverTheme) {
     const coverColor = statusStore.songCoverTheme;
     if (!coverColor) return {};
-    return setColorSchemes(coverColor, themeType);
+    return setColorSchemes(coverColor, themeType, true);
   } else if (settingStore.themeColorType === "solid") {
     // 纯色预设
     return setColorSchemes(MONOTONOUS_THEME, themeType);

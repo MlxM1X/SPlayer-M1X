@@ -39,6 +39,15 @@ const getAccentColor = (argb: number) => {
   return { r, g, b };
 };
 
+// 动态取色可能接近白色，限制开关填充色的最高明度，拉开与白色圆钮的差距
+const MAX_SWITCH_ACCENT_TONE = 68;
+const clampSwitchAccent = (color: { r: number; g: number; b: number }) => {
+  const argb = (0xff000000 | (color.r << 16) | (color.g << 8) | color.b) >>> 0;
+  const hct = Hct.fromInt(argb);
+  if (hct.tone <= MAX_SWITCH_ACCENT_TONE) return color;
+  return getAccentColor(Hct.from(hct.hue, hct.chroma, MAX_SWITCH_ACCENT_TONE).toInt());
+};
+
 /**
  * 生成主题配色方案
  * @param theme Material Theme 对象
@@ -94,6 +103,8 @@ export const setColorSchemes = (
   color: string | CoverColors,
   // 明暗模式
   mode: "dark" | "light",
+  // 动态取色是否为滑动开关钳制强调色明度
+  clampAccent = false,
 ): { [key: string]: string } => {
   const settingStore = useSettingStore();
   const colorData =
@@ -102,13 +113,18 @@ export const setColorSchemes = (
   // 指定模式颜色数据
   const colorModeData = colorData[mode];
   const modifiedColorModeData: { [key: string]: string } = {};
-  // 主题配置色块的原始颜色，用作实心控件强调色
-  const accentColor =
+  // 主题配置色块的原始颜色，动态取色时限制开关填充色明度
+  const accentSource =
     typeof color === "string"
       ? getAccentColor(argbFromHex(color))
       : colorModeData && "theme-accent" in colorModeData
         ? colorModeData["theme-accent"]
         : colorData.main;
+  const accentColor = accentSource
+    ? clampAccent
+      ? clampSwitchAccent(accentSource)
+      : accentSource
+    : undefined;
   // 是否全局应用
   if (!settingStore.themeGlobalColor && colorModeData) {
     // 修改关键颜色
@@ -119,6 +135,7 @@ export const setColorSchemes = (
   }
   // 遍历颜色并修改
   for (const key in colorModeData) {
+    if (key === "theme-accent") continue;
     const color = colorModeData[key];
     if (typeof color === "object" && "r" in color && "g" in color && "b" in color) {
       const hexValue = rgbToHex(color.r, color.g, color.b);
@@ -132,7 +149,7 @@ export const setColorSchemes = (
       console.error(`Invalid color data for key: ${key}`);
     }
   }
-  if (accentColor && !modifiedColorModeData["theme-accent"]) {
+  if (accentColor) {
     const hexValue = rgbToHex(accentColor.r, accentColor.g, accentColor.b);
     modifiedColorModeData["theme-accent-hex"] = hexValue;
     modifiedColorModeData["theme-accent"] = `${accentColor.r}, ${accentColor.g}, ${accentColor.b}`;
