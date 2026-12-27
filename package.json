@@ -4,7 +4,7 @@
   "desktopName": "com.morr1x.splayer-m1x",
   "version": "0.1.2",
   "packageManager": "pnpm@10.28.1",
-  "description": "SPlayer-M1X - 基于 SPlayer 的独立修改版音乐播放器，专注桌面视觉与交互",
+  "description": "SPlayer-M1X",
   "main": "./out/main/index.js",
   "author": {
     "name": "imsyy",
