@@ -1,5 +1,5 @@
 // 悬停视觉的唯一入口：容器只控制自身，内部原子控件各自管理过渡
-$hover-containers: ".n-menu-item-content, .n-tree-node-content, .song-content, .song-item, .song-data-card, .artist-item, .cover-item, .personal-fm";
+$hover-containers: ".n-menu-item-content, .n-tree-node-content, .song-content, .song-item, .song-data-card, .artist-item, .cover-item, .personal-fm, .n-card--hoverable";
 $hover-atoms: ".n-button, .n-base-close, .n-scrollbar-rail__scrollbar, .n-radio, .n-checkbox, .n-tag, .n-tabs-tab, .n-float-button, .n-back-top, .n-pagination-item, .n-rate__item, .n-upload-trigger, .n-collapse-item__header, .n-dropdown-option-body, .n-base-select-option, .n-icon, .title.has-sort, .logo, .user, .btn-icon, .play-icon, .menu-icon, .control-btn, .like, .more, .play-pause, .down, .delete-btn, .color-item, .context-menu-manager, .fullscreen-player-manager, .result-item, .meta-item, .cover-item .ar, .song-content .ar, .album-text, .song-data-card .name, .artist-item .name, .song-item .remove, .search-suggest .direct, .search-suggest .suggest-item";
 
 // 两套配色只在这里按当前主题选择，组件统一消费 --ui-hover-*
@@ -303,9 +303,9 @@ html body .n-switch {
     transition-delay: 0s !important;
   }
 
-  // 所有选项卡悬停时显示背景高亮
+  // 所有选项卡悬停时显示比选中态更克制的背景高亮
   html body .n-tabs-tab:not(.n-tabs-tab--active):not(.n-tabs-tab--disabled):hover {
-    background-color: var(--ui-hover-filled) !important;
+    background-color: var(--ui-hover-ghost) !important;
   }
 
   // 可点击标签（地区、分类、排序等筛选项）叠加大面积柔和高亮
