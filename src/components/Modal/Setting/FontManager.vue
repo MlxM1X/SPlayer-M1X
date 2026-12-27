@@ -1,5 +1,5 @@
 <template>
-  <n-scrollbar style="max-height: 70vh" class="font-manager">
+  <n-scrollbar class="font-manager">
     <div class="set-list">
       <n-h3>通用字体</n-h3>
       <n-card v-if="isElectron" class="set-item">
@@ -460,7 +460,7 @@ onUnmounted(() => {
   .set-item {
     width: 100%;
     border-radius: var(--ui-radius-large);
-    margin-bottom: 12px;
+    margin-bottom: 6px;
     transition: margin 0.3s;
     &:last-child {
       margin-bottom: 0;

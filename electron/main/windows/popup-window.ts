@@ -23,7 +23,7 @@ const POPUP_META: Record<string, PopupMeta> = {
   "playlist-page-manager": { title: "歌单界面配置", width: 520, height: 600 },
   "fullscreen-player-manager": { title: "全屏播放器配置", width: 520, height: 600 },
   "context-menu-manager": { title: "右键菜单配置", width: 520, height: 640 },
-  "font-manager": { title: "字体设置", width: 720, height: 700 },
+  "font-manager": { title: "字体设置", width: 550, height: 660 },
   "custom-code": { title: "自定义代码注入", width: 720, height: 680 },
   "sidebar-hide-manager": { title: "侧边栏显示管理", width: 520, height: 600 },
   "home-page-section-manager": { title: "首页栏目配置", width: 520, height: 600 },

@@ -1,5 +1,5 @@
 <template>
-  <div class="popup-window" :class="popupKey">
+  <div class="popup-window" :class="[popupKey, { 'manager-window': isManagerWindow }]">
     <div v-if="backgroundPreviewUrl" class="popup-background" aria-hidden="true">
       <div
         class="popup-background-image"
@@ -73,6 +73,16 @@ const components: Record<string, Component> = {
 
 const component = computed(() => components[popupKey.value]);
 const payload = ref<Record<string, unknown>>({});
+const MANAGER_POPUP_KEYS = new Set([
+  "font-manager",
+  "custom-code",
+  "fullscreen-player-manager",
+  "context-menu-manager",
+  "sidebar-hide-manager",
+  "cover-manager",
+  "local-music-directory",
+]);
+const isManagerWindow = computed(() => MANAGER_POPUP_KEYS.has(popupKey.value));
 
 const closePopup = () => {
   window.electron?.ipcRenderer.send("popup-window:event", "close");
@@ -151,15 +161,91 @@ onMounted(async () => {
   }
 }
 
-.popup-window.theme-config {
+:root .popup-window .n-card {
+  border: none !important;
+  border-radius: var(--ui-radius-large) !important;
+  background-color: var(--ui-settings-card-bg) !important;
+  box-shadow: none !important;
+}
+
+.popup-window.manager-window {
   padding: 0;
   overflow: hidden;
 
-  .n-card {
-    border: none !important;
-    background-color: var(--ui-hover-card) !important;
-    box-shadow: none !important;
+  > :not(.popup-background) {
+    width: 100%;
+    height: 100%;
+    max-height: none !important;
   }
+
+  > .n-scrollbar {
+    height: 100%;
+    max-height: none !important;
+
+    .n-scrollbar-content {
+      padding: 24px 30px;
+    }
+  }
+}
+
+.popup-window.sidebar-hide-manager .sidebar-hide-manager > .n-scrollbar {
+  height: 100%;
+
+  .n-scrollbar-content {
+    padding: 24px 30px;
+  }
+}
+
+.popup-window.cover-manager .cover-manager {
+  display: flex;
+  flex-direction: column;
+
+  > .n-scrollbar {
+    flex: 1;
+    min-height: 0;
+
+    .n-scrollbar-content {
+      padding: 24px 30px 0;
+    }
+  }
+
+  .list {
+    gap: 6px !important;
+    padding-right: 0 !important;
+  }
+
+  .footer {
+    margin-top: 0;
+    padding: 16px 30px 24px;
+  }
+}
+
+.popup-window.local-music-directory .local-music-directory {
+  display: flex;
+  flex-direction: column;
+
+  > .local-list-tip {
+    margin: 24px 30px 12px;
+  }
+
+  > .n-scrollbar {
+    flex: 1;
+    min-height: 0;
+
+    .n-scrollbar-content {
+      padding: 0 30px;
+    }
+  }
+
+  > .n-flex {
+    margin-top: 0 !important;
+    padding: 16px 30px 24px;
+  }
+}
+
+.popup-window.theme-config {
+  padding: 0;
+  overflow: hidden;
 }
 
 // 账号登录窗口固定620px，压缩上下留白让验证码表单完整显示且不出现滚动条

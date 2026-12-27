@@ -58,9 +58,8 @@ const updateSetting = (key: ContextMenuOptionKey, val: boolean) => {
 
 <style scoped lang="scss">
 .context-menu-manager {
-  max-height: 60vh;
   overflow-y: auto;
-  padding-right: 4px;
+  padding: 24px 30px;
 
   /* 自定义滚动条样式 */
   &::-webkit-scrollbar {
@@ -81,7 +80,7 @@ const updateSetting = (key: ContextMenuOptionKey, val: boolean) => {
 .list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 6px;
   .item {
     border-radius: var(--ui-radius-large);
     .name {
