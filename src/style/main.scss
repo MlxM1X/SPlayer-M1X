@@ -57,6 +57,11 @@ html.window-blocked #app {
       border-color: rgba(var(--primary), 0.1) !important;
       backdrop-filter: blur(20px);
     }
+    // 上下文菜单比普通浮层更实，避免背景图片干扰菜单文字
+    .n-popover-shared:has(.n-dropdown-menu),
+    .n-dropdown-menu {
+      background-color: rgba(var(--background), 0.72) !important;
+    }
     .n-list {
       --n-merged-color-hover: rgba(var(--background), 0.2) !important;
       --n-merged-color: transparent !important;
@@ -130,8 +135,11 @@ audio {
 .n-switch {
   &.n-switch--active {
     .n-switch__rail {
-      background-color: rgba(var(--primary), 0.8);
+      background-color: rgb(var(--theme-accent, var(--primary)));
     }
+  }
+  &:not(.n-switch--active) .n-switch__button {
+    background-color: #bdbdbd !important;
   }
 }
 

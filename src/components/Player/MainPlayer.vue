@@ -475,14 +475,14 @@ const showCreatorTip = () => window.$message.info("暂不支持查看主播主�
     --n-rail-height: var(--ui-slider-rail-base);
     --n-handle-size: var(--ui-slider-handle-base);
     :deep(.n-slider-rail__fill) {
-      background-color: var(--primary-hex);
+      background-color: var(--ui-accent);
       border-radius: 0 !important;
       transition:
         width 0.3s,
         background-color var(--ui-hover-duration) ease !important;
     }
     :deep(.n-slider-handle) {
-      background-color: var(--primary-hex);
+      background-color: var(--ui-accent);
       transition:
         opacity var(--ui-hover-duration) ease,
         transform var(--ui-hover-duration) ease,
@@ -496,9 +496,8 @@ const showCreatorTip = () => window.$message.info("暂不支持查看主播主�
     &.drag {
       height: calc(16px * var(--ui-scale) + var(--ui-slider-hover-expand));
       top: calc(-8px * var(--ui-scale) - var(--ui-slider-hover-expand) / 2);
-      :deep(.n-slider-rail__fill),
-      :deep(.n-slider-handle) {
-        background-color: var(--ui-slider-hover-color) !important;
+      :deep(.n-slider-rail__fill) {
+        background-color: var(--ui-accent-hover) !important;
       }
     }
   }

@@ -23,6 +23,10 @@ body {
   // 桌面歌词/媒体浮层永远是暗色背景，不跟随浅色主题
   --ui-hover-media-overlay: var(--ui-color-dark-overlay-media-hover);
   --ui-settings-card-bg: var(--ui-color-dark-surface-hover);
+  --ui-accent: rgb(var(--theme-accent, var(--primary)));
+  --ui-accent-hover: color-mix(in srgb, var(--ui-accent) 82%, white);
+  --ui-accent-rail: color-mix(in srgb, var(--ui-accent) 24%, transparent);
+  --ui-accent-rail-hover: color-mix(in srgb, var(--ui-accent) 46%, transparent);
 }
 
 html[data-theme="light"] body {
@@ -66,6 +70,7 @@ html[data-theme="light"] body {
   --ui-hover-playing-card: rgba(var(--main-cover-color), 0.187);
   --ui-hover-cover-playing: rgba(var(--main-cover-color), 0.187);
   --ui-hover-media-overlay: rgba(255, 255, 255, 0.3);
+  --ui-accent: rgb(var(--main-cover-color));
 }
 
 // 全屏播放队列滚动条固定使用深色方案的封面主色
@@ -187,6 +192,20 @@ html body .n-switch {
     transition-delay: 0s !important;
   }
 
+  // 进度条轨道悬停提亮，圆形进度同步提亮轨道
+  html body .n-progress:hover .n-progress-graph-line-rail {
+    background-color: var(--ui-accent-rail-hover) !important;
+  }
+
+  html body .n-progress:hover .n-progress-graph-circle-rail {
+    stroke: var(--ui-accent-rail-hover) !important;
+  }
+
+  // 滑块圆圈悬停变为纯白
+  html body .n-slider .n-slider-handle:hover {
+    background-color: #fff !important;
+  }
+
   // 全屏播放器的上滑/流动入场动画保持原速
   html body .up-enter-active,
   html body .up-leave-active,
@@ -231,10 +250,23 @@ html body .n-switch {
     background-color: var(--ui-hover-accent) !important;
   }
 
-  // 浅色开关悬停时提亮轨道并加一圈柔和高亮
+  // 浅色开关悬停时只提亮轨道并加柔和高亮，关闭态圆圈保持压暗
   html body .n-switch:not(.n-switch--disabled):hover .n-switch__rail {
-    filter: brightness(1.28);
     box-shadow: 0 0 0 3px var(--ui-hover-ghost);
+  }
+
+  html[data-theme="light"]
+    body
+    .n-switch.n-switch--active:not(.n-switch--disabled):hover
+    .n-switch__rail {
+    background-color: var(--ui-accent-hover) !important;
+  }
+
+  html[data-theme="light"]
+    body
+    .n-switch:not(.n-switch--active):not(.n-switch--disabled):hover
+    .n-switch__rail {
+    background-color: color-mix(in srgb, var(--n-rail-color) 76%, white) !important;
   }
 
   // 深色开关的白色外描边：移入即时出现，移出按通用悬停时长淡出

@@ -245,7 +245,7 @@ const handleRemoveDownload = (id: number) => {
           padding-left: 12px;
 
           .downloading-progress {
-            --n-fill-color: rgb(var(--primary));
+            --n-fill-color: var(--ui-accent);
           }
         }
 

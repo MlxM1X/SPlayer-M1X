@@ -47,6 +47,7 @@ const getAccentColor = (argb: number) => {
 const getThemeSchema = (theme: Theme, variant: keyof Theme["palettes"] = "secondary") => {
   const { hue, chroma } = theme.palettes[variant];
   const getColor = (tone: number) => getAccentColor(Hct.from(hue, chroma, tone).toInt());
+  const accent = getAccentColor(theme.source);
 
   return {
     main: getColor(90),
@@ -54,11 +55,13 @@ const getThemeSchema = (theme: Theme, variant: keyof Theme["palettes"] = "second
       primary: getColor(10),
       background: getColor(94),
       "surface-container": getColor(90),
+      "theme-accent": accent,
     },
     dark: {
       primary: getColor(90),
       background: getColor(20),
       "surface-container": getColor(16),
+      "theme-accent": accent,
     },
   };
 };
@@ -99,6 +102,13 @@ export const setColorSchemes = (
   // 指定模式颜色数据
   const colorModeData = colorData[mode];
   const modifiedColorModeData: { [key: string]: string } = {};
+  // 主题配置色块的原始颜色，用作实心控件强调色
+  const accentColor =
+    typeof color === "string"
+      ? getAccentColor(argbFromHex(color))
+      : colorModeData && "theme-accent" in colorModeData
+        ? colorModeData["theme-accent"]
+        : colorData.main;
   // 是否全局应用
   if (!settingStore.themeGlobalColor && colorModeData) {
     // 修改关键颜色
@@ -121,6 +131,13 @@ export const setColorSchemes = (
     } else {
       console.error(`Invalid color data for key: ${key}`);
     }
+  }
+  if (accentColor && !modifiedColorModeData["theme-accent"]) {
+    const hexValue = rgbToHex(accentColor.r, accentColor.g, accentColor.b);
+    modifiedColorModeData["theme-accent-hex"] = hexValue;
+    modifiedColorModeData["theme-accent"] = `${accentColor.r}, ${accentColor.g}, ${accentColor.b}`;
+    setGlobalColor("--theme-accent", `${accentColor.r}, ${accentColor.g}, ${accentColor.b}`);
+    setGlobalColor("--theme-accent-hex", hexValue);
   }
   return modifiedColorModeData;
 };
