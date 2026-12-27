@@ -488,10 +488,10 @@ onBeforeUnmount(() => {
   --n-border-radius: 0px;
   border-radius: 0 !important;
   &.slide-in-from-right-transition-enter-active {
-    transition: transform 0.3s cubic-bezier(0.1, 0.9, 0.2, 1) !important;
+    transition: transform 0.5s cubic-bezier(0.1, 0.9, 0.2, 1) !important;
   }
   &.slide-in-from-right-transition-leave-active {
-    transition: transform 0.3s cubic-bezier(0.1, 0.9, 0.2, 1) !important;
+    transition: transform 0.5s cubic-bezier(0.1, 0.9, 0.2, 1) !important;
   }
   .n-drawer-header {
     height: 70px;
