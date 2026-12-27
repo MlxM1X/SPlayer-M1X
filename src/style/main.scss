@@ -143,7 +143,7 @@ audio {
   pointer-events: none;
   background-color: rgb(var(--background));
   transition:
-    opacity 0.5s ease,
+    opacity 0.5s ease-in-out,
     visibility 0s linear 0.5s;
   will-change: opacity;
 }

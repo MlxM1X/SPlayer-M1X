@@ -123,16 +123,24 @@ if (isMainWindow && isElectron) {
     revealing = true;
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
+        let cleanupTimer: number | null = null;
+        const removeBootCover = () => {
+          if (cleanupTimer !== null) {
+            window.clearTimeout(cleanupTimer);
+            cleanupTimer = null;
+          }
+          bootCover.removeEventListener("transitionend", handleTransitionEnd);
+          bootCover.remove();
+        };
+        const handleTransitionEnd = (event: TransitionEvent) => {
+          if (event.target === bootCover && event.propertyName === "opacity") {
+            removeBootCover();
+          }
+        };
         document.documentElement.classList.remove("window-booting");
-        bootCover.addEventListener(
-          "transitionend",
-          (event) => {
-            if (event.target === bootCover && event.propertyName === "opacity") {
-              bootCover.remove();
-            }
-          },
-          { once: true },
-        );
+        bootCover.addEventListener("transitionend", handleTransitionEnd);
+        // 兜底清理，避免系统禁用了过渡动画时遮罩节点残留
+        cleanupTimer = window.setTimeout(removeBootCover, 600);
       });
     });
   };
