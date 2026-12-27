@@ -85,10 +85,14 @@ export interface StoreType {
  * 使用 Store
  * @returns Store<StoreType>
  */
+let storeInstance: Store<StoreType> | null = null;
+
 export const useStore = () => {
+  // 主进程单例复用，避免高频调用重复读盘和解析配置
+  if (storeInstance) return storeInstance;
   // 获取主屏幕
   const screenData = screen.getPrimaryDisplay();
-  return new Store<StoreType>({
+  storeInstance = new Store<StoreType>({
     defaults: {
       window: {
         width: 1280,
@@ -124,4 +128,5 @@ export const useStore = () => {
       enableDownloadHttp2: true,
     },
   });
+  return storeInstance;
 };

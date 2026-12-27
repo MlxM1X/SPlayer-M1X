@@ -1,4 +1,5 @@
-import { spawn, ChildProcess, execSync } from "child_process";
+import { spawn, ChildProcess, execFile } from "child_process";
+import { promisify } from "util";
 import { app } from "electron";
 import { connect } from "net";
 import { join } from "path";
@@ -6,6 +7,8 @@ import { existsSync, unlinkSync } from "fs";
 import { fileURLToPath } from "url";
 import { processLog } from "../logger";
 import mainWindow from "../windows/main-window";
+
+const execFileAsync = promisify(execFile);
 
 export class MpvService {
   private static instance: MpvService;
@@ -319,9 +322,10 @@ export class MpvService {
    * 获取可用的音频设备列表
    * @returns 音频设备列表，包含 id 和 description
    */
-  public getAudioDevices(): Array<{ id: string; description: string }> {
+  public async getAudioDevices(): Promise<Array<{ id: string; description: string }>> {
     try {
-      const output = execSync("mpv --audio-device=help", { encoding: "utf-8" });
+      const { stdout } = await execFileAsync("mpv", ["--audio-device=help"], { encoding: "utf-8" });
+      const output = stdout.toString();
       const lines = output.split("\n");
       const devices: Array<{ id: string; description: string }> = [];
 

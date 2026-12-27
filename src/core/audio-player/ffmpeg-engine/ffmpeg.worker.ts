@@ -130,15 +130,6 @@ class DecoderSession {
     }
     keysList.delete();
 
-    let coverUrl: string | undefined;
-    if (props.coverArt.size() > 0) {
-      const cover = new Uint8Array(props.coverArt.size());
-      for (let i = 0; i < props.coverArt.size(); i++) {
-        cover[i] = props.coverArt.get(i);
-      }
-      coverUrl = URL.createObjectURL(new Blob([cover]));
-    }
-
     this.post({
       type: "METADATA",
       id: this.req.id,
@@ -147,7 +138,6 @@ class DecoderSession {
       duration: props.duration,
       metadata: metadataObj,
       encoding: props.encoding,
-      coverUrl,
       bitsPerSample: props.bitsPerSample,
     });
 

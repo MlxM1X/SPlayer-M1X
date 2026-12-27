@@ -28,6 +28,7 @@ let likeSong: boolean = false;
 let desktopLyricShow: boolean = false;
 let desktopLyricLock: boolean = false;
 let taskbarLyricShow: boolean = false;
+const menuIconCache = new Map<string, NativeImage>();
 
 export interface MainTray {
   setTitle(title: string): void;
@@ -84,17 +85,24 @@ const getTrayIcon = (): NativeImage | null => {
 const getMenuIcon = (iconName: string): NativeImage | undefined => {
   const isDark = nativeTheme.shouldUseDarkColors;
   const suffix = isDark ? "dark" : "light";
+  const cacheKey = `${iconName}-${suffix}`;
+  const cached = menuIconCache.get(cacheKey);
+  if (cached) return cached;
   const iconPath = join(__dirname, `../../public/icons/tray/${iconName}-${suffix}.png`);
   try {
     const image = nativeImage.createFromPath(iconPath);
-    return image.resize({ width: 16, height: 16 });
+    const resized = image.resize({ width: 16, height: 16 });
+    menuIconCache.set(cacheKey, resized);
+    return resized;
   } catch (error) {
     trayLog.warn(`无法加载菜单图标: ${iconPath}`, error);
     // 后备方案：尝试加载默认图标
     const defaultPath = join(__dirname, `../../public/icons/tray/${iconName}-dark.png`);
     try {
       const image = nativeImage.createFromPath(defaultPath);
-      return image.resize({ width: 16, height: 16 });
+      const resized = image.resize({ width: 16, height: 16 });
+      menuIconCache.set(cacheKey, resized);
+      return resized;
     } catch (fallbackError) {
       trayLog.error(`无法加载菜单图标后备方案: ${defaultPath}`, fallbackError);
       return undefined;

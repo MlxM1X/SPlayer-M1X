@@ -90,6 +90,7 @@
             v-if="settingStore.showSpectrums"
             :color="statusStore.mainColor ? `rgb(${statusStore.mainColor})` : 'rgb(239 239 239)'"
             :show="!statusStore.playerMetaShow"
+            :active="statusStore.showFullPlayer"
             :height="60"
           />
         </template>

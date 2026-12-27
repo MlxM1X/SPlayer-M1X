@@ -1,5 +1,5 @@
 import { createHash } from "crypto";
-import { readFile } from "fs/promises";
+import { createReadStream } from "fs";
 
 /**
  * 生成文件唯一ID
@@ -22,9 +22,11 @@ export const getFileID = (filePath: string): number => {
  * @returns MD5值
  */
 export const getFileMD5 = async (path: string): Promise<string> => {
-  const data = await readFile(path);
   const hash = createHash("md5");
-  hash.update(data);
+  // 流式读取，避免大音频文件一次性占用整块内存
+  for await (const chunk of createReadStream(path)) {
+    hash.update(chunk);
+  }
   return hash.digest("hex");
 };
 

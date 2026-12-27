@@ -9,6 +9,7 @@ import { usePlayerController } from "@/core/player/PlayerController";
 
 const props = defineProps<{
   show: boolean;
+  active?: boolean;
   height?: number;
   radius?: number;
   color?: string;
@@ -19,6 +20,8 @@ const player = usePlayerController();
 // canvas
 const canvasRef = ref<HTMLCanvasElement | null>(null);
 const isKeepDrawing = ref<boolean>(true);
+const isPageVisible = ref(document.visibilityState === "visible");
+const shouldDraw = computed(() => props.active !== false && props.show && isPageVisible.value);
 
 /**
  * 绘制音乐频谱图
@@ -27,13 +30,14 @@ const drawSpectrum = () => {
   const spectrumData = player.getSpectrumData();
 
   if (!spectrumData) return;
-  // 转换为普通数组并处理
-  const data = Array.from(spectrumData).slice(10);
+  // 直接使用只读子视图，避免每帧复制整段频谱数据
+  const data = spectrumData.subarray(10);
   if (!isKeepDrawing.value || !canvasRef.value) return;
-  // 设置画布宽度，最大为 1600
-  canvasRef.value.width = document.body.clientWidth >= 1600 ? 1600 : document.body.clientWidth;
-  // 设置画布高度
-  canvasRef.value.height = props.height || 80;
+  // 仅在尺寸变化时重设画布，避免每帧清空并重建 backing store
+  const nextWidth = document.body.clientWidth >= 1600 ? 1600 : document.body.clientWidth;
+  const nextHeight = props.height || 80;
+  if (canvasRef.value.width !== nextWidth) canvasRef.value.width = nextWidth;
+  if (canvasRef.value.height !== nextHeight) canvasRef.value.height = nextHeight;
   // 获取2D上下文
   const ctx: CanvasRenderingContext2D | null = canvasRef.value.getContext("2d");
   // 画布宽高
@@ -106,13 +110,34 @@ const { pause: pauseDraw, resume: resumeDraw } = useRafFn(
   { immediate: false },
 );
 
+let isDrawing = false;
+const syncDrawing = () => {
+  if (shouldDraw.value) {
+    if (isDrawing) return;
+    isDrawing = true;
+    resumeDraw();
+    return;
+  }
+  if (!isDrawing) return;
+  isDrawing = false;
+  pauseDraw();
+};
+
+watch(shouldDraw, syncDrawing);
+
+const handleVisibilityChange = () => {
+  isPageVisible.value = document.visibilityState === "visible";
+};
+
 onMounted(() => {
   isKeepDrawing.value = true;
-  resumeDraw();
+  document.addEventListener("visibilitychange", handleVisibilityChange);
+  syncDrawing();
 });
 
 onBeforeUnmount(() => {
   isKeepDrawing.value = false;
+  document.removeEventListener("visibilitychange", handleVisibilityChange);
   pauseDraw();
 });
 </script>

@@ -183,6 +183,7 @@ onBeforeUnmount(() => {
               :line="item.line"
               :text="item.text"
               :word-by-word="config.wordByWord && !!item.line"
+              :playing="playing"
               :anchor="anchor"
             />
           </div>

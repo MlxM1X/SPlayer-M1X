@@ -1,7 +1,10 @@
 import { ipcMain } from "electron";
 import { MpvService } from "../services/MpvService";
 import { processLog } from "../logger";
-import { execSync } from "child_process";
+import { execFile } from "child_process";
+import { promisify } from "util";
+
+const execFileAsync = promisify(execFile);
 
 const initMpvIpc = (): void => {
   const mpvService = MpvService.getInstance();
@@ -10,7 +13,7 @@ const initMpvIpc = (): void => {
   ipcMain.handle("mpv-check-installed", async () => {
     try {
       const command = process.platform === "win32" ? "where.exe mpv" : "which mpv";
-      execSync(command, { encoding: "utf-8" });
+      await execFileAsync(command, [], { encoding: "utf-8" });
       return { installed: true };
     } catch {
       return { installed: false };
@@ -64,7 +67,7 @@ const initMpvIpc = (): void => {
   // 获取音频设备列表
   ipcMain.handle("mpv-get-audio-devices", async () => {
     try {
-      const devices = mpvService.getAudioDevices();
+      const devices = await mpvService.getAudioDevices();
       return { success: true, devices };
     } catch (e) {
       processLog.error("获取音频设备列表失败:", e);

@@ -8,9 +8,10 @@ const props = withDefaults(
     line?: LyricLine;
     text?: string;
     wordByWord?: boolean;
+    playing?: boolean;
     anchor?: "left" | "right";
   }>(),
-  { wordByWord: false, anchor: "left" },
+  { wordByWord: false, playing: false, anchor: "left" },
 );
 
 const useKaraoke = computed(() => props.wordByWord && !!props.line);
@@ -87,6 +88,7 @@ const resetRenderCache = (): void => {
 };
 
 const renderFrame = (): void => {
+  rafId = 0;
   const currentMs = getNowPlayingCurrentMs();
 
   if (contentRef.value) {
@@ -109,27 +111,48 @@ const renderFrame = (): void => {
     }
   }
 
+  if (props.playing) rafId = requestAnimationFrame(renderFrame);
+};
+
+// 暂停时只渲染最后位置，不再持续请求动画帧
+const scheduleRender = (): void => {
+  if (rafId !== 0) return;
   rafId = requestAnimationFrame(renderFrame);
 };
+
+watch(
+  () => props.playing,
+  () => scheduleRender(),
+);
 
 watch(
   () => props.line,
   () => {
     resetRenderCache();
-    nextTick(measure);
+    nextTick(() => {
+      measure();
+      scheduleRender();
+    });
   },
 );
 watch(
   () => props.text,
-  () => nextTick(measure),
+  () =>
+    nextTick(() => {
+      measure();
+      scheduleRender();
+    }),
 );
 
 onMounted(() => {
-  resizeObserver = new ResizeObserver(measure);
+  resizeObserver = new ResizeObserver(() => {
+    measure();
+    scheduleRender();
+  });
   if (wrapperRef.value) resizeObserver.observe(wrapperRef.value);
   if (contentRef.value) resizeObserver.observe(contentRef.value);
   measure();
-  rafId = requestAnimationFrame(renderFrame);
+  scheduleRender();
 });
 
 onBeforeUnmount(() => {
