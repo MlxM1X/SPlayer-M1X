@@ -1146,6 +1146,22 @@ class PlayerController {
     mediaSessionManager.updatePlaybackRate(safeRate);
   }
 
+  /** 以主播放器当前进度设置 AB 循环点 */
+  public setAbLoopPoint(point: "A" | "B") {
+    const statusStore = useStatusStore();
+    const audioManager = useAudioManager();
+    const current = Number(audioManager.currentTime.toFixed(2));
+    if (point === "A") {
+      statusStore.abLoop.pointA = current;
+    } else {
+      statusStore.abLoop.pointB = current;
+    }
+    const { pointA, pointB } = statusStore.abLoop;
+    if (pointA !== null && pointB !== null && pointA >= pointB) {
+      statusStore.abLoop.enable = false;
+    }
+  }
+
   /**
    * 检查是否需要跳过歌曲 (Fuck DJ Mode)
    * @param song 歌曲信息
@@ -1416,6 +1432,18 @@ class PlayerController {
         }
       }
     }, 1000);
+  }
+
+  /** 停止自动关闭计时并复位状态 */
+  public stopAutoCloseTimer() {
+    if (this.autoCloseInterval) {
+      clearInterval(this.autoCloseInterval);
+      this.autoCloseInterval = undefined;
+    }
+    const statusStore = useStatusStore();
+    statusStore.autoClose.enable = false;
+    statusStore.autoClose.remainTime = statusStore.autoClose.time * 60;
+    statusStore.autoClose.endTime = 0;
   }
 
   /** 检查并执行自动关闭 */

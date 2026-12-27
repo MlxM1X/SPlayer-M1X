@@ -251,7 +251,7 @@ watchDebounced(
   .direct {
     display: flex;
     align-items: center;
-    padding: 6px;
+    padding: 10px 12px;
     border-radius: var(--ui-radius-small);
     transition: background-color var(--ui-hover-duration) ease;
     cursor: default;
@@ -264,13 +264,13 @@ watchDebounced(
     }
   }
   .all-suggest {
-    margin-top: 8px;
+    margin-top: 0;
     .suggest {
-      margin-bottom: 8px;
+      margin-bottom: 0;
       .suggest-type {
         display: flex;
         align-items: center;
-        margin-bottom: 8px;
+        margin-bottom: 4px;
         color: var(--n-color-target);
         .n-icon {
           font-size: calc(18px * var(--ui-scale));
@@ -283,8 +283,8 @@ watchDebounced(
       .suggest-item {
         display: flex;
         align-items: center;
-        padding: 6px 12px;
-        margin-bottom: 8px;
+        padding: 10px 12px;
+        margin-bottom: 0;
         border-radius: var(--ui-radius-small);
         transition: background-color var(--ui-hover-duration) ease;
         cursor: default;

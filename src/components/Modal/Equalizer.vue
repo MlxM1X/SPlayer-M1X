@@ -41,7 +41,9 @@
 import { isElectron } from "@/utils/env";
 import { useStatusStore } from "@/stores";
 import { usePlayerController } from "@/core/player/PlayerController";
+import type { PopupToolAction } from "@/utils/popupToolActions";
 
+const props = defineProps<{ actionHandler?: (action: PopupToolAction) => void }>();
 const player = usePlayerController();
 const statusStore = useStatusStore();
 
@@ -79,6 +81,30 @@ const bands = ref<number[]>(
 /** 格式化 dB 文本 */
 const formatDb = (v: number) => `${v >= 0 ? "+" : ""}${v}dB`;
 
+// 更新均衡器频段
+const updateEq = (bandsValue: number[], includeFrequencies = false) => {
+  if (props.actionHandler) {
+    props.actionHandler({
+      type: "eq:update",
+      bands: [...bandsValue],
+      frequencies: includeFrequencies ? [...frequencies] : undefined,
+    });
+  } else {
+    player.updateEq(
+      includeFrequencies ? { bands: bandsValue, frequencies } : { bands: bandsValue },
+    );
+  }
+};
+
+// 关闭均衡器
+const disableEq = () => {
+  if (props.actionHandler) {
+    props.actionHandler({ type: "eq:disable" });
+  } else {
+    player.disableEq();
+  }
+};
+
 /**
  * 应用预设
  */
@@ -91,7 +117,7 @@ const applyPreset = (key: PresetKey) => {
     const arr = presetList[key].bands;
     bands.value = [...arr];
     statusStore.setEqBands(bands.value);
-    if (enabled.value) player.updateEq({ bands: bands.value });
+    if (enabled.value) updateEq(bands.value);
   }
 };
 
@@ -103,9 +129,9 @@ const applyEq = () => {
   statusStore.setEqEnabled(enabled.value);
   statusStore.setEqBands(bands.value);
   if (enabled.value) {
-    player.updateEq({ bands: bands.value, frequencies });
+    updateEq(bands.value, true);
   } else {
-    player.disableEq();
+    disableEq();
   }
 };
 
@@ -120,7 +146,7 @@ const onBandChange = (index: number, value: number) => {
     currentPreset.value = "custom";
     statusStore.setEqPreset("custom");
   }
-  if (enabled.value) player.updateEq({ bands: bands.value });
+  if (enabled.value) updateEq(bands.value);
 };
 
 watch(enabled, () => applyEq());

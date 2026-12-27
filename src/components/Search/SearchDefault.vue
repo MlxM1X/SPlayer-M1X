@@ -181,9 +181,9 @@ onMounted(() => {
       flex-direction: row;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 8px;
+      margin-bottom: 0;
       border-radius: var(--ui-radius-large);
-      padding: 6px;
+      padding: 10px 6px;
       transition: background-color 0.3s;
       cursor: default;
       .num {

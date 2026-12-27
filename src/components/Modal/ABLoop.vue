@@ -85,11 +85,13 @@
 
 <script setup lang="ts">
 import { useStatusStore } from "@/stores";
-import { useAudioManager } from "@/core/player/AudioManager";
+import { usePlayerController } from "@/core/player/PlayerController";
 import { convertSecondsToTime } from "@/utils/time";
+import type { PopupToolAction } from "@/utils/popupToolActions";
 
+const props = defineProps<{ actionHandler?: (action: PopupToolAction) => void }>();
 const statusStore = useStatusStore();
-const audioManager = useAudioManager();
+const player = usePlayerController();
 
 const canEnable = computed(() => {
   return (
@@ -105,16 +107,10 @@ const formatTime = (time: number | null) => {
 };
 
 const setPoint = (point: "A" | "B") => {
-  const current = audioManager.currentTime;
-  if (point === "A") {
-    statusStore.abLoop.pointA = Number(current.toFixed(2));
+  if (props.actionHandler) {
+    props.actionHandler({ type: "abLoop:setPoint", point });
   } else {
-    statusStore.abLoop.pointB = Number(current.toFixed(2));
-  }
-  // Auto disable if invalid
-  const { pointA, pointB } = statusStore.abLoop;
-  if (pointA !== null && pointB !== null && pointA >= pointB) {
-    statusStore.abLoop.enable = false;
+    player.setAbLoopPoint(point);
   }
 };
 

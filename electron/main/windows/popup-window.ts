@@ -32,6 +32,10 @@ const POPUP_META: Record<string, PopupMeta> = {
   "exclude-comment": { title: "评论排除", width: 620, height: 640 },
   "exclude-lyric": { title: "歌词排除", width: 620, height: 640 },
   "local-music-directory": { title: "目录管理", width: 620, height: 560 },
+  equalizer: { title: "均衡器", width: 640, height: 420 },
+  "auto-close": { title: "自动关闭", width: 620, height: 380 },
+  "ab-loop": { title: "AB 循环", width: 520, height: 500 },
+  "change-rate": { title: "播放速度", width: 620, height: 300 },
 };
 
 type PopupState = {

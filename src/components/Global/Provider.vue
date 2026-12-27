@@ -133,10 +133,6 @@ const changeGlobalTheme = () => {
       primary08: toRGBA(primaryRGB, 0.08),
       surface: `rgb(${surfaceContainerRGB})`,
       accent: `rgb(${accentRGB})`,
-      accentHover: `color-mix(in srgb, rgb(${accentRGB}) 82%, white)`,
-      accentPressed: `color-mix(in srgb, rgb(${accentRGB}) 82%, black)`,
-      accentRail: `rgba(${accentRGB}, 0.24)`,
-      accentRailHover: `rgba(${accentRGB}, 0.46)`,
     };
 
     // 全站控件按 UI_TUNING.scale 缩放文字与常用控件高度
@@ -144,14 +140,6 @@ const changeGlobalTheme = () => {
     const smallRadius = `${UI_TUNING.radiusSmall}px`;
     const roundRadius = `${UI_TUNING.radiusRound}px`;
     const baseButtonStyle = { borderRadiusLarge: `${UI_TUNING.radiusLarge}px` };
-    const primaryButtonStyle = {
-      ...baseButtonStyle,
-      colorPrimary: colors.accent,
-      colorHoverPrimary: colors.accentHover,
-      colorPressedPrimary: colors.accentPressed,
-      colorFocusPrimary: colors.accentHover,
-      rippleColorPrimary: colors.accent,
-    };
     const baseMenuStyle = { itemHeight: uiSize(42) };
     const baseSwitchStyle = {
       railHeightSmall: uiSize(18),
@@ -203,21 +191,13 @@ const changeGlobalTheme = () => {
         railHeight: uiSize(4),
         railWidthVertical: uiSize(4),
         handleSize: uiSize(18),
-        handleColor: colors.accent,
-        fillColor: colors.accent,
-        fillColorHover: colors.accentHover,
-        railColor: colors.accentRail,
-        railColorHover: colors.accentRailHover,
+        handleColor: colors.primary,
+        fillColor: colors.primary,
+        fillColorHover: colors.primary,
+        railColor: colors.primary20,
+        railColorHover: toRGBA(primaryRGB, 0.3),
         indicatorColor: colors.surface,
         indicatorTextColor: colors.primary,
-      },
-      Progress: {
-        fillColor: colors.accent,
-        fillColorInfo: colors.accent,
-        railColor: colors.accentRail,
-      },
-      Spin: {
-        color: colors.accent,
       },
       Icon: {
         color: colors.primary,
@@ -231,17 +211,22 @@ const changeGlobalTheme = () => {
         tabColorSegment: colors.primary12,
         tabBorderRadius: roundRadius,
       },
-      Button: primaryButtonStyle,
+      Button: baseButtonStyle,
       Menu: baseMenuStyle,
       Switch: { ...baseSwitchStyle, railColorActive: colors.accent },
       ...(isGlobal
         ? {
             Card: { borderColor: colors.primary09 },
             Button: {
-              ...primaryButtonStyle,
+              ...baseButtonStyle,
               textColorHover: colors.primary78,
               textColorFocus: colors.primary58,
+              colorPrimary: toRGBA(primaryRGB, 0.9),
+              colorHoverPrimary: colors.primary,
+              colorPressedPrimary: toRGBA(primaryRGB, 0.8),
+              colorFocusPrimary: colors.primary,
             },
+            Switch: { ...baseSwitchStyle, railColorActive: colors.accent },
             Input: {
               color: toRGBA(primaryRGB, 0.1),
               colorFocus: colors.surface,
@@ -264,6 +249,7 @@ const changeGlobalTheme = () => {
               footerBorderTop: `1px solid ${colors.primary09}`,
             },
             Menu: { ...baseMenuStyle, dividerColor: colors.primary09 },
+            Progress: { railColor: toRGBA(primaryRGB, 0.16) },
             Popover: {
               color: colors.surface,
             },

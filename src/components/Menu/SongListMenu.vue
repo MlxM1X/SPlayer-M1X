@@ -10,6 +10,8 @@
     size="large"
     @select="dropdownShow = false"
     @clickoutside="dropdownShow = false"
+    @before-leave="handleDropdownBeforeLeave"
+    @after-leave="handleDropdownAfterLeave"
   />
 </template>
 
@@ -19,6 +21,7 @@ import { NFlex, NText, type DropdownOption } from "naive-ui";
 import { getPlayerInfoObj } from "@/utils/format";
 import SImage from "../UI/s-image.vue";
 import { useSongMenu } from "@/composables/useSongMenu";
+import { useManualDropdown } from "@/composables/useManualDropdown";
 
 const props = defineProps<{ hiddenCover?: boolean }>();
 const emit = defineEmits<{ removeSong: [index: number[]] }>();
@@ -26,10 +29,15 @@ const emit = defineEmits<{ removeSong: [index: number[]] }>();
 const { getMenuOptions } = useSongMenu();
 
 // 右键菜单数据
-const dropdownX = ref<number>(0);
-const dropdownY = ref<number>(0);
-const dropdownShow = ref<boolean>(false);
 const dropdownOptions = ref<DropdownOption[]>([]);
+const {
+  show: dropdownShow,
+  x: dropdownX,
+  y: dropdownY,
+  open,
+  beforeLeave: handleDropdownBeforeLeave,
+  afterLeave: handleDropdownAfterLeave,
+} = useManualDropdown();
 
 // 开启右键菜单
 const openDropdown = (
@@ -42,7 +50,6 @@ const openDropdown = (
 ) => {
   try {
     e.preventDefault();
-    dropdownShow.value = false;
     // 当前歌曲信息
     const songData = getPlayerInfoObj(song);
     // 生成基础菜单选项
@@ -98,16 +105,16 @@ const openDropdown = (
           },
         ),
     };
-    nextTick().then(() => {
-      dropdownOptions.value = [
-        headerOption,
-        { key: "header-line", type: "divider" },
-        ...baseOptions,
-      ];
-      // 显示菜单
-      dropdownX.value = e.clientX;
-      dropdownY.value = e.clientY;
-      dropdownShow.value = true;
+    open({
+      x: e.clientX,
+      y: e.clientY,
+      prepare: () => {
+        dropdownOptions.value = [
+          headerOption,
+          { key: "header-line", type: "divider" },
+          ...baseOptions,
+        ];
+      },
     });
   } catch (error) {
     console.error("右键菜单出现异常：", error);

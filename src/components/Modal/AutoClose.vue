@@ -11,7 +11,7 @@
             </n-text>
           </Transition>
         </n-flex>
-        <n-switch v-model:value="statusStore.autoClose.enable" @update:value="handleUpdate" />
+        <n-switch :value="statusStore.autoClose.enable" @update:value="handleUpdate" />
       </n-flex>
     </n-card>
     <!-- 时间选择 -->
@@ -24,7 +24,7 @@
         type="primary"
         size="large"
         round
-        @click="player.startAutoCloseTimer(item, item * 60)"
+        @click="startAutoClose(item, item * 60)"
       >
         {{ item }}min
       </n-tag>
@@ -37,7 +37,7 @@
           type: 'primary',
         }"
         :show-icon="false"
-        @positive-click="player.startAutoCloseTimer(customTime, customTime * 60)"
+        @positive-click="startAutoClose(customTime, customTime * 60)"
       >
         <template #trigger>
           <n-tag :bordered="false" type="primary" size="large" round> 自定义时长 </n-tag>
@@ -64,21 +64,34 @@
 import { useStatusStore } from "@/stores";
 import { convertSecondsToTime } from "@/utils/time";
 import { usePlayerController } from "@/core/player/PlayerController";
+import type { PopupToolAction } from "@/utils/popupToolActions";
 
+const props = defineProps<{ actionHandler?: (action: PopupToolAction) => void }>();
 const player = usePlayerController();
 const statusStore = useStatusStore();
 
 // 自定义时长
 const customTime = ref(1);
 
+// 启动自动关闭
+const startAutoClose = (time: number, remainTime: number) => {
+  if (props.actionHandler) {
+    props.actionHandler({ type: "autoClose:start", time, remainTime });
+  } else {
+    player.startAutoCloseTimer(time, remainTime);
+  }
+};
+
 // 是否开启
 const handleUpdate = (value: boolean) => {
   if (value) {
-    player.startAutoCloseTimer(statusStore.autoClose.time, statusStore.autoClose.remainTime);
+    startAutoClose(statusStore.autoClose.time, statusStore.autoClose.remainTime);
   } else {
-    statusStore.autoClose.enable = false;
-    statusStore.autoClose.remainTime = statusStore.autoClose.time * 60;
-    statusStore.autoClose.endTime = 0;
+    if (props.actionHandler) {
+      props.actionHandler({ type: "autoClose:stop" });
+    } else {
+      player.stopAutoCloseTimer();
+    }
   }
 };
 </script>

@@ -7,6 +7,7 @@ import { useDataStore, useSettingStore } from "@/stores";
 import router from "@/router";
 import type { StreamingServerConfig as StreamingServerConfigType } from "@/types/streaming";
 import { isElectron } from "./env";
+import type { PopupToolAction } from "./popupToolActions";
 
 // 单例弹窗管理：跟踪已打开的弹窗类型
 const openedModals = new Set<string>();
@@ -24,16 +25,25 @@ if (
   !location.hash.includes("popup-window") &&
   !location.hash.includes("settings-window")
 ) {
-  window.electron.ipcRenderer.on("popup-window:event", (_event, key: string, eventName: string) => {
-    if (key !== "login") return;
-    if (eventName === "success") {
-      const callback = pendingLoginSuccess;
-      pendingLoginSuccess = undefined;
-      callback?.();
-    } else if (eventName === "close") {
-      pendingLoginSuccess = undefined;
-    }
-  });
+  window.electron.ipcRenderer.on(
+    "popup-window:event",
+    (_event, key: string, eventName: string, data?: unknown) => {
+      if (eventName === "action") {
+        void import("./popupToolActions").then(({ runPopupToolAction }) => {
+          runPopupToolAction(data as PopupToolAction);
+        });
+        return;
+      }
+      if (key !== "login") return;
+      if (eventName === "success") {
+        const callback = pendingLoginSuccess;
+        pendingLoginSuccess = undefined;
+        callback?.();
+      } else if (eventName === "close") {
+        pendingLoginSuccess = undefined;
+      }
+    },
+  );
 }
 
 /**
@@ -410,6 +420,7 @@ export const openUpdateApp = async (data: UpdateInfoType) => {
 
 /** 打开播放速度弹窗 */
 export const openChangeRate = async () => {
+  if (openPopupWindow("change-rate")) return;
   const { default: ChangeRate } = await import("@/components/Modal/ChangeRate.vue");
   window.$modal.create({
     preset: "card",
@@ -425,6 +436,7 @@ export const openChangeRate = async () => {
 
 /** 打开自动关闭弹窗 */
 export const openAutoClose = async () => {
+  if (openPopupWindow("auto-close")) return;
   const { default: AutoClose } = await import("@/components/Modal/AutoClose.vue");
   window.$modal.create({
     preset: "card",
@@ -440,6 +452,7 @@ export const openAutoClose = async () => {
 
 /** 打开 AB 循环弹窗 */
 export const openABLoop = async () => {
+  if (openPopupWindow("ab-loop")) return;
   const { default: ABLoop } = await import("@/components/Modal/ABLoop.vue");
   window.$modal.create({
     preset: "card",
@@ -455,6 +468,7 @@ export const openABLoop = async () => {
 
 /** 打开均衡器弹窗 */
 export const openEqualizer = async () => {
+  if (openPopupWindow("equalizer")) return;
   const { default: Equalizer } = await import("@/components/Modal/Equalizer.vue");
   window.$modal.create({
     preset: "card",

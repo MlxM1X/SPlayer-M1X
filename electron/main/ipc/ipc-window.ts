@@ -271,8 +271,11 @@ const initWindowsIpc = (): void => {
   });
 
   // 主窗口更换或清除背景后通知已预建的设置窗口刷新缓存
-  ipcMain.on("settings-background-preview-changed", () => {
-    settingsWindow.getWin()?.webContents.send("settings-background-preview-changed");
+  ipcMain.on("settings-background-preview-changed", (event) => {
+    for (const win of BrowserWindow.getAllWindows()) {
+      if (win.isDestroyed() || win.webContents.id === event.sender.id) continue;
+      win.webContents.send("settings-background-preview-changed");
+    }
   });
 
   // 主题配置窗口更换/清除背景后，通知主窗口立即刷新背景资源

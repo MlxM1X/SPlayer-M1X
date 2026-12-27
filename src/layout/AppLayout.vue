@@ -156,24 +156,25 @@ const contentRef = ref<HTMLElement | null>(null);
 // 主内容高度
 const { height: contentHeight } = useElementSize(contentRef);
 
-// 加载背景图
+let backgroundLoadTask = 0;
+
+// 加载背景图，新资源就绪后再原子替换旧资源
 const loadBackgroundImage = async () => {
-  if (statusStore.backgroundImageUrl) return;
-  if (statusStore.themeBackgroundMode === "image" || statusStore.themeBackgroundMode === "video") {
-    const blob = await dataStore.getBackgroundImage();
-    if (blob) {
-      const arrayBuffer = await blob.arrayBuffer();
-      statusStore.backgroundImageUrl = blobURLManager.createBlobURL(
-        arrayBuffer,
-        blob.type,
-        "background-image",
-      );
-    }
+  if (!statusStore.isCustomBackground) return;
+  const task = ++backgroundLoadTask;
+  const blob = await dataStore.getBackgroundImage();
+  if (!blob || task !== backgroundLoadTask || !statusStore.isCustomBackground) return;
+  const arrayBuffer = await blob.arrayBuffer();
+  if (task !== backgroundLoadTask || !statusStore.isCustomBackground) return;
+  const url = blobURLManager.replaceBlobURL(arrayBuffer, blob.type, "background-image");
+  if (url && task === backgroundLoadTask && statusStore.isCustomBackground) {
+    statusStore.backgroundImageUrl = url;
   }
 };
 
 // 释放当前背景 Blob，避免切换图片后残留旧资源
 const clearBackgroundImageUrl = () => {
+  backgroundLoadTask += 1;
   if (!statusStore.backgroundImageUrl) return;
   blobURLManager.revokeBlobURL("background-image");
   statusStore.backgroundImageUrl = null;
@@ -185,7 +186,6 @@ const refreshBackgroundImage = async () => {
     clearBackgroundImageUrl();
     return;
   }
-  clearBackgroundImageUrl();
   await loadBackgroundImage();
 };
 

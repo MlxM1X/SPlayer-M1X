@@ -45,6 +45,21 @@ class BlobURLManager {
     }
   }
 
+  /** 原子替换同一用途的 Blob URL，旧资源在新资源就绪后才释放 */
+  replaceBlobURL(data: BlobInputData, format: string, key: string): string {
+    try {
+      const previousUrl = this.blobURLs.get(key);
+      const blob = new Blob([data as BlobPart], { type: format });
+      const blobURL = URL.createObjectURL(blob);
+      this.blobURLs.set(key, blobURL);
+      if (previousUrl) URL.revokeObjectURL(previousUrl);
+      return blobURL;
+    } catch (error) {
+      console.error("Error replacing Blob URL:", error);
+      return "";
+    }
+  }
+
   /**
    * 强制执行缓存限制 (LRU 核心逻辑)
    * Map 的 keys() 迭代器是按插入顺序排列的，第一个就是最早插入（最久未访问）的

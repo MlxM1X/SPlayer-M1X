@@ -233,7 +233,7 @@ onMounted(getAllCloudMusic);
         }
       }
       .n-progress {
-        --n-fill-color: var(--ui-accent);
+        --n-fill-color: var(--primary-hex);
         margin-left: 4px;
         cursor: default;
         :deep(.n-progress-graph) {

@@ -11,16 +11,28 @@
   }
 }
 
-// 阻塞窗口打开时主窗口失焦模糊且不可点击
+// 阻塞窗口打开时主窗口不可点击
 html.window-blocked #app {
-  filter: blur(8px);
   pointer-events: none;
-  transition: none;
 }
 
-// 阻塞窗口打开时立即模糊，关闭后主窗口在 0.25s 内从模糊恢复清晰
-#app {
-  transition: filter var(--ui-blocked-blur-duration) ease;
+// 沿用搜索框遮罩的模糊与压暗，增加入场和退出过渡
+#app::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  pointer-events: none;
+  background-color: #00000040;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  opacity: 0;
+  transition: opacity 0.1s ease-in-out;
+}
+
+html.window-blocked #app::after {
+  opacity: 1;
+  transition: opacity 0.15s ease-in-out;
 }
 
 :root {
@@ -57,10 +69,14 @@ html.window-blocked #app {
       border-color: rgba(var(--primary), 0.1) !important;
       backdrop-filter: blur(20px);
     }
-    // 上下文菜单比普通浮层更实，避免背景图片干扰菜单文字
-    .n-popover-shared:has(.n-dropdown-menu),
+    // 上下文菜单及子菜单采用更实的底色
     .n-dropdown-menu {
-      background-color: rgba(var(--background), 0.72) !important;
+      --n-color: rgba(var(--background), 0.72) !important;
+    }
+    .n-popover-shared.n-dropdown,
+    .n-popover-shared.n-dropdown-menu {
+      --n-color: rgba(var(--background), 0.72) !important;
+      background-color: var(--n-color) !important;
     }
     .n-list {
       --n-merged-color-hover: rgba(var(--background), 0.2) !important;
@@ -163,6 +179,11 @@ audio {
 // dropdown
 .n-dropdown {
   --n-border-radius: var(--ui-radius-small) !important;
+}
+
+// 未设置背景图的深色模式下，菜单比默认表面色略暗
+html[data-theme="dark"]:not(.image) body .n-dropdown-menu {
+  background-color: color-mix(in srgb, var(--n-color) 90%, black) !important;
 }
 
 // 仅右键菜单（歌曲/歌单/搜索框历史）缩减菜单项高度，普通下拉弹窗保持原尺寸
