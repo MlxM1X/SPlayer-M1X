@@ -180,7 +180,10 @@
         @click.stop="player.playOrPause()"
       >
         <template #icon>
-          <Transition name="play-switch" mode="out-in">
+          <Transition
+            :name="statusStore.playStatus ? 'play-switch-reverse' : 'play-switch'"
+            mode="out-in"
+          >
             <SvgIcon
               :key="statusStore.playStatus ? 'Pause' : 'Play'"
               :name="statusStore.playStatus ? 'Pause' : 'Play'"

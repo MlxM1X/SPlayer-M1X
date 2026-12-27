@@ -64,7 +64,10 @@
             @click.stop="fmPlayOrPause"
           >
             <template #icon>
-              <Transition name="play-switch" mode="out-in">
+              <Transition
+                :name="statusStore.playStatus ? 'play-switch-reverse' : 'play-switch'"
+                mode="out-in"
+              >
                 <SvgIcon :key="playIcon" :name="playIcon" :size="32" />
               </Transition>
             </template>

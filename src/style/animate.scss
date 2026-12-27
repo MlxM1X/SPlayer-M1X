@@ -166,6 +166,37 @@
   animation: play-icon-leave 0.1s ease-in both;
 }
 
+// 播放切换到暂停时反向旋转
+@keyframes play-icon-enter-reverse {
+  from {
+    opacity: 0;
+    transform: scale(0.6) rotate(30deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes play-icon-leave-reverse {
+  from {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.6) rotate(-30deg);
+  }
+}
+
+.play-switch-reverse-enter-active {
+  animation: play-icon-enter-reverse 0.18s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.play-switch-reverse-leave-active {
+  animation: play-icon-leave-reverse 0.1s ease-in both;
+}
+
 // fadeDown
 .fadeDown-enter-active {
   transition:
