@@ -90,7 +90,7 @@
         marginRight: settingStore.showPlaylistCount ? '12px' : null,
       }"
     >
-      <div class="menu-icon" @click.stop="statusStore.playListShow = !statusStore.playListShow">
+      <div class="menu-icon" @pointerdown.stop="togglePlayList">
         <SvgIcon name="PlayList" />
       </div>
     </n-badge>
@@ -124,6 +124,12 @@ const {
 
 const showQualityPopover = ref(false);
 const qualityTagRef = ref<HTMLElement | null>(null);
+
+// 按下即响应，避免等待鼠标松开后才打开队列
+const togglePlayList = (event: PointerEvent) => {
+  if (event.button !== 0) return;
+  statusStore.playListShow = !statusStore.playListShow;
+};
 
 const handleQualityClick = async () => {
   if (showQualityPopover.value) {
