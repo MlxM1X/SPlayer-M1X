@@ -40,7 +40,7 @@ const getAccentColor = (argb: number) => {
 };
 
 // 动态取色可能接近白色，限制开关填充色的最高明度，拉开与白色圆钮的差距
-const MAX_SWITCH_ACCENT_TONE = 68;
+const MAX_SWITCH_ACCENT_TONE = 60;
 const clampSwitchAccent = (color: { r: number; g: number; b: number }) => {
   const argb = (0xff000000 | (color.r << 16) | (color.g << 8) | color.b) >>> 0;
   const hct = Hct.fromInt(argb);

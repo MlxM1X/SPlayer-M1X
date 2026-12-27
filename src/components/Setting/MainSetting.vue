@@ -451,6 +451,7 @@ onMounted(() => {
       left: 0;
       top: 0;
       z-index: 11;
+      background-color: rgb(var(--surface-container));
       box-shadow: 2px 0 8px rgba(0, 0, 0, 0.15);
     }
     .set-right {
