@@ -138,6 +138,7 @@ audio {
 html.window-booting #app {
   opacity: 0;
   pointer-events: none;
+  will-change: opacity;
 }
 
 html.window-booting,

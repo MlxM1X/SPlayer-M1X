@@ -111,7 +111,24 @@ const isMainWindow =
 if (isMainWindow && isElectron) {
   document.documentElement.classList.add("window-booting");
   window.electron.ipcRenderer.on("main-window:content-ready", () => {
-    document.documentElement.classList.remove("window-booting");
+    // 等初始化渲染稳定后再启动淡入，避免过渡被长任务直接跳完
+    let stableSince = 0;
+    let previousFrameTime = 0;
+    const waitForStableFrame = (frameTime: number) => {
+      const frameGap = frameTime - previousFrameTime;
+      if (previousFrameTime && frameGap < 40) {
+        if (!stableSince) stableSince = frameTime;
+      } else {
+        stableSince = 0;
+      }
+      previousFrameTime = frameTime;
+      if (stableSince && frameTime - stableSince >= 500) {
+        document.documentElement.classList.remove("window-booting");
+        return;
+      }
+      requestAnimationFrame(waitForStableFrame);
+    };
+    requestAnimationFrame(waitForStableFrame);
   });
 }
 
