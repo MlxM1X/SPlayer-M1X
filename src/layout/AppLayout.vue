@@ -1,46 +1,45 @@
 <template>
   <div id="app-layout">
     <!-- 背景图 -->
-    <Transition name="fade">
+    <div
+      v-if="
+        (statusStore.themeBackgroundMode === 'image' ||
+          statusStore.themeBackgroundMode === 'video') &&
+        statusStore.backgroundImageUrl
+      "
+      class="background-container"
+    >
       <div
-        v-if="
-          (statusStore.themeBackgroundMode === 'image' ||
-            statusStore.themeBackgroundMode === 'video') &&
-          statusStore.backgroundImageUrl
-        "
-        :key="statusStore.backgroundImageUrl"
-        class="background-container"
-      >
-        <div
-          v-if="statusStore.themeBackgroundMode === 'image'"
-          class="background-image"
-          :style="{
-            backgroundImage: `url(${statusStore.backgroundImageUrl})`,
-            transform: `scale(${statusStore.backgroundConfig.scale})`,
-            filter: `blur(${statusStore.backgroundConfig.blur}px)`,
-          }"
-        />
-        <video
-          v-else-if="statusStore.themeBackgroundMode === 'video'"
-          class="background-image"
-          :src="statusStore.backgroundImageUrl"
-          autoplay
-          loop
-          muted
-          :style="{
-            objectFit: 'cover',
-            transform: `scale(${statusStore.backgroundConfig.scale})`,
-            filter: `blur(${statusStore.backgroundConfig.blur}px)`,
-          }"
-        />
-        <div
-          class="background-mask"
-          :style="{
-            backgroundColor: `rgba(0, 0, 0, ${statusStore.backgroundConfig.maskOpacity / 100})`,
-          }"
-        />
-      </div>
-    </Transition>
+        v-if="statusStore.themeBackgroundMode === 'image'"
+        class="background-image"
+        :style="{
+          backgroundImage: `url(${statusStore.backgroundImageUrl})`,
+          transform: `scale(${statusStore.backgroundConfig.scale})`,
+          filter: `blur(${statusStore.backgroundConfig.blur}px)`,
+        }"
+      />
+      <video
+        v-else-if="statusStore.themeBackgroundMode === 'video'"
+        class="background-image"
+        :src="statusStore.backgroundImageUrl"
+        autoplay
+        loop
+        muted
+        :style="{
+          objectFit: 'cover',
+          transform: `scale(${statusStore.backgroundConfig.scale})`,
+          filter: `blur(${statusStore.backgroundConfig.blur}px)`,
+        }"
+        @loadeddata="markMainWindowBackgroundReady"
+        @error="markMainWindowBackgroundReady"
+      />
+      <div
+        class="background-mask"
+        :style="{
+          backgroundColor: `rgba(0, 0, 0, ${statusStore.backgroundConfig.maskOpacity / 100})`,
+        }"
+      />
+    </div>
     <!-- 主框架 -->
     <n-layout
       id="main"
@@ -138,6 +137,7 @@ import { isElectron } from "@/utils/env";
 import { useMobile } from "@/composables/useMobile";
 import { useInit } from "@/composables/useInit";
 import { UI_TUNING } from "@/types/shared/ui";
+import { markMainWindowBackgroundReady } from "@/utils/mainWindowBoot";
 
 const scaled = (value: number) => Math.round(value * UI_TUNING.scale);
 
@@ -158,17 +158,33 @@ const { height: contentHeight } = useElementSize(contentRef);
 
 let backgroundLoadTask = 0;
 
+// 等待图片预解码，确保背景首次出现时已可立即绘制
+const preloadBackgroundImage = async (url: string) => {
+  const image = new Image();
+  image.src = url;
+  await image.decode();
+};
+
 // 加载背景图，新资源就绪后再原子替换旧资源
-const loadBackgroundImage = async () => {
-  if (!statusStore.isCustomBackground) return;
+const loadBackgroundImage = async (): Promise<boolean> => {
+  if (!statusStore.isCustomBackground) return false;
   const task = ++backgroundLoadTask;
-  const blob = await dataStore.getBackgroundImage();
-  if (!blob || task !== backgroundLoadTask || !statusStore.isCustomBackground) return;
-  const arrayBuffer = await blob.arrayBuffer();
-  if (task !== backgroundLoadTask || !statusStore.isCustomBackground) return;
-  const url = blobURLManager.replaceBlobURL(arrayBuffer, blob.type, "background-image");
-  if (url && task === backgroundLoadTask && statusStore.isCustomBackground) {
+  try {
+    const blob = await dataStore.getBackgroundImage();
+    if (!blob || task !== backgroundLoadTask || !statusStore.isCustomBackground) return false;
+    const arrayBuffer = await blob.arrayBuffer();
+    if (task !== backgroundLoadTask || !statusStore.isCustomBackground) return false;
+    const url = blobURLManager.replaceBlobURL(arrayBuffer, blob.type, "background-image");
+    if (!url || task !== backgroundLoadTask || !statusStore.isCustomBackground) return false;
+    if (statusStore.themeBackgroundMode === "image") {
+      await preloadBackgroundImage(url);
+      if (task !== backgroundLoadTask || !statusStore.isCustomBackground) return false;
+    }
     statusStore.backgroundImageUrl = url;
+    return true;
+  } catch (error) {
+    console.warn("[Background] 加载背景失败:", error);
+    return false;
   }
 };
 
@@ -212,8 +228,17 @@ watchEffect(() => {
 // 初始化
 useInit();
 
-onMounted(() => {
-  loadBackgroundImage();
+onMounted(async () => {
+  const loaded = await loadBackgroundImage();
+  if (statusStore.themeBackgroundMode === "video" && loaded) {
+    // 视频模式由 loadeddata/error 事件通知启动就绪
+  } else {
+    if (loaded && statusStore.themeBackgroundMode === "image") {
+      await nextTick();
+      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+    }
+    markMainWindowBackgroundReady();
+  }
   if (isElectron) {
     window.electron.ipcRenderer.on("background-image-changed", handleBackgroundImageChanged);
   }

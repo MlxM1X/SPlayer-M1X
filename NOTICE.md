@@ -17,7 +17,7 @@ SPlayer-M1X 是基于 SPlayer 的独立修改版，不是上游官方版本。�
 - 名称：SPlayer-M1X
 - 修改者：Morr1X莫锂（GitHub：[@MlxM1X](https://github.com/MlxM1X)）
 - 修改者版权：`Copyright © 2026 Morr1X莫锂`
-- 版本：`0.1.2`（fork 独立版本号；上游基线版本为 `3.1.1`）
+- 版本：`0.1.3`（fork 独立版本号；上游基线版本为 `3.1.1`）
 - 修改日期：2026-12-24 至 2026-12-27
 - 项目仓库：<https://github.com/MlxM1X/SPlayer-M1X>（当前为私有开发仓库）
 - 许可证：继续按 AGPL-3.0 发布

@@ -15,6 +15,7 @@ import { UI_TUNING } from "@/types/shared/ui";
 import { DARK_VISUAL_THEME } from "@/types/shared/visualThemeDark";
 import { LIGHT_VISUAL_THEME } from "@/types/shared/visualThemeLight";
 import { sendRegisterProtocol } from "@/utils/protocol";
+import { whenMainWindowBackgroundReady } from "@/utils/mainWindowBoot";
 // 全局样式
 import "@/style/main.scss";
 import "@/style/animate.scss";
@@ -114,7 +115,12 @@ if (isMainWindow && isElectron) {
   bootCover.setAttribute("aria-hidden", "true");
   document.body.appendChild(bootCover);
   document.documentElement.classList.add("window-booting");
-  window.electron.ipcRenderer.on("main-window:content-ready", () => {
+  let windowShown = false;
+  let backgroundReady = false;
+  let revealing = false;
+  const revealInterface = () => {
+    if (revealing || !windowShown || !backgroundReady) return;
+    revealing = true;
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
         document.documentElement.classList.remove("window-booting");
@@ -129,6 +135,21 @@ if (isMainWindow && isElectron) {
         );
       });
     });
+  };
+  whenMainWindowBackgroundReady(() => {
+    backgroundReady = true;
+    revealInterface();
+  });
+  window.setTimeout(() => {
+    if (!backgroundReady) {
+      console.warn("[Boot] 启动背景加载超时，继续显示主界面");
+      backgroundReady = true;
+    }
+    revealInterface();
+  }, 10000);
+  window.electron.ipcRenderer.on("main-window:content-ready", () => {
+    windowShown = true;
+    revealInterface();
   });
 }
 

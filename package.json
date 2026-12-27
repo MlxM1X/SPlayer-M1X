@@ -2,7 +2,7 @@
   "name": "splayer-m1x",
   "productName": "SPlayer-M1X",
   "desktopName": "com.morr1x.splayer-m1x",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "packageManager": "pnpm@10.28.1",
   "description": "SPlayer-M1X",
   "main": "./out/main/index.js",
