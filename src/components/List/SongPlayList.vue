@@ -7,6 +7,7 @@
       'borderless-queue': useBorderless && !statusStore.showFullPlayer,
     }"
     :auto-focus="false"
+    display-directive="show"
     id="main-playlist"
     style="width: 400px"
   >
@@ -486,6 +487,12 @@ onBeforeUnmount(() => {
 #main-playlist {
   --n-border-radius: 0px;
   border-radius: 0 !important;
+  &.slide-in-from-right-transition-enter-active {
+    transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1) !important;
+  }
+  &.slide-in-from-right-transition-leave-active {
+    transition: transform 0.12s ease-in !important;
+  }
   .n-drawer-header {
     height: 70px;
   }
