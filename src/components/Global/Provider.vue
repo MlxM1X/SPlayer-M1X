@@ -89,7 +89,7 @@ const getThemeMainColor = () => {
   if (statusStore.isCustomBackground) {
     const { themeColor, useCustomColor, customColor, isSolid } = statusStore.backgroundConfig;
     // 纯色覆盖
-    if (isSolid) return setColorSchemes(MONOTONOUS_THEME, themeType);
+    if (isSolid) return setColorSchemes(MONOTONOUS_THEME, themeType, true);
     const color = useCustomColor ? customColor : themeColor;
     // 强制使用 dark 模式生成
     if (color) return setColorSchemes(color, "dark", true);
