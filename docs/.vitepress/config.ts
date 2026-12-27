@@ -2,26 +2,29 @@ import { defineConfig } from "vitepress";
 
 // https://vitepress.dev/reference/site-config
 export default defineConfig({
-  title: "SPlayer",
-  description: "一个简约的音乐播放器",
+  title: "SPlayer-M1X",
+  description: "基于 SPlayer 的独立修改版，专注桌面视觉与交互体验",
   lang: "zh-CN",
   ignoreDeadLinks: true,
   head: [
     ["link", { rel: "icon", href: "/favicon.png" }],
-    ["meta", { name: "author", content: "imsyy" }],
-    ["meta", { name: "keywords", content: "SPlayer,音乐播放器,网易云音乐,Electron,Vue3" }],
+    ["meta", { name: "author", content: "Morr1X莫锂（基于 imsyy 的 SPlayer）" }],
+    [
+      "meta",
+      { name: "keywords", content: "SPlayer-M1X,SPlayer,音乐播放器,网易云音乐,Electron,Vue3" },
+    ],
   ],
   themeConfig: {
     // https://vitepress.dev/reference/default-theme-config
     logo: "/favicon.png",
-    siteTitle: "SPlayer",
+    siteTitle: "SPlayer-M1X",
     nav: [
       { text: "首页", link: "/" },
       { text: "下载", link: "/download" },
       { text: "使用指南", link: "/guide" },
       { text: "API", link: "/api" },
-      { text: "SPlayer-Next", link: "https://github.com/SPlayer-Dev/SPlayer-Next" },
-      { text: "GitHub", link: "https://github.com/SPlayer-Dev/SPlayer" },
+      { text: "上游 SPlayer", link: "https://github.com/SPlayer-Dev/SPlayer" },
+      { text: "GitHub", link: "https://github.com/MlxM1X/SPlayer-M1X" },
     ],
 
     sidebar: [
@@ -65,16 +68,11 @@ export default defineConfig({
       label: "文章目录",
     },
 
-    socialLinks: [{ icon: "github", link: "https://github.com/SPlayer-Dev/SPlayer" }],
+    socialLinks: [{ icon: "github", link: "https://github.com/MlxM1X/SPlayer-M1X" }],
 
     footer: {
       message: "基于 AGPL-3.0 许可发布",
-      copyright: "Copyright © 2025-present imsyy",
-    },
-
-    editLink: {
-      pattern: "https://github.com/SPlayer-Dev/SPlayer/edit/dev/docs/:path",
-      text: "查看或编辑此页",
+      copyright: "Copyright © imsyy; Modifications Copyright © 2026 Morr1X莫锂",
     },
 
     lastUpdated: {

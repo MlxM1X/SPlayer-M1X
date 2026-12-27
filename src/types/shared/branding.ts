@@ -14,7 +14,7 @@ export const ORIGINAL_AUTHOR = "imsyy";
 export const COPYRIGHT_NOTICE = "Copyright © imsyy 2023; Modifications Copyright © 2026 Morr1X莫锂";
 
 /** 本改版仓库 */
-export const PROJECT_REPO_URL = "https://github.com/MlxM1X/Splayer-M1X";
+export const PROJECT_REPO_URL = "https://github.com/MlxM1X/SPlayer-M1X";
 
 /** 上游原项目 */
 export const UPSTREAM_REPO_URL = "https://github.com/SPlayer-Dev/SPlayer";
@@ -22,6 +22,6 @@ export const UPSTREAM_REPO_URL = "https://github.com/SPlayer-Dev/SPlayer";
 /** 更新源：当前为私有仓库，运行时从环境变量读取 GH_TOKEN 或 GITHUB_TOKEN */
 export const UPDATE_REPOSITORY = {
   owner: "MlxM1X",
-  repo: "Splayer-M1X",
+  repo: "SPlayer-M1X",
   private: true,
 } as const;

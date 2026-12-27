@@ -9,7 +9,7 @@ export const updateLog = () => {
   return request({
     baseURL: "https://api.github.com",
     withCredentials: false,
-    url: "/repos/MlxM1X/Splayer-M1X/releases",
+    url: "/repos/MlxM1X/SPlayer-M1X/releases",
     params: { noCookie: true },
   });
 };

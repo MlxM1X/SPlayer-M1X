@@ -8,7 +8,7 @@
       @click="router.push('/')"
     >
       <Logo />
-      <n-text>SPlayer</n-text>
+      <n-text>{{ APP_NAME }}</n-text>
     </div>
     <n-scrollbar :style="{ maxHeight: siderScrollMaxHeight }">
       <Menu />
@@ -20,6 +20,7 @@
 import { useStatusStore, useMusicStore } from "@/stores";
 import { UI_TUNING } from "@/types/shared/ui";
 import { isElectron } from "@/utils/env";
+import { APP_NAME } from "@shared";
 
 const router = useRouter();
 const musicStore = useMusicStore();

@@ -1,69 +1,25 @@
 # 使用指南
 
-本指南介绍如何安装和使用 SPlayer，以及如何搭建本地开发环境。
+本指南介绍如何获取和开发 SPlayer-M1X，并保留上游功能的使用参考。SPlayer-M1X 是基于 SPlayer 的独立修改版，不是上游官方发行版。
 
 ## 📦 安装方式
 
 ### 客户端下载
 
-前往 [GitHub Releases](https://github.com/SPlayer-Dev/SPlayer/releases) 下载对应系统的安装包：
+当前开发仓库为私有仓库，不提供匿名公开下载。如未取得维护者提供的构建产物，请使用下文的源码构建方式。**不要下载上游 SPlayer 的安装包并当作本 fork 使用。**
 
-| 系统    | 安装包格式                        |
-| ------- | --------------------------------- |
-| Windows | `.exe` (安装版) / `.zip` (便携版) |
-| macOS   | `.dmg`                            |
-| Linux   | `.AppImage` / `.deb` / ...        |
+构建产物位于 `dist/`，Windows 常见文件名包含 `SPlayer-M1X`、fork 版本号（如 `3.1.1-m1x.1`）和架构。本 fork 的改动主要按 Windows 桌面端开发和验证，其他平台继承上游脚本但未同等验收。
 
-### Docker 部署 (仅 Web 版)
+### 部署说明
 
-#### 本地构建
-
-> 建议拉取最新代码后本地构建，在线镜像可能更新不及时
-
-```bash
-# 构建镜像
-docker build -t splayer .
-
-# 运行容器
-docker run -d --name SPlayer -p 25884:25884 splayer
-
-# 或使用 Docker Compose
-docker-compose up -d
-```
-
-#### 在线拉取
-
-```bash
-# 从 Docker Hub 拉取
-docker pull imsyy/splayer:latest
-
-# 从 GitHub Container Registry 拉取
-docker pull ghcr.io/imsyy/splayer:latest
-
-# 运行容器
-docker run -d --name SPlayer -p 25884:25884 imsyy/splayer:latest
-```
-
-启动成功后访问 `http://localhost:25884`
-
-### Vercel 部署
-
-1. 先部署 [NeteaseCloudMusicApi](https://github.com/neteasecloudmusicapienhanced/api-enhanced) 并获取 API 地址
-2. Fork 本仓库到你的 GitHub 账号
-3. 复制 `/.env.example` 为 `/.env` 并配置：
-   ```
-   VITE_API_URL = "https://your-api-url.com"
-   ```
-4. 在 Vercel 导入项目
-5. 设置 `Output Directory` 为 `out/renderer`
-6. 点击 Deploy 完成部署
+仓库仍保留上游的 Docker 配置和 Vercel 部署说明作为参考，但上游文档中的 `imsyy/splayer` 镜像、GitHub Actions 与 Vercel 示例指向的是原项目，不代表本 fork 已发布或维护对应服务。自行部署前请核对构建入口、服务端 API 与许可证义务，尤其是通过网络向他人提供修改版时的 AGPL-3.0 源码提供要求。
 
 ## 🛠 本地开发环境
 
 ### 系统要求
 
-- **Node.js**: v22.0.0 或更高版本 (推荐 v24 LTS)
-- **pnpm**: v8.0.0 或更高版本
+- **Node.js**: v20 或更高版本（当前开发使用 v24 LTS）
+- **pnpm**: 仅使用 pnpm，建议与 `package.json` 的 `packageManager` 一致（`pnpm@10.28.1`）
 - **Git**: 最新版本
 - **操作系统**: Windows 10+, macOS 10.15+, 或 Linux
 
@@ -88,14 +44,16 @@ nvm install 24
 验证安装：
 
 ```bash
-node --version   # 应显示 v22.x.x 或更高
-npm --version
+node --version   # 应显示 v20.x.x 或更高
+corepack --version
 ```
 
 #### 2. 安装 pnpm
 
 ```bash
-npm install -g pnpm
+# 推荐通过 Corepack 启用项目声明的版本
+corepack enable
+corepack prepare pnpm@10.28.1 --activate
 
 # 验证安装
 pnpm --version

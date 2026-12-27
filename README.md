@@ -1,281 +1,131 @@
-> [!IMPORTANT]
->
-> # SPlayer-M1X 改版声明
->
-> 本仓库是 [SPlayer](https://github.com/SPlayer-Dev/SPlayer) 的修改版，由 Morr1X莫锂（[@MlxM1X](https://github.com/MlxM1X)）维护。
-> 原作者 imsyy 及所有贡献者的版权、署名、许可信息和上游链接均予保留；本修改版继续按 **AGPL-3.0** 发布。
-> 修改范围、版权归属及分发时的源码提供义务见 [NOTICE.md](NOTICE.md)。项目仓库为 [MlxM1X/Splayer-M1X](https://github.com/MlxM1X/Splayer-M1X)（当前为私有仓库）。
+# SPlayer-M1X
 
-> [!CAUTION]
->
-> # 本项目进入维护模式
->
-> 项目已进入维护模式，后续仅进行必要的维护与重大问题修复，不再主动开发新功能
->
-> 新功能及后续版本请移步 [SPlayer-Next](https://github.com/SPlayer-Dev/SPlayer-Next)
+基于 [SPlayer](https://github.com/SPlayer-Dev/SPlayer) 的独立修改版，由 [Morr1X莫锂](https://github.com/MlxM1X) 维护。本 fork 以 Naive UI 为基础，重点打磨桌面端的视觉一致性、主题适配、窗口体验与播放交互，不是上游官方发行版。
 
-<div align="center">
-<img alt="logo" height="100" width="100" src="public/icons/favicon.png" />
-<h2> SPlayer-M1X </h2>
-<p> 基于 SPlayer 的简约音乐播放器改版 </p>
-
-[API Docs](https://splayer.imsyy.top/api.html) | [开发版](https://github.com/imsyy/SPlayer/actions) | [发行版](https://splayer.imsyy.top/download.html)
-
-<br />
-
-[![Stars](https://img.shields.io/github/stars/imsyy/SPlayer?style=flat)](https://github.com/imsyy/SPlayer/stargazers)
-[![Version](https://img.shields.io/github/v/release/imsyy/SPlayer)](https://github.com/imsyy/SPlayer/releases)
-[![Build Release](https://github.com/imsyy/SPlayer/actions/workflows/release.yml/badge.svg)](https://github.com/imsyy/SPlayer/actions/workflows/release.yml)
-[![License](https://img.shields.io/github/license/imsyy/SPlayer)](https://github.com/imsyy/SPlayer/blob/dev/LICENSE)
-[![Issues](https://img.shields.io/github/issues/imsyy/SPlayer)](https://github.com/imsyy/SPlayer/issues)
-[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/imsyy/SPlayer)
-
-</div>
-
-![main](/screenshots/SPlayer.jpg)
-
-## 说明
-
-![提示](/screenshots/gitcodes.png)
+- 当前版本：`3.1.1-m1x.1`（fork 版本，不是上游版本）
+- 上游基线：`SPlayer-Dev/SPlayer` 的 `dev` 分支，提交 [`40d9ec6`](https://github.com/SPlayer-Dev/SPlayer/commit/40d9ec606cc1e323c964ffea7bf0ab02f137e93b)，应用版本 `3.1.1`
+- 许可证：[AGPL-3.0](LICENSE)
+- 修改与版权声明：[NOTICE.md](NOTICE.md)
+- 更新日志：[CHANGELOG.md](CHANGELOG.md)
 
 > [!IMPORTANT]
->
-> ### 严肃警告
->
-> - 请务必遵守 [GNU Affero General Public License (AGPL-3.0)](https://www.gnu.org/licenses/agpl-3.0.html) 许可协议
-> - 在您的修改、演绎、分发或派生项目中，必须同样采用 **AGPL-3.0** 许可协议，**并在适当的位置包含本项目的许可和版权信息**
-> - 若您用于售卖或其他盈利用途，**必须提供本项目的源代码及原项目链接**。另外由于本项目涉及第三方，**售卖后可能遭受法律或诉讼风险**。如若发现违反许可协议，作者保留追究法律责任的权利
-> - 禁止在二开项目中修改程序原版权信息（ 您可以添加二开作者信息 ）
-> - 感谢您的尊重与理解
+> 原项目 SPlayer 的作者 imsyy、上游贡献者及原项目的版权、署名和许可信息均予保留。SPlayer-M1X 的修改不改变上游许可证，也不代表上游官方对本修改版作出任何认可或背书。
 
-- 本项目采用 [Vue 3](https://cn.vuejs.org/) + [TypeScript](https://www.typescriptlang.org/) + [Naïve UI](https://www.naiveui.com/) + [Electron](https://www.electronjs.org/zh/docs/latest/) 开发
-- Node.js 版本要求：>= 20，包管理器：pnpm >= 10
-- 默认会构建原生模块，需准备 Rust 工具链；如仅需要网页端构建或暂时跳过，可设置环境变量 `SKIP_NATIVE_BUILD=true`
-- 支持网页端与客户端，由于设备有限，目前仅保证 Windows 系统的适配，其他平台如遇问题可以提 Issue 或自行解决后选择提 PR
-<!-- - 仅对移动端做了基础适配，**不保证功能全部可用** -->
+## 这个 fork 改了什么
 
-<!--  > 请注意，本程序不打算开发移动端，也不会对移动端进行完美适配，仅保证基础可用性 -->
+相对上游 `3.1.1`，主要改动集中在 Windows 桌面端体验；下列内容按功能域概括，细项见 [CHANGELOG.md](CHANGELOG.md) 与 Git 提交历史。
 
-- 欢迎各位大佬 `Star` 😍
+### 品牌与发行
 
-## 🧑‍💻 开发
+- 产品名、窗口标题、应用标识、安装包/快捷方式名称、界面品牌、Splash、用户协议与关于页改为 SPlayer-M1X。
+- 应用标识使用 `com.morr1x.splayer-m1x`，更新源指向本 fork 的私有仓库。
+- 私有更新源仅在运行时提供 `GH_TOKEN` 或 `GITHUB_TOKEN` 时请求；未提供时跳过更新，不把令牌写入源码或配置文件。
+- 版本采用 `<上游基线>-m1x.<序号>` 方案，`3.1.1-m1x.1` 是首个带 M1X 序号的应用版本。
 
-### 快速开始
+### 启动与窗口
 
-1. 安装依赖：`pnpm install`
-2. 复制 `.env.example` 为 `.env` 并按需修改
-3. 启动开发：`pnpm dev`
-4. 构建：
-   - `pnpm build`
-   - `pnpm build:win`
+- 使用独立 Splash 替换原启动 Loading，先呈现启动画面再加载主进程重模块。
+- Splash 按已保存主题选择深色或浅色资源：显式深/浅跟随应用设置，`auto`、无主题记录或首次启动读取系统深浅模式；自定义背景固定使用深色界面。
+- 主窗口先以正确的主题原生底色显示，Vue 应用与路由骨架挂载后立刻淡入界面（`0.25s`），不再等待音乐、歌单和网络请求完成。
+- 设置改为独立窗口并支持窄屏抽屉，最小宽度降至 `520px`；主题配置和均衡器、自动关闭、AB 循环、播放速度四项播放工具使用独立子窗口。
+- 主窗口打开阻塞窗口时使用覆盖式背景模糊遮罩；子窗口同步背景预览与主题状态。
 
-### 跳过原生模块构建
+### 视觉系统与主题
 
-默认会编译 `native/*` 下的原生模块（需要 Rust）。如果你的场景不需要原生能力，可设置 `SKIP_NATIVE_BUILD=true` 后再执行 `pnpm dev` / `pnpm build`。
+- 保留 Vue 3 + Naive UI，不引入 MD3 或其他 UI 组件库。
+- 深浅两套视觉主题拆分为独立 token 文件，常用控件尺寸、圆角、悬停时长集中到 `UI_TUNING`。
+- 统一卡片、歌手、歌单、选项卡、可点击标签、菜单、悬浮按钮和图标按钮的悬停/按压反馈，并区分“进入立即响应、离开渐隐”的节奏。
+- 主题配置色块使用选中色作为强调色；封面/背景图等动态取色对开关填充色做 HCT 明度钳制，避免接近白色圆钮。
+- 优化背景图模式下的内置窗口、卡片、菜单和遮罩底色；背景 Blob URL 原子替换，避免切换背景时闪烁。
 
-## 👀 Demo
+### 菜单、列表与播放交互
 
-- 在线演示：[SPlayer](https://splayer.20100907.xyz)
+- 重写歌单、封面和搜索历史等右键/下拉菜单的切换逻辑：旧菜单退场后再展示新菜单，避免快速换位时丢失入场动画。
+- 播放队列按钮按下（`pointerdown`）即响应；统一无边框与全屏队列头部留白并调整抽屉动画。
+- 播放队列每首歌首次打开时把正在播放项对齐到视口顶部；手动滚动后关闭再打开保持位置，切歌后才重新对齐，末尾附近歌曲按自然滚动范围处理。
+- 扩大主进度条透明命中区域，加载期间冻结进度显示位置；为播放/暂停图标增加方向正确的旋转淡入淡出切换。
+- 任务栏歌词首次播放与暂停同步修正、悬停原位交叉淡化、控制按钮悬停反馈调整；关闭歌词切换动画时可延迟跳转避免空白。
 
-  > 如打不开，说明已经失效请自行前往 [获取](#️-获取)
+### 稳定性与体验细节
 
-## 🎉 功能
+- 启动阶段修复 `userData` 过早初始化可能导致的配置/登录令牌目录分离，并修复 Splash 卡死和窗口打开异常。
+- 修复缩放/路由切换动画锚点，使其以可见视口中心为准。
+- 修正推荐卡片与歌单菜单类名冲突、按钮命中区与动画冲突、浅色/全屏控件可读性等问题。
+- 上述桌面端改进主要按 Windows 环境开发和验证；macOS、Linux 与 Web 能力主要继承自上游，未逐一保证同等体验。
 
-- ✨ 支持扫码登录
-- 📱 支持手机号登录
-- ~~📅 自动进行每日签到及云贝签到~~
-- 💻 支持桌面歌词
-- 💻 支持切换为本地播放器，此模式将不会连接网络
-- 🎨 封面主题色自适应，支持全站着色
-- 🌚 Light / Dark / Auto 模式自动切换
-- 📁 本地歌曲管理及分类（建议先使用 [音乐标签](https://www.cnblogs.com/vinlxc/p/11347744.html) 进行匹配后再使用）
-- 📁 本地音乐标签编辑及封面修改
-- ➕ 新建歌单及歌单编辑
-- ❤️ 收藏 / 取消收藏歌单或歌手
-- ☁️ 云盘音乐上传
-- 📂 云盘内歌曲播放
-- 🔄 云盘内歌曲纠正
-- 🗑️ 云盘歌曲删除
-- 🌐 支持 Subsonic / Navidrome 等流媒体服务（多服务器支持、自动连接）
-- 📝 支持逐字歌词
-- 🔄 歌词滚动以及歌词翻译
-- 📹 MV 与视频播放
-- 🎶 音乐频谱显示
-- ⏭️ 音乐渐入渐出
-- 🔄 支持 PWA
-- 💬 支持评论区
-- 🎵 支持 Last.fm Scrobble（播放记录上报）
-- 📱 移动端基础适配
+## 上游已有的功能
 
-## 🖼️ 界面展示
+本 fork 继承 SPlayer 的网易云音乐客户端能力，包括账号登录、推荐与歌单、搜索、播放历史、本地音乐管理与标签编辑、歌词与桌面歌词、任务栏歌词、播放队列、评论、MV、下载、云盘、Subsonic / Navidrome 等流媒体接入，以及 Last.fm 记录等。具体可用性受账号权限、第三方接口与网络环境影响；这些基础能力大部分来自上游，不是本 fork 原创。
 
-> 开发中，仅供参考
+## 运行与构建
 
-<details>
-<summary> 主页面 </summary>
+### 环境要求
 
-![主页面](/screenshots/SPlayer%20-%20主页面.jpg)
+- 优先支持 Windows 10/11。
+- Node.js `>= 20`，当前开发使用 Node.js 24 LTS。
+- 仅使用 pnpm，版本以 `package.json` 的 `packageManager` 字段为准（`pnpm@10.28.1`）。
+- 默认构建 `native/*` 原生模块需要 Rust 工具链；不需要原生能力的场景可设 `SKIP_NATIVE_BUILD=true`。
 
-</details>
-
-<details>
-<summary> 播放页面 </summary>
-
-![播放页面](/screenshots/SPlayer%20-%20播放页面.jpg)
-
-</details>
-
-<details>
-<summary> 发现页面 </summary>
-
-![发现页面](/screenshots/SPlayer%20-%20发现页面.jpg)
-
-</details>
-
-<details>
-<summary> 歌单页面 </summary>
-
-![发现页面](/screenshots/SPlayer%20-%20歌单页面.jpg)
-
-</details>
-
-<details>
-<summary> 评论页面 </summary>
-
-![发现页面](/screenshots/SPlayer%20-%20评论页面.jpg)
-
-</details>
-
-<details>
-<summary> 本地音乐 </summary>
-
-![发现页面](/screenshots/SPlayer%20-%20本地音乐.jpg)
-
-</details>
-
-## 📦️ 获取
-
-### 二进制安装方案
-
-#### 稳定版
-
-通常情况下，可以在 [Releases](https://github.com/imsyy/SPlayer/releases) 中获取稳定版
-
-也可前往 [SPlayer 官网](https://splayer.imsyy.top/) 获取稳定版
-
-#### 开发版
-
-可以通过 GitHub Actions 工作流获取最新的开发版
-
-[Dev Workflow](https://github.com/imsyy/SPlayer/actions/workflows/dev.yml)
-
-### 自行部署方案
-
-#### ⚙️ Docker 部署
-
-> 安装及配置 `Docker` 将不在此处说明，请自行解决
-
-##### 本地构建
-
-> 请尽量拉取最新分支后使用本地构建方式，在线部署的仓库可能更新不及时
+### 从源码启动
 
 ```bash
-# 构建
-docker build -t splayer .
-
-# 运行
-docker run -d --name SPlayer -p 25884:25884 splayer
-# 或使用 Docker Compose
-docker-compose up -d
+pnpm install
+cp .env.example .env
+pnpm dev
 ```
 
-Docker 镜像内包含网页端以及运行所需的服务，默认通过 `25884` 端口访问。
+Windows PowerShell 可用 `Copy-Item .env.example .env`。`.env` 中的端口、API 地址按需调整，不要提交私人令牌。
 
-##### 在线部署
+### 检查与构建
 
 ```bash
-# 从 Docker Hub 拉取
-docker pull imsyy/splayer:latest
-# 从 GitHub ghcr 拉取
-docker pull ghcr.io/imsyy/splayer:latest
-
-# 运行
-docker run -d --name SPlayer -p 25884:25884 imsyy/splayer:latest
+pnpm format
+pnpm typecheck
+pnpm lint
+pnpm build
+pnpm build:win
 ```
 
-以上步骤成功后，将会在本地 [localhost:25884](http://localhost:25884/) 启动，如需更换端口，请自行修改命令行中的第一个端口号
+- `pnpm build` 会构建原生模块、运行类型检查并执行 Electron 渲染层构建。
+- 安装包、便携版等输出到 `dist/`；文件名包含当前版本号，例如 `SPlayer-M1X-3.1.1-m1x.1-x64-setup.exe`（具体目标由构建参数决定）。
+- `pnpm build:mac`、`pnpm build:linux` 与 `pnpm build:web` 仍保留，但本 fork 未对它们做与 Windows 同等级的验收。
 
-#### ⚙️ Vercel 部署
+## 获取与更新
 
-> 其他部署平台大致相同，在此不做说明
+- 本 fork 的开发仓库由维护者私有托管，未向公众开放匿名下载；请勿把上游 [SPlayer Releases](https://github.com/SPlayer-Dev/SPlayer/releases) 的安装包误认为 SPlayer-M1X。
+- 如需试用本修改版，请从源码自行构建，或使用维护者实际提供的构建产物。
+- 应用内更新只面向本 fork；私有仓库未配置令牌时检查更新会提示并跳过，这是预期行为，不是网络故障。配置方式见 [electron/main/update/index.ts](electron/main/update/index.ts)，令牌只从环境变量读取。
 
-1. 本程序依赖 [NeteaseCloudMusicApi](https://github.com/neteasecloudmusicapienhanced/api-enhanced) 运行，请确保您已成功部署该项目或兼容的项目，并成功取得在线访问地址
-2. 点击本仓库右上角的 `Fork`，复制本仓库到你的 `GitHub` 账号
-3. 复制 `/.env.example` 文件并重命名为 `/.env`
-4. 将 `.env` 文件中的 `VITE_API_URL` 改为第一步得到的 API 地址
+## 仓库结构
 
-   ```js
-   VITE_API_URL = "https://example.com";
-   ```
+```text
+SPlayer/
+├─ src/                 Vue 3 渲染进程（页面、组件、主题、Pinia）
+├─ electron/            Electron 主进程、preload、IPC、窗口与内置服务
+├─ native/              Rust/N-API 原生模块与 WASM 组件
+├─ splash/              Splash 深浅主题图片
+├─ docs/                文档站点（部分说明继承自上游，本 fork 补充了入口说明）
+├─ scripts/             开发、原生构建与发布辅助脚本
+├─ windows/             独立 Windows 小工具/歌词窗口
+└─ screenshots/         继承自上游的界面截图
+```
 
-5. 将 `Build and Output Settings` 中的 `Output Directory` 改为 `out/renderer`
+上游架构、API 与原生模块细节仍可参考 `docs/`；其中提到的上游下载地址、Docker 镜像、贡献流程与上游维护计划不等同于本 fork 的发布或支持渠道。
 
-   ![build](/screenshots/build.jpg)
+## 许可证与合规
 
-6. 点击 `Deploy`，即可成功部署
+- 本仓库以 **GNU Affero General Public License v3.0（AGPL-3.0）** 发布，完整条文见 [LICENSE](LICENSE)。该文件与上游基线逐字一致，未移除或替换。
+- 原始版权：`Copyright © imsyy 2023`。修改部分版权：`Copyright © 2026 Morr1X莫锂`。具体来源、修改范围与上游提交见 [NOTICE.md](NOTICE.md)。
+- 分发本修改版的安装包、可执行文件或其他二进制时，必须同时满足 AGPL-3.0：保留许可证与版权声明，并向接收者提供对应版本的完整源码及构建所需信息，使其能够复制、修改并重新构建。**仅提供一个私有仓库链接不等于履行源码提供义务。**
+- 如将修改版作为网络服务提供给他人使用，也应按 AGPL-3.0 第 13 条提供对应源码的获取方式。
+- AGPL-3.0 允许商业使用；但本 fork 不因此授予任何第三方商标、网易云音乐接口、字体、图片、歌词或其他第三方内容的使用权。使用第三方服务时仍需遵守其条款。本项目与网易云音乐及上游作者不存在官方关联，不提供担保。
+- 本文件是项目层面的合规说明，不构成法律意见；对外发行前请结合实际分发方式核对 AGPL-3.0 义务。
 
-#### ⚙️ 服务器部署
+## 致谢
 
-1. 重复 `⚙️ Vercel 部署` 中的 1 - 4 步骤
-2. 克隆仓库
+感谢上游 SPlayer 作者 [imsyy](https://github.com/imsyy) 及所有贡献者，也感谢下列项目与社区提供的灵感或基础能力：
 
-   ```bash
-   git clone https://github.com/imsyy/SPlayer.git
-   ```
-
-3. 安装依赖
-
-   ```bash
-   pnpm install
-   ```
-
-4. 编译打包
-
-   ```bash
-   pnpm build
-   ```
-
-5. 将站点运行目录设置为 `out/renderer` 目录
-
-#### ⚙️ 本地部署
-
-1. 本地部署需要用到 `Node.js`（>= 20），可前往 [Node.js 官网](https://nodejs.org/zh-cn/) 下载安装包，请下载最新稳定版
-2. 安装 pnpm（>= 10）
-
-   ```bash
-   corepack enable
-   # 或
-   npm install pnpm -g
-   ```
-
-3. 克隆仓库并拉取至本地，此处不再赘述
-4. 使用 `pnpm install` 安装项目依赖（若安装过程中遇到网络错误，请使用国内镜像源替代，此处不再赘述）
-5. 复制 `.env.example` 文件并重命名为 `.env` 并修改配置（如需跳过原生模块构建，可设置 `SKIP_NATIVE_BUILD=true`）
-6. 打包客户端，请依据你的系统类型来选择，打包成功后，会输出安装包或可执行文件在 `/dist` 目录中，可自行安装
-
-   > 默认情况下，构建命令仅会构建当前系统架构的版本。如需构建特定架构（如 x64 + arm64），请在命令后追加参数，例如：`pnpm build:win -- --x64 --arm64`
-
-   | 命令               | 系统类型 |
-   | ------------------ | -------- |
-   | `pnpm build:win`   | Windows  |
-   | `pnpm build:linux` | Linux    |
-   | `pnpm build:mac`   | macOS    |
-
-## 😘 鸣谢
-
-特此感谢为本项目提供支持与灵感的项目：
-
-- [NeteaseCloudMusicApi](https://github.com/neteasecloudmusicapienhanced/api-enhanced)
+- [NeteaseCloudMusicApi Enhanced](https://github.com/neteasecloudmusicapienhanced/api-enhanced)
 - [YesPlayMusic](https://github.com/qier222/YesPlayMusic)
 - [UnblockNeteaseMusic](https://github.com/UnblockNeteaseMusic/server)
 - [applemusic-like-lyrics](https://github.com/Steve-xmh/applemusic-like-lyrics)
@@ -283,40 +133,4 @@ docker run -d --name SPlayer -p 25884:25884 imsyy/splayer:latest
 - [refined-now-playing-netease](https://github.com/solstice23/refined-now-playing-netease)
 - [material-color-utilities](https://github.com/material-foundation/material-color-utilities)
 
-## 🗺️ 贡献者联盟
-
-欢迎加入我们 🥰! 一起为 SPlayer 贡献一份力量。
-感谢以下所有贡献者 💖
-
-<a href="https://github.com/imsyy/SPlayer/graphs/contributors" target="_blank" rel="noopener">
-  <img src="https://contrib.rocks/image?repo=imsyy/SPlayer&max=30&anon=1&v=1"
-    alt="SPlayer 项目贡献者"
-    width="650"
-    loading="lazy"
-  />
-</a>
-
-## 📢 免责声明
-
-本项目部分功能使用了网易云音乐的第三方 API 服务，**仅供个人学习研究使用，禁止用于商业及非法用途**
-
-同时，本项目开发者承诺 **严格遵守相关法律法规和网易云音乐 API 使用协议，不会利用本项目进行任何违法活动。** 如因使用本项目而引起的任何纠纷或责任，均由使用者自行承担。**本项目开发者不承担任何因使用本项目而导致的任何直接或间接责任，并保留追究使用者违法行为的权利**
-
-请使用者在使用本项目时遵守相关法律法规，**不要将本项目用于任何商业及非法用途。如有违反，一切后果由使用者自负。** 同时，使用者应该自行承担因使用本项目而带来的风险和责任。本项目开发者不对本项目所提供的服务和内容做出任何保证
-
-感谢您的理解
-
-## 📜 开源许可
-
-- **本项目仅供个人学习研究使用，禁止用于商业及非法用途**
-- 本项目基于 [GNU Affero General Public License (AGPL-3.0)](https://www.gnu.org/licenses/agpl-3.0.html) 许可进行开源
-  1. **修改和分发：** 任何对本项目的修改和分发都必须基于 AGPL-3.0 进行，源代码必须一并提供
-  2. **派生作品：** 任何派生作品必须同样采用 AGPL-3.0，并在适当的地方注明原始项目的许可证
-  3. **注明原作者：** 在任何修改、派生作品或其他分发中，必须在适当的位置明确注明原作者及其贡献
-  4. **免责声明：** 根据 AGPL-3.0，本项目不提供任何明示或暗示的担保。请详细阅读 [GNU Affero General Public License (AGPL-3.0)](https://www.gnu.org/licenses/agpl-3.0.html) 以了解完整的免责声明内容
-  5. **社区参与：** 欢迎社区的参与和贡献，我们鼓励开发者一同改进和维护本项目
-  6. **许可证链接：** 请阅读 [GNU Affero General Public License (AGPL-3.0)](https://www.gnu.org/licenses/agpl-3.0.html) 了解更多详情
-
-## ⭐ Star History
-
-[![Star History Chart](https://api.star-history.com/svg?repos=imsyy/SPlayer&type=Date)](https://star-history.com/#imsyy/SPlayer&Date)
+上游贡献者列表见 [SPlayer Contributors](https://github.com/SPlayer-Dev/SPlayer/graphs/contributors)。SPlayer-M1X 独立维护，上游作者和贡献者不对本修改版提供支持或担保。

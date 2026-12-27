@@ -224,11 +224,14 @@ jobs:
         shell: bash
         run: |
           TAG="${GITHUB_REF#refs/tags/}"
-          # 固定维护说明
+          # SPlayer-M1X 发行说明
           cat > notes.md <<'EOF'
-          ## 本项目进入维护模式
-          > 项目已进入维护模式，后续仅进行必要的维护与重大问题修复，不再主动开发新功能
-          > 新功能及后续版本请移步 [SPlayer-Next](https://github.com/SPlayer-Dev/SPlayer-Next)
+          ## SPlayer-M1X
+
+          > 基于 SPlayer 的独立修改版，不是上游官方发行版。
+
+          本版本仅包含 SPlayer-M1X 的改动。项目继续按 AGPL-3.0 发布；上游版权归 imsyy 及 SPlayer 贡献者所有。
+          分发二进制时请同时提供对应源码、许可证与修改声明，详见仓库中的 NOTICE.md。
 
           EOF
           # 重跑场景

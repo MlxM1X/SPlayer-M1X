@@ -2,21 +2,15 @@
   <div class="setting-type">
     <div class="set-list">
       <n-h3> 关于软件 </n-h3>
-      <n-alert type="warning" style="margin-bottom: 12px">
-        <template #header>本项目已进入维护模式</template>
-        后续仅进行必要的维护与重大问题修复，不再主动开发新功能。新功能及后续版本请移步
-        <n-button
-          text
-          type="primary"
-          @click="openLink('https://github.com/SPlayer-Dev/SPlayer-Next')"
-        >
-          SPlayer-Next
-        </n-button>
+      <n-alert type="info" style="margin-bottom: 12px">
+        <template #header>{{ APP_NAME }} 修改版</template>
+        基于 {{ ORIGINAL_AUTHOR }} 的 SPlayer，由
+        {{ APP_AUTHOR }} 独立维护，不代表上游官方。上游版权、署名与 AGPL-3.0 许可继续保留。
       </n-alert>
       <n-card class="set-item">
         <n-flex align="center" class="about">
           <SvgIcon name="SPlayer" size="26" />
-          <n-text class="logo-name">SPlayer</n-text>
+          <n-text class="logo-name">{{ APP_NAME }}</n-text>
           <n-tag v-if="statusStore.isDeveloperMode" size="small" type="warning" round> DEV </n-tag>
           <n-tag class="tag-button" size="small" type="primary" round @click="openDeveloperMode">
             {{ packageJson.version }}
@@ -220,6 +214,7 @@ import { debounce } from "lodash-es";
 import { useStatusStore } from "@/stores";
 import { isElectron } from "@/utils/env";
 import packageJson from "@/../package.json";
+import { APP_AUTHOR, APP_NAME, ORIGINAL_AUTHOR } from "@shared";
 
 const statusStore = useStatusStore();
 
@@ -331,7 +326,7 @@ const communityData = [
     icon: "Github",
   },
   {
-    name: "官方博客",
+    name: "上游作者博客",
     url: packageJson.blog,
     icon: "RssFeed",
   },

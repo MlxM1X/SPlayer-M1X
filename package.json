@@ -2,11 +2,14 @@
   "name": "splayer-m1x",
   "productName": "SPlayer-M1X",
   "desktopName": "com.morr1x.splayer-m1x",
-  "version": "3.1.1",
+  "version": "3.1.1-m1x.1",
   "packageManager": "pnpm@10.28.1",
-  "description": "SPlayer-M1X - 基于 SPlayer 的本地改版音乐播放器",
+  "description": "SPlayer-M1X - 基于 SPlayer 的独立修改版音乐播放器，专注桌面视觉与交互",
   "main": "./out/main/index.js",
-  "author": "imsyy",
+  "author": {
+    "name": "imsyy",
+    "url": "https://github.com/imsyy"
+  },
   "contributors": [
     {
       "name": "Morr1X莫锂",
@@ -14,10 +17,10 @@
     }
   ],
   "copyright": "Copyright © imsyy 2023; Modifications Copyright © 2026 Morr1X莫锂",
-  "home": "https://github.com/MlxM1X/Splayer-M1X",
-  "github": "https://github.com/MlxM1X/Splayer-M1X",
+  "home": "https://github.com/MlxM1X/SPlayer-M1X",
+  "github": "https://github.com/MlxM1X/SPlayer-M1X",
   "blog": "https://blog.imsyy.top",
-  "repository": "github:MlxM1X/Splayer-M1X",
+  "repository": "github:MlxM1X/SPlayer-M1X",
   "license": "AGPL-3.0",
   "license-file": "LICENSE",
   "engines": {

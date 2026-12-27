@@ -28,8 +28,8 @@ jobs:
                 `🚀 我们已经收到您的反馈，会尽快确认你的问题`,
                 ``,
                 `在等待回复期间，您可以：`,
-                `  - 📖 查看 [项目文档](https://github.com/SPlayer-Dev/SPlayer/blob/dev/README.md)`,
-                `  - 🔍 搜索 [现有 Issues](https://github.com/SPlayer-Dev/SPlayer/issues) 查看是否有类似问题`,
+                `  - 📖 查看 [项目文档](https://github.com/${context.repo.owner}/${context.repo.repo}#readme)`,
+                `  - 🔍 搜索 [现有 Issues](https://github.com/${context.repo.owner}/${context.repo.repo}/issues) 查看是否有类似问题`,
               ].join('\n'),
             });
 
