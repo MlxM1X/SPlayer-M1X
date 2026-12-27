@@ -1,5 +1,5 @@
 import { app, BrowserWindow, screen, shell } from "electron";
-import { UI_TUNING } from "@shared";
+import { MODE_BACKGROUND_HEX, UI_TUNING } from "@shared";
 import { processLog } from "../logger";
 import { mainWinUrl } from "../utils/config";
 import { createWindow } from "./index";
@@ -67,7 +67,7 @@ class SettingsWindow {
       center: false,
       minWidth: cfg.minWidth,
       minHeight: cfg.minHeight,
-      backgroundColor: "#18181c",
+      backgroundColor: MODE_BACKGROUND_HEX.dark,
     });
     if (!win) return null;
     this.win = win;

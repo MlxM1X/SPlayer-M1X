@@ -3,6 +3,7 @@ import { mainWinUrl } from "../utils/config";
 import { processLog } from "../logger";
 import { createWindow } from "./index";
 import mainWindow from "./main-window";
+import { MODE_BACKGROUND_HEX } from "@shared";
 
 type PopupMeta = {
   title: string;
@@ -135,7 +136,7 @@ class PopupWindows {
       center: false,
       minWidth: meta.minWidth ?? Math.min(360, bounds.width),
       minHeight: meta.minHeight ?? Math.min(260, bounds.height),
-      backgroundColor: "#18181c",
+      backgroundColor: MODE_BACKGROUND_HEX.dark,
       ...(meta.blocking && parent ? { parent, modal: true } : {}),
     });
     if (!win) return null;

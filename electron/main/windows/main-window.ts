@@ -4,6 +4,7 @@ import { useStore } from "../store";
 import { isLinux, isWin, mainWinUrl } from "../utils/config";
 import { loadNativeModule } from "../utils/native-loader";
 import { createWindow } from "./index";
+import { MODE_BACKGROUND_HEX } from "@shared";
 
 type toolModule = typeof import("@native/tools");
 const tools: toolModule = loadNativeModule("tools.node", "tools");
@@ -130,7 +131,7 @@ class MainWindow {
       minHeight: 600,
       minWidth: 800,
       show: false,
-      backgroundColor: "#101014",
+      backgroundColor: MODE_BACKGROUND_HEX.dark,
     });
     if (!this.win) return null;
     // 加载地址

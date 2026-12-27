@@ -12,18 +12,19 @@ import { useSettingStore, useStatusStore } from "@/stores";
 import { argbToRgb } from "./helper";
 import { chunk } from "lodash-es";
 import { sendTaskbarThemeColor } from "@/core/player/PlayerIpc";
+import { MODE_BACKGROUND } from "@shared";
 
 // 单调主题（纯色模式）
 export const MONOTONOUS_THEME = {
   main: { r: 239, g: 239, b: 239 },
   light: {
     primary: { r: 10, g: 10, b: 10 },
-    background: { r: 238, g: 238, b: 238 },
+    background: { ...MODE_BACKGROUND.light },
     "surface-container": { r: 212, g: 212, b: 212 },
   },
   dark: {
     primary: { r: 239, g: 239, b: 239 },
-    background: { r: 31, g: 31, b: 31 },
+    background: { ...MODE_BACKGROUND.dark },
     "surface-container": { r: 39, g: 39, b: 39 },
   },
 };
@@ -39,13 +40,16 @@ const getAccentColor = (argb: number) => {
   return { r, g, b };
 };
 
-// 动态取色可能接近白色，限制开关填充色的最高明度，拉开与白色圆钮的差距
-const MAX_SWITCH_ACCENT_TONE = 75;
+// 动态取色可能接近白色，限制明度并提高彩度，拉开与白色圆钮的差距
+const MAX_SWITCH_ACCENT_TONE = 64;
+const SWITCH_ACCENT_CHROMA_BOOST = 1.25;
+const MIN_SWITCH_ACCENT_CHROMA = 40;
 const clampSwitchAccent = (color: { r: number; g: number; b: number }) => {
   const argb = (0xff000000 | (color.r << 16) | (color.g << 8) | color.b) >>> 0;
   const hct = Hct.fromInt(argb);
-  if (hct.tone <= MAX_SWITCH_ACCENT_TONE) return color;
-  return getAccentColor(Hct.from(hct.hue, hct.chroma, MAX_SWITCH_ACCENT_TONE).toInt());
+  const tone = Math.min(hct.tone, MAX_SWITCH_ACCENT_TONE);
+  const chroma = Math.max(hct.chroma * SWITCH_ACCENT_CHROMA_BOOST, MIN_SWITCH_ACCENT_CHROMA);
+  return getAccentColor(Hct.from(hct.hue, chroma, tone).toInt());
 };
 
 /**
@@ -62,13 +66,13 @@ const getThemeSchema = (theme: Theme, variant: keyof Theme["palettes"] = "second
     main: getColor(90),
     light: {
       primary: getColor(10),
-      background: getColor(94),
+      background: { ...MODE_BACKGROUND.light },
       "surface-container": getColor(90),
       "theme-accent": accent,
     },
     dark: {
       primary: getColor(90),
-      background: getColor(20),
+      background: { ...MODE_BACKGROUND.dark },
       "surface-container": getColor(16),
       "theme-accent": accent,
     },
@@ -125,11 +129,12 @@ export const setColorSchemes = (
       ? clampSwitchAccent(accentSource)
       : accentSource
     : undefined;
-  // 是否全局应用
+  if (colorModeData) {
+    // 背景始终使用模式固定底色，不跟随动态取色
+    colorModeData.background = { ...MODE_BACKGROUND[mode] };
+  }
+  // 非全局着色时容器也保持中性表面
   if (!settingStore.themeGlobalColor && colorModeData) {
-    // 修改关键颜色
-    colorModeData.background =
-      mode === "dark" ? { r: 16, g: 16, b: 20 } : { r: 246, g: 246, b: 246 };
     colorModeData["surface-container"] =
       mode === "dark" ? { r: 24, g: 24, b: 28 } : { r: 255, g: 255, b: 255 };
   }

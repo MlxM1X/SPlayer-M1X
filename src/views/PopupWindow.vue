@@ -1,6 +1,6 @@
 <template>
-  <div class="popup-window" :class="[popupKey, { 'tool-window': isToolWindow }]">
-    <div v-if="isToolWindow && backgroundPreviewUrl" class="popup-background" aria-hidden="true">
+  <div class="popup-window" :class="popupKey">
+    <div v-if="backgroundPreviewUrl" class="popup-background" aria-hidden="true">
       <div
         class="popup-background-image"
         :style="{
@@ -22,18 +22,13 @@
 <script setup lang="ts">
 import type { Component } from "vue";
 import type { PopupToolAction } from "@/utils/popupToolActions";
-import { useDataStore, useStatusStore } from "@/stores";
-import {
-  createSettingsBackgroundPreview,
-  SETTINGS_BACKGROUND_PREVIEW_EVENT,
-} from "@/utils/backgroundPreview";
+import { useStatusStore } from "@/stores";
+import { useSubwindowBackground } from "@/composables/useSubwindowBackground";
 
 const route = useRoute();
 const popupKey = computed(() => String(route.query.key || ""));
 const statusStore = useStatusStore();
-const dataStore = useDataStore();
-const TOOL_POPUP_KEYS = new Set(["change-rate", "auto-close", "ab-loop", "equalizer"]);
-const isToolWindow = computed(() => TOOL_POPUP_KEYS.has(popupKey.value));
+const { backgroundPreviewUrl } = useSubwindowBackground();
 const components: Record<string, Component> = {
   "theme-config": defineAsyncComponent(() => import("@/views/ThemeConfigWindow.vue")),
   login: defineAsyncComponent(() => import("@/components/Modal/Login/Login.vue")),
@@ -78,42 +73,6 @@ const components: Record<string, Component> = {
 
 const component = computed(() => components[popupKey.value]);
 const payload = ref<Record<string, unknown>>({});
-const backgroundPreviewUrl = ref<string | null>(null);
-let backgroundLoadTask = 0;
-
-const revokeBackgroundPreview = () => {
-  if (!backgroundPreviewUrl.value) return;
-  URL.revokeObjectURL(backgroundPreviewUrl.value);
-  backgroundPreviewUrl.value = null;
-};
-
-// 工具窗口复用设置窗口的预模糊背景缓存
-const loadBackgroundPreview = async () => {
-  const task = ++backgroundLoadTask;
-  if (!isToolWindow.value || statusStore.themeBackgroundMode !== "image") {
-    revokeBackgroundPreview();
-    return;
-  }
-  let preview = await dataStore.getSettingsBackgroundPreview();
-  if (!preview) {
-    const source = await dataStore.getBackgroundImage();
-    if (source) {
-      try {
-        preview = await createSettingsBackgroundPreview(source);
-        await dataStore.saveSettingsBackgroundPreview(preview);
-      } catch (error) {
-        console.warn("生成工具窗口背景缓存失败:", error);
-      }
-    }
-  }
-  if (task !== backgroundLoadTask) return;
-  revokeBackgroundPreview();
-  if (preview) backgroundPreviewUrl.value = URL.createObjectURL(preview);
-};
-
-const handleBackgroundRefresh = () => {
-  if (isToolWindow.value) void loadBackgroundPreview();
-};
 
 const closePopup = () => {
   window.electron?.ipcRenderer.send("popup-window:event", "close");
@@ -151,27 +110,6 @@ onMounted(async () => {
     window.electron?.ipcRenderer.send("popup-window:ready");
   }
 });
-
-watch(
-  () => statusStore.themeBackgroundMode,
-  () => void loadBackgroundPreview(),
-);
-
-onMounted(() => {
-  window.electron?.ipcRenderer.on("settings-background-preview-changed", handleBackgroundRefresh);
-  window.addEventListener(SETTINGS_BACKGROUND_PREVIEW_EVENT, handleBackgroundRefresh);
-  void loadBackgroundPreview();
-});
-
-onBeforeUnmount(() => {
-  window.electron?.ipcRenderer.removeListener(
-    "settings-background-preview-changed",
-    handleBackgroundRefresh,
-  );
-  window.removeEventListener(SETTINGS_BACKGROUND_PREVIEW_EVENT, handleBackgroundRefresh);
-  backgroundLoadTask += 1;
-  revokeBackgroundPreview();
-});
 </script>
 
 <style lang="scss">
@@ -180,23 +118,9 @@ onBeforeUnmount(() => {
   height: 100vh;
   overflow: auto;
   padding: 20px;
-  background-color: var(--background-hex);
-}
-
-.popup-window.theme-config {
-  padding: 0;
-  overflow: hidden;
-
-  .n-card {
-    border: none !important;
-    background-color: var(--ui-hover-card) !important;
-    box-shadow: none !important;
-  }
-}
-
-.popup-window.tool-window {
   position: relative;
   isolation: isolate;
+  background-color: var(--background-hex);
 
   > :not(.popup-background) {
     position: relative;
@@ -224,6 +148,17 @@ onBeforeUnmount(() => {
   .popup-background-mask {
     position: absolute;
     inset: 0;
+  }
+}
+
+.popup-window.theme-config {
+  padding: 0;
+  overflow: hidden;
+
+  .n-card {
+    border: none !important;
+    background-color: var(--ui-hover-card) !important;
+    box-shadow: none !important;
   }
 }
 
