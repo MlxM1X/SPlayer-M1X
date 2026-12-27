@@ -148,6 +148,15 @@ const formatTooltip = (value: number) => {
   width: 100%;
   --n-rail-height: var(--ui-slider-rail-base);
   --n-handle-size: var(--ui-slider-handle-base);
+  // 透明命中层向上下各扩展 3px，不改变轨道和圆圈的视觉尺寸
+  &::before {
+    content: "";
+    position: absolute;
+    top: -3px;
+    right: 0;
+    bottom: -3px;
+    left: 0;
+  }
   &:hover,
   &.drag,
   &:active {
