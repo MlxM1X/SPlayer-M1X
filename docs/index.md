@@ -31,5 +31,5 @@ features:
 ---
 
 ::: info 关于本修改版
-SPlayer-M1X 基于 SPlayer `dev` 分支提交 `40d9ec6`（应用版本 `3.1.1`）独立维护，当前 fork 版本为 `3.1.1-m1x.1`。上游作者 imsyy 及贡献者的署名与许可证不变；本 fork 的改动见 [修改声明](https://github.com/MlxM1X/SPlayer-M1X/blob/refactor/visual-system/NOTICE.md) 与 [更新日志](https://github.com/MlxM1X/SPlayer-M1X/blob/refactor/visual-system/CHANGELOG.md)。
+SPlayer-M1X 基于 SPlayer `dev` 分支提交 `40d9ec6`（上游应用版本 `3.1.1`）独立维护，当前 fork 版本为 `0.1.2`。上游作者 imsyy 及贡献者的署名与许可证不变；本 fork 的改动见 [修改声明](https://github.com/MlxM1X/SPlayer-M1X/blob/refactor/visual-system/NOTICE.md) 与 [更新日志](https://github.com/MlxM1X/SPlayer-M1X/blob/refactor/visual-system/CHANGELOG.md)。
 :::

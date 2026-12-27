@@ -2,11 +2,12 @@
 
 基于 [SPlayer](https://github.com/SPlayer-Dev/SPlayer) 的独立修改版，由 [Morr1X莫锂](https://github.com/MlxM1X) 维护。本 fork 以 Naive UI 为基础，重点打磨桌面端的视觉一致性、主题适配、窗口体验与播放交互，不是上游官方发行版。
 
-- 当前版本：`3.1.1-m1x.1`（fork 版本，不是上游版本）
+- 当前版本：`0.1.2`（fork 独立版本号，上游基线版本为 `3.1.1`）
 - 上游基线：`SPlayer-Dev/SPlayer` 的 `dev` 分支，提交 [`40d9ec6`](https://github.com/SPlayer-Dev/SPlayer/commit/40d9ec606cc1e323c964ffea7bf0ab02f137e93b)，应用版本 `3.1.1`
 - 许可证：[AGPL-3.0](LICENSE)
 - 修改与版权声明：[NOTICE.md](NOTICE.md)
 - 更新日志：[CHANGELOG.md](CHANGELOG.md)
+- 测试计划：[TESTING.md](TESTING.md)
 
 > [!IMPORTANT]
 > 原项目 SPlayer 的作者 imsyy、上游贡献者及原项目的版权、署名和许可信息均予保留。SPlayer-M1X 的修改不改变上游许可证，也不代表上游官方对本修改版作出任何认可或背书。
@@ -20,7 +21,7 @@
 - 产品名、窗口标题、应用标识、安装包/快捷方式名称、Splash、用户协议与关于页改为 SPlayer-M1X；主窗口左上角保留 SPlayer 专用字标。
 - 应用标识使用 `com.morr1x.splayer-m1x`，更新源指向本 fork 的私有仓库。
 - 私有更新源仅在运行时提供 `GH_TOKEN` 或 `GITHUB_TOKEN` 时请求；未提供时跳过更新，不把令牌写入源码或配置文件。
-- 版本采用 `<上游基线>-m1x.<序号>` 方案，`3.1.1-m1x.1` 是首个带 M1X 序号的应用版本。
+- 版本采用 fork 独立语义化版本，当前发布版本为 `0.1.2`；上游基线版本 `3.1.1` 单独在来源说明中记录。
 
 ### 启动与窗口
 
@@ -87,7 +88,7 @@ pnpm build:win
 ```
 
 - `pnpm build` 会构建原生模块、运行类型检查并执行 Electron 渲染层构建。
-- 安装包、便携版等输出到 `dist/`；文件名包含当前版本号，例如 `SPlayer-M1X-3.1.1-m1x.1-x64-setup.exe`（具体目标由构建参数决定）。
+- 安装包、便携版等输出到 `dist/`；文件名包含当前版本号，例如 `SPlayer-M1X-0.1.2-x64-setup.exe`（具体目标由构建参数决定）。
 - `pnpm build:mac`、`pnpm build:linux` 与 `pnpm build:web` 仍保留，但本 fork 未对它们做与 Windows 同等级的验收。
 
 ## 获取与更新
