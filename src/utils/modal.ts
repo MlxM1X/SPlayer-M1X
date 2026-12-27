@@ -12,6 +12,33 @@ import type { PopupToolAction } from "./popupToolActions";
 // 单例弹窗管理：跟踪已打开的弹窗类型
 const openedModals = new Set<string>();
 let pendingLoginSuccess: (() => void) | undefined;
+const popupWaitTimers = new Map<string, ReturnType<typeof setTimeout>>();
+const POPUP_WAIT_CURSOR_TIMEOUT = 5000;
+
+const syncPopupWaitCursor = () => {
+  document.documentElement.classList.toggle("window-opening", popupWaitTimers.size > 0);
+};
+
+const beginPopupWindowWait = (key: string) => {
+  const previous = popupWaitTimers.get(key);
+  if (previous) clearTimeout(previous);
+  popupWaitTimers.set(
+    key,
+    setTimeout(() => {
+      popupWaitTimers.delete(key);
+      syncPopupWaitCursor();
+    }, POPUP_WAIT_CURSOR_TIMEOUT),
+  );
+  syncPopupWaitCursor();
+};
+
+const finishPopupWindowWait = (key: string) => {
+  const timer = popupWaitTimers.get(key);
+  if (!timer) return;
+  clearTimeout(timer);
+  popupWaitTimers.delete(key);
+  syncPopupWaitCursor();
+};
 
 // Electron 中设置相关的弹窗和登录等改在独立原生窗口显示
 const openPopupWindow = (key: string, payload?: unknown): boolean => {
@@ -20,11 +47,21 @@ const openPopupWindow = (key: string, payload?: unknown): boolean => {
   return true;
 };
 
+const openToolPopupWindow = (key: string): boolean => {
+  if (!isElectron) return false;
+  beginPopupWindowWait(key);
+  window.electron.ipcRenderer.send("popup-window:open", key);
+  return true;
+};
+
 if (
   isElectron &&
   !location.hash.includes("popup-window") &&
   !location.hash.includes("settings-window")
 ) {
+  window.electron.ipcRenderer.on("popup-window:shown", (_event, key: string) => {
+    finishPopupWindowWait(key);
+  });
   window.electron.ipcRenderer.on(
     "popup-window:event",
     (_event, key: string, eventName: string, data?: unknown) => {
@@ -420,7 +457,7 @@ export const openUpdateApp = async (data: UpdateInfoType) => {
 
 /** 打开播放速度弹窗 */
 export const openChangeRate = async () => {
-  if (openPopupWindow("change-rate")) return;
+  if (openToolPopupWindow("change-rate")) return;
   const { default: ChangeRate } = await import("@/components/Modal/ChangeRate.vue");
   window.$modal.create({
     preset: "card",
@@ -436,7 +473,7 @@ export const openChangeRate = async () => {
 
 /** 打开自动关闭弹窗 */
 export const openAutoClose = async () => {
-  if (openPopupWindow("auto-close")) return;
+  if (openToolPopupWindow("auto-close")) return;
   const { default: AutoClose } = await import("@/components/Modal/AutoClose.vue");
   window.$modal.create({
     preset: "card",
@@ -452,7 +489,7 @@ export const openAutoClose = async () => {
 
 /** 打开 AB 循环弹窗 */
 export const openABLoop = async () => {
-  if (openPopupWindow("ab-loop")) return;
+  if (openToolPopupWindow("ab-loop")) return;
   const { default: ABLoop } = await import("@/components/Modal/ABLoop.vue");
   window.$modal.create({
     preset: "card",
@@ -468,7 +505,7 @@ export const openABLoop = async () => {
 
 /** 打开均衡器弹窗 */
 export const openEqualizer = async () => {
-  if (openPopupWindow("equalizer")) return;
+  if (openToolPopupWindow("equalizer")) return;
   const { default: Equalizer } = await import("@/components/Modal/Equalizer.vue");
   window.$modal.create({
     preset: "card",

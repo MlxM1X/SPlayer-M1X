@@ -23,7 +23,7 @@
   &::after {
     content: "";
     position: absolute;
-    inset: 12%;
+    inset: calc(12% + 1px);
     box-sizing: border-box;
     border: 0.18em solid currentColor;
     border-right-color: transparent;
@@ -35,5 +35,5 @@
 
 // 播放按钮的图标区域较大，加载环用满容器避免显得偏小
 .n-button:is(.play-pause, .play-btn, .play) .n-base-loading__container::after {
-  inset: 0;
+  inset: 1px;
 }

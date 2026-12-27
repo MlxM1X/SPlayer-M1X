@@ -428,3 +428,42 @@ html body.is-dragging-global,
 html body.is-dragging-global * {
   cursor: grabbing !important;
 }
+
+// 工具窗口等待显示时的后台运行指针；手形、文本和拖拽语义优先
+html.window-opening body,
+html.window-opening body * {
+  cursor: progress !important;
+}
+
+html.window-opening body a[href],
+html.window-opening body a[href] *,
+html.window-opening body [role="link"],
+html.window-opening body [role="link"] *,
+html.window-opening body [data-hand-cursor],
+html.window-opening body [data-hand-cursor] * {
+  cursor: pointer !important;
+}
+
+// 侧栏菜单的路由链接保持非手形，等待期间显示后台运行
+html.window-opening body .n-menu a[href],
+html.window-opening body .n-menu a[href] *,
+html.window-opening body .n-menu [role="link"],
+html.window-opening body .n-menu [role="link"] * {
+  cursor: progress !important;
+}
+
+html
+  .window-opening
+  body
+  input:not([type="button"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(
+    [type="range"]
+  ):not([type="color"]),
+html.window-opening body textarea,
+html.window-opening body [contenteditable="true"] {
+  cursor: text !important;
+}
+
+html.window-opening body.is-dragging-global,
+html.window-opening body.is-dragging-global * {
+  cursor: grabbing !important;
+}

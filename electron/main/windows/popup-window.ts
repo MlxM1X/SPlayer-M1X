@@ -212,6 +212,10 @@ class PopupWindows {
     if (win.isDestroyed()) return;
     if (win.isMinimized()) win.restore();
     win.show();
+    const owner = this.getOwner(state);
+    if (owner && !owner.isDestroyed()) {
+      owner.webContents.send("popup-window:shown", state.key);
+    }
   }
 
   /** 在模态窗口尚未销毁时把焦点交还父窗口 */

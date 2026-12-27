@@ -71,12 +71,20 @@ html.window-blocked #app::after {
     }
     // 上下文菜单及子菜单采用更实的底色
     .n-dropdown-menu {
-      --n-color: rgba(var(--background), 0.72) !important;
+      --n-color: rgba(var(--background), 0.4) !important;
     }
     .n-popover-shared.n-dropdown,
     .n-popover-shared.n-dropdown-menu {
-      --n-color: rgba(var(--background), 0.72) !important;
+      --n-color: rgba(var(--background), 0.4) !important;
       background-color: var(--n-color) !important;
+    }
+    // 内置提示、协议、登录等窗口使用更不透明的背景
+    .n-modal,
+    .popup-window.login {
+      background-color: rgba(var(--background), 0.62) !important;
+    }
+    .n-dialog {
+      background-color: rgb(var(--background)) !important;
     }
     .n-list {
       --n-merged-color-hover: rgba(var(--background), 0.2) !important;
