@@ -56,12 +56,17 @@ const toRGBA = (rgb: string, alpha: number) => `rgba(${rgb}, ${alpha})`;
 // 主题缓存键
 let lastThemeCacheKey: string | null = null;
 
-// 尽早把解析出的主题背景同步给主窗口，避免先显示错误的默认底色
+// 尽早把解析出的主题背景和偏好同步给主窗口
 const syncMainWindowBackground = () => {
   if (!window.electron) return;
   const background = document.body.style.getPropertyValue("--background-hex").trim();
   if (/^#[0-9a-f]{6}$/i.test(background)) {
-    window.electron.ipcRenderer.send("main-window:background", background);
+    window.electron.ipcRenderer.send(
+      "main-window:background",
+      background,
+      settingStore.themeMode,
+      statusStore.isCustomBackground,
+    );
   }
 };
 

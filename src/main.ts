@@ -107,28 +107,15 @@ const isMainWindow =
   !location.hash.includes("settings-window") &&
   !isPopupWindow;
 
-// 主窗口先显示纯主题底色，收到主进程就绪回执后再淡入界面
+// 主窗口先显示纯主题底色，界面挂载完成后淡入
 if (isMainWindow && isElectron) {
   document.documentElement.classList.add("window-booting");
   window.electron.ipcRenderer.on("main-window:content-ready", () => {
-    // 等初始化渲染稳定后再启动淡入，避免过渡被长任务直接跳完
-    let stableSince = 0;
-    let previousFrameTime = 0;
-    const waitForStableFrame = (frameTime: number) => {
-      const frameGap = frameTime - previousFrameTime;
-      if (previousFrameTime && frameGap < 40) {
-        if (!stableSince) stableSince = frameTime;
-      } else {
-        stableSince = 0;
-      }
-      previousFrameTime = frameTime;
-      if (stableSince && frameTime - stableSince >= 500) {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
         document.documentElement.classList.remove("window-booting");
-        return;
-      }
-      requestAnimationFrame(waitForStableFrame);
-    };
-    requestAnimationFrame(waitForStableFrame);
+      });
+    });
   });
 }
 
@@ -207,6 +194,12 @@ app.config.errorHandler = (err, _instance, info) => {
 
 // app
 app.mount("#app");
+
+if (isMainWindow && isElectron) {
+  router.isReady().then(() => {
+    window.electron.ipcRenderer.send("main-window:ui-ready");
+  });
+}
 
 // 初始化 ipc
 if (isMainWindow) initIpc();

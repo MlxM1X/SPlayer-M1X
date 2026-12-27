@@ -1,4 +1,5 @@
-import { app, BrowserWindow, nativeImage } from "electron";
+import { app, BrowserWindow, nativeImage, nativeTheme } from "electron";
+import { readFileSync } from "fs";
 import { createRequire } from "module";
 import { join } from "path";
 
@@ -20,7 +21,39 @@ const loadSplashTools = (): SplashTools | null => {
   }
 };
 
-/** 启动 Splash Screen：读取 splash/SplashScreen.png，按原始像素尺寸展示 */
+type ThemeMode = "auto" | "light" | "dark";
+
+interface StoredThemeSettings {
+  themeMode?: ThemeMode;
+  themeForceDark?: boolean;
+  /** 旧版本可能遗留的主题来源字段 */
+  nativeThemeSource?: string;
+}
+
+const normalizeThemeMode = (value: unknown): ThemeMode | undefined => {
+  if (value === "light" || value === "dark" || value === "auto") return value;
+  if (value === "system") return "auto";
+  return undefined;
+};
+
+/** 在 Splash 显示前读取持久化主题，缺失时跟随系统 */
+const isSplashDark = (): boolean => {
+  let settings: StoredThemeSettings = {};
+  try {
+    const configPath = join(app.getPath("userData"), "config.json");
+    settings = JSON.parse(readFileSync(configPath, "utf8")) as StoredThemeSettings;
+  } catch {
+    // 首次启动尚无配置文件时按系统主题显示
+  }
+  if (settings.themeForceDark) return true;
+  const mode =
+    normalizeThemeMode(settings.themeMode) ??
+    normalizeThemeMode(settings.nativeThemeSource) ??
+    "auto";
+  return mode === "dark" || (mode === "auto" && nativeTheme.shouldUseDarkColors);
+};
+
+/** 启动 Splash Screen：按主题读取对应图片，原始像素尺寸展示 */
 class SplashWindow {
   private win: BrowserWindow | null = null;
 
@@ -29,10 +62,11 @@ class SplashWindow {
       const splashRoot = app.isPackaged
         ? join(process.resourcesPath, "splash")
         : join(app.getAppPath(), "splash");
-      const imagePath = join(splashRoot, "SplashScreen.png");
+      const imageName = isSplashDark() ? "SplashScreen.png" : "SplashScreen-light.png";
+      const imagePath = join(splashRoot, imageName);
       const image = nativeImage.createFromPath(imagePath);
       if (image.isEmpty()) {
-        console.error("[Splash] 无法读取 splash/SplashScreen.png");
+        console.error(`[Splash] 无法读取 splash/${imageName}`);
         return null;
       }
       const { width, height } = image.getSize();

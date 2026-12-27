@@ -24,7 +24,7 @@ const initWindowsIpc = (): void => {
   const store = useStore();
   let mainWindowRevealed = false;
 
-  // 主题解析完成后先用正确底色显示主窗口，内容随后淡入
+  // 恢复窗口状态并显示主窗口
   const revealMainWindow = (mainWin: BrowserWindow | null) => {
     if (!mainWin || mainWin.isDestroyed()) return;
     splashWindow.destroy();
@@ -51,13 +51,37 @@ const initWindowsIpc = (): void => {
     }
   };
 
-  ipcMain.on("main-window:background", (event, color: unknown) => {
+  ipcMain.on(
+    "main-window:background",
+    (event, color: unknown, themeMode: unknown, forceDark: unknown) => {
+      const mainWin = mainWindow.getWin();
+      if (!mainWin || event.sender.id !== mainWin.webContents.id) return;
+      if (typeof color === "string" && /^#[0-9a-f]{6}$/i.test(color)) {
+        mainWin.setBackgroundColor(color);
+      }
+      if (
+        (themeMode === "auto" || themeMode === "light" || themeMode === "dark") &&
+        store.get("themeMode") !== themeMode
+      ) {
+        store.set("themeMode", themeMode);
+      }
+      if (typeof forceDark === "boolean" && store.get("themeForceDark") !== forceDark) {
+        store.set("themeForceDark", forceDark);
+      }
+    },
+  );
+
+  // 界面骨架挂载后立即显示主窗口，音乐和网络继续在后台初始化
+  ipcMain.on("main-window:ui-ready", (event) => {
     const mainWin = mainWindow.getWin();
     if (!mainWin || event.sender.id !== mainWin.webContents.id) return;
-    if (typeof color === "string" && /^#[0-9a-f]{6}$/i.test(color)) {
-      mainWin.setBackgroundColor(color);
-    }
     if (!mainWindowRevealed) revealMainWindow(mainWin);
+    // 先让原生主题底色完成一帧绘制，再通知界面开始淡入
+    setTimeout(() => {
+      if (!mainWin.isDestroyed()) {
+        mainWin.webContents.send("main-window:content-ready");
+      }
+    }, 32);
   });
 
   // 当前窗口状态
@@ -71,7 +95,7 @@ const initWindowsIpc = (): void => {
   ipcMain.on("win-loaded", () => {
     const mainWin = mainWindow.getWin();
     if (!mainWin) return;
-    revealMainWindow(mainWin);
+    if (!mainWindowRevealed) revealMainWindow(mainWin);
     // 初始化缩略图工具栏
     if (mainWin) {
       initThumbar(mainWin);
@@ -81,7 +105,6 @@ const initWindowsIpc = (): void => {
         isProtocolProcessed = true;
       }
     }
-    mainWin.webContents.send("main-window:content-ready");
   });
 
   // 设置缩放系数

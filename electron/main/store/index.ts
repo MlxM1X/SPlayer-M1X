@@ -10,6 +10,10 @@ import { defaultAMLLDbServer } from "../utils/config";
 storeLog.info("🌱 Store init");
 
 export interface StoreType {
+  /** 持久化主题偏好，供 Splash 在主进程启动前读取 */
+  themeMode?: "auto" | "light" | "dark";
+  /** 自定义背景固定使用深色界面 */
+  themeForceDark?: boolean;
   /** 窗口 */
   window: {
     /** 窗口宽度 */
