@@ -32,13 +32,28 @@ const player = usePlayerController();
 const dragValue = ref(0);
 // 是否拖动
 const isDragging = ref(false);
+// 加载中保留最近一次稳定进度
+const heldProgress = ref(statusStore.currentTime);
 // 是否显示提示
 // const showSliderTooltip = ref(false);
+
+watch(
+  () => [musicStore.playSong?.id, statusStore.currentTime, statusStore.playLoading] as const,
+  ([songId, currentTime, loading], previous) => {
+    if (songId !== previous?.[0] || !loading) {
+      heldProgress.value = currentTime;
+    }
+  },
+  { immediate: true },
+);
 
 // 实时进度
 const sliderProgress = computed({
   // 获取进度
-  get: () => (isDragging.value ? dragValue.value : statusStore.currentTime),
+  get: () => {
+    if (isDragging.value) return dragValue.value;
+    return statusStore.playLoading ? heldProgress.value : statusStore.currentTime;
+  },
   // 设置进度
   set: (value) => {
     // 若为拖动中
