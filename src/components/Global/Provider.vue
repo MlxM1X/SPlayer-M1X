@@ -355,6 +355,7 @@ const applyThemeBackgroundMode = () => {
 watch(
   () => [
     settingStore.themeColorType,
+    settingStore.themeCustomColor,
     settingStore.themeFollowCover,
     settingStore.themeGlobalColor,
     settingStore.globalFont,
@@ -367,15 +368,6 @@ watch(
     theme.value,
   ],
   () => changeGlobalTheme(),
-);
-
-// 自定义颜色更改
-watchDebounced(
-  () => settingStore.themeCustomColor,
-  () => {
-    changeGlobalTheme();
-  },
-  { debounce: 500, maxWait: 1000 },
 );
 
 onMounted(() => {

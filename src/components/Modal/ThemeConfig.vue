@@ -118,13 +118,15 @@
                 :size="16"
               />
               <n-color-picker
-                v-model:value="settingStore.themeCustomColor"
+                :value="customColorDraft"
                 :show-alpha="false"
                 :modes="['hex']"
                 placement="top"
                 :disabled="settingStore.themeFollowCover"
                 class="color-picker-overlay"
-                @update:show="(show: boolean) => show && selectColor('custom')"
+                @update:value="handleCustomColorUpdate"
+                @complete="commitCustomColor"
+                @update:show="handleColorPickerShow"
               />
             </div>
             <n-text class="color-name" :depth="2">{{ colorData.name }}</n-text>
@@ -279,6 +281,34 @@ const blobURLManager = useBlobURLManager();
 
 // 文件输入引用
 const fileInputRef = ref<HTMLInputElement | null>(null);
+
+// 取色器拖动草稿，完成后再写回持久化设置，避免重建主题打断拖动
+const customColorDraft = ref(settingStore.themeCustomColor);
+
+watch(
+  () => settingStore.themeCustomColor,
+  (value) => {
+    customColorDraft.value = value;
+  },
+);
+
+const handleCustomColorUpdate = (value: string | null) => {
+  if (typeof value === "string") customColorDraft.value = value;
+};
+
+const commitCustomColor = (value?: string | null) => {
+  const color = typeof value === "string" ? value : customColorDraft.value;
+  customColorDraft.value = color;
+  if (settingStore.themeCustomColor !== color) settingStore.themeCustomColor = color;
+};
+
+const handleColorPickerShow = (show: boolean) => {
+  if (show) {
+    selectColor("custom");
+  } else {
+    commitCustomColor();
+  }
+};
 
 // 是否为自定义背景模式
 const isCustomBackground = computed(() => statusStore.isCustomBackground);
