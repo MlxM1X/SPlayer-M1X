@@ -137,7 +137,6 @@ const bindingProps = computed(() => ({
   ...payload.value,
   onClose: closePopup,
   onSuccess: handleSuccess,
-  onCancel: closePopup,
   onSaveLogin: handleSaveLogin,
   actionHandler: dispatchToolAction,
 }));

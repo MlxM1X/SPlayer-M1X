@@ -5,6 +5,7 @@ $hover-atoms: ".n-button, .n-base-close, .n-scrollbar-rail__scrollbar, .n-radio,
 // 两套配色只在这里按当前主题选择，组件统一消费 --ui-hover-*
 body {
   --ui-hover-filled: var(--ui-color-dark-filled-hover);
+  --ui-hover-button: rgba(255, 255, 255, 0.26);
   --ui-hover-ghost: var(--ui-color-dark-ghost-hover);
   --ui-hover-card: var(--ui-color-dark-surface-hover);
   --ui-hover-text: var(--ui-color-dark-text-hover);
@@ -29,6 +30,7 @@ body {
 
 html[data-theme="light"] body {
   --ui-hover-filled: var(--ui-color-light-filled-hover);
+  --ui-hover-button: rgba(0, 0, 0, 0.19);
   --ui-hover-ghost: var(--ui-color-light-ghost-hover);
   --ui-hover-card: var(--ui-color-light-surface-hover);
   --ui-hover-text: var(--ui-color-light-text-hover);
@@ -53,6 +55,7 @@ html[data-theme="light"] body {
   --primary-hex: rgb(var(--main-cover-color));
   // 这里必须直接用封面色表达式，不能继承 body 上已按浅色 primary 解析过的变量
   --ui-hover-filled: rgba(255, 255, 255, 0.16);
+  --ui-hover-button: rgba(255, 255, 255, 0.26);
   --ui-hover-ghost: rgba(255, 255, 255, 0.09);
   --ui-hover-card: rgba(255, 255, 255, 0.1);
   --ui-hover-text: #ffffff;
@@ -197,9 +200,9 @@ html body .n-switch {
     transition-duration: var(--ui-fullplayer-enter-duration) !important;
   }
 
-  // 有底色的按钮统一更亮一档；纯图标/无底色按钮统一使用侧栏同款白色 9%
+  // 有底色的按钮悬停比常态提高 10% 白色叠层，避免接近常态底色时看不清
   html body .n-button:not(.n-button--disabled):hover {
-    background-color: var(--ui-hover-filled) !important;
+    background-color: var(--ui-hover-button) !important;
   }
 
   // 浅色实心主按钮保持原底色，只叠一层 10% 黑，避免悬停突变成半透明白

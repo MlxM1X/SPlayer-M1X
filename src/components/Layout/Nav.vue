@@ -63,7 +63,7 @@
             <template #header>
               <n-flex align="center" justify="center" class="aside-logo">
                 <Logo />
-                <n-text>{{ APP_NAME }}</n-text>
+                <n-text>SPlayer</n-text>
               </n-flex>
             </template>
             <Menu @menu-click="showAside = false" />
@@ -149,7 +149,6 @@ import { renderIcon } from "@/utils/helper";
 import { openSetting, openThemeConfig, openScalingModal, openUpdateApp } from "@/utils/modal";
 import { isDev, isElectron } from "@/utils/env";
 import { useMobile } from "@/composables/useMobile";
-import { APP_NAME } from "@shared";
 
 const router = useRouter();
 const settingStore = useSettingStore();
