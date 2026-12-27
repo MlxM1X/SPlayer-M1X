@@ -274,7 +274,7 @@ html body .n-switch {
   }
 
   // 背景图模式下的卡片底色由全局 !important 接管，悬停时恢复高亮
-  :root.image body .n-card.song-list-card:hover,
+  :root.image body .n-card.song-list-entry-card:hover,
   :root.image body .n-card.personal-fm:hover,
   :root.image body .n-card.n-card--hoverable:hover {
     background-color: var(--ui-hover-card) !important;

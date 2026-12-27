@@ -2,7 +2,7 @@
 <template>
   <n-card
     :style="{ height: `${height}px` || 'auto' }"
-    :class="['song-data-card', 'song-list-card', size]"
+    :class="['song-data-card', 'song-list-entry-card', size]"
   >
     <n-flex v-if="size === 'normal'" align="center" justify="space-between" class="title">
       <n-text class="name">{{ title }}</n-text>
