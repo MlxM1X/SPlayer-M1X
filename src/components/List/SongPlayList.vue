@@ -173,7 +173,7 @@
 <script setup lang="ts">
 import VirtualScroll from "@/components/UI/VirtualScroll.vue";
 import { usePlayerController } from "@/core/player/PlayerController";
-import { useDataStore, useSettingStore, useStatusStore } from "@/stores";
+import { useDataStore, useSettingStore, useStatusStore, useMusicStore } from "@/stores";
 import { removeBrackets } from "@/utils/format";
 import { useDragSort } from "@/composables/List/useDragSort";
 import { UI_TUNING } from "@/types/shared/ui";
@@ -182,6 +182,7 @@ import { isElectron } from "@/utils/env";
 const dataStore = useDataStore();
 const statusStore = useStatusStore();
 const settingStore = useSettingStore();
+const musicStore = useMusicStore();
 const player = usePlayerController();
 const SONG_ITEM_HEIGHT = Math.round(UI_TUNING.songRowHeight * UI_TUNING.queueRowHeightRatio);
 const useBorderless = ref(false);
@@ -215,6 +216,38 @@ const playListData = computed(() => {
 const scrollToItem = (index: number) => {
   playListRef.value?.scrollToIndex(index);
 };
+
+// 每首歌只在首次显示队列时对齐一次，之后保留用户滚动位置
+const currentQueueTrackKey = computed(
+  () => `${statusStore.playIndex}:${musicStore.playSong?.id ?? ""}`,
+);
+let anchoredQueueTrackKey: string | null = null;
+
+watch(currentQueueTrackKey, () => {
+  anchoredQueueTrackKey = null;
+});
+
+watch([() => statusStore.playListShow, currentQueueTrackKey], async ([show, trackKey]) => {
+  if (
+    !show ||
+    anchoredQueueTrackKey === trackKey ||
+    !dataStore.playList.length ||
+    statusStore.playIndex < 0 ||
+    statusStore.playIndex >= dataStore.playList.length
+  ) {
+    return;
+  }
+  await nextTick();
+  if (
+    !statusStore.playListShow ||
+    anchoredQueueTrackKey === trackKey ||
+    currentQueueTrackKey.value !== trackKey
+  ) {
+    return;
+  }
+  scrollToItem(statusStore.playIndex);
+  anchoredQueueTrackKey = trackKey;
+});
 
 // 清空播放列表
 const cleanPlayList = () => {
