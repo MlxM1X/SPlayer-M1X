@@ -97,7 +97,7 @@
               @click.stop="player.playOrPause()"
             >
               <template #icon>
-                <Transition name="fade" mode="out-in">
+                <Transition name="play-switch" mode="out-in">
                   <SvgIcon
                     :key="statusStore.playStatus ? 'Pause' : 'Play'"
                     :name="statusStore.playStatus ? 'Pause' : 'Play'"

@@ -64,7 +64,7 @@
             @click.stop="fmPlayOrPause"
           >
             <template #icon>
-              <Transition name="fade" mode="out-in">
+              <Transition name="play-switch" mode="out-in">
                 <SvgIcon :key="playIcon" :name="playIcon" :size="32" />
               </Transition>
             </template>
