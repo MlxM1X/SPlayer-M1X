@@ -1,25 +1,6 @@
 import { app, BrowserWindow, nativeImage, nativeTheme } from "electron";
 import { readFileSync } from "fs";
-import { createRequire } from "module";
 import { join } from "path";
-
-const requireNative = createRequire(import.meta.url);
-
-interface SplashTools {
-  disableWindowTransitions?: (hwnd: Buffer) => boolean;
-}
-
-const loadSplashTools = (): SplashTools | null => {
-  try {
-    const modulePath = app.isPackaged
-      ? join(process.resourcesPath, "native", "tools.node")
-      : join(process.cwd(), "native", "tools", "tools.node");
-    return requireNative(modulePath) as SplashTools;
-  } catch (error) {
-    console.error("[Splash] 原生工具加载失败", error);
-    return null;
-  }
-};
 
 type ThemeMode = "auto" | "light" | "dark";
 
@@ -96,14 +77,6 @@ class SplashWindow {
       });
       this.win = win;
       win.setSkipTaskbar(true);
-      try {
-        const hwnd = win.getNativeWindowHandle();
-        if (hwnd) loadSplashTools()?.disableWindowTransitions?.(hwnd);
-      } catch (error) {
-        console.error("[Splash] 禁用窗口过渡失败", error);
-      }
-      // 先透明显示再立即恢复，双保险避免窗口打开动画
-      win.setOpacity(0);
       win.setIgnoreMouseEvents(true);
       const shown = new Promise<void>((resolve) => {
         let revealed = false;
@@ -111,8 +84,8 @@ class SplashWindow {
           if (revealed) return;
           revealed = true;
           if (!win.isDestroyed()) {
-            win.showInactive();
-            win.setOpacity(1);
+            // 原生 show 保留 Windows 窗口打开动画
+            win.show();
           }
           resolve();
         };
