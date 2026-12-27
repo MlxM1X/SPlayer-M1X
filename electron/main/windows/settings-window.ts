@@ -119,6 +119,7 @@ class SettingsWindow {
     // show() 走系统原生窗口显示流程，由 Windows 执行系统打开动画
     win.show();
     win.focus();
+    mainWindow.getWin()?.webContents.send("settings-window:shown");
   }
 
   /** 应用启动时预建隐藏窗口，让首次点击尽量即时显示 */

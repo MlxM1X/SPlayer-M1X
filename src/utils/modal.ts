@@ -43,25 +43,27 @@ const finishPopupWindowWait = (key: string) => {
 // Electron 中设置相关的弹窗和登录等改在独立原生窗口显示
 const openPopupWindow = (key: string, payload?: unknown): boolean => {
   if (!isElectron) return false;
+  beginPopupWindowWait(key);
   window.electron.ipcRenderer.send("popup-window:open", key, payload);
   return true;
 };
 
-const openToolPopupWindow = (key: string): boolean => {
-  if (!isElectron) return false;
-  beginPopupWindowWait(key);
-  window.electron.ipcRenderer.send("popup-window:open", key);
-  return true;
-};
+const openToolPopupWindow = (key: string): boolean => openPopupWindow(key);
+
+if (isElectron && !location.hash.includes("popup-window")) {
+  window.electron.ipcRenderer.on("popup-window:shown", (_event, key: string) => {
+    finishPopupWindowWait(key);
+  });
+  window.electron.ipcRenderer.on("settings-window:shown", () => {
+    finishPopupWindowWait("settings");
+  });
+}
 
 if (
   isElectron &&
   !location.hash.includes("popup-window") &&
   !location.hash.includes("settings-window")
 ) {
-  window.electron.ipcRenderer.on("popup-window:shown", (_event, key: string) => {
-    finishPopupWindowWait(key);
-  });
   window.electron.ipcRenderer.on(
     "popup-window:event",
     (_event, key: string, eventName: string, data?: unknown) => {
@@ -417,6 +419,7 @@ export const openDownloadSongs = async (songs: SongType[]): Promise<void> => {
 export const openSetting = async (type: SettingType = "general", scrollTo?: string) => {
   // Electron 中设置是独立的原生窗口，由主进程负责显示和复用
   if (isElectron) {
+    beginPopupWindowWait("settings");
     window.electron.ipcRenderer.send("open-setting", type, scrollTo);
     return;
   }

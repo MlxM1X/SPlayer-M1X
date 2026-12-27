@@ -212,6 +212,22 @@ html body .n-switch {
     background-color: var(--ui-hover-button) !important;
   }
 
+  // 未聚焦的下拉框悬停时不用边框强调，改为与常规按钮同值的填充提亮
+  html
+    body
+    .n-base-selection:not(.n-base-selection--disabled):not(:focus-within):hover
+    .n-base-selection-state-border {
+    border-color: transparent !important;
+    box-shadow: none !important;
+  }
+
+  html
+    body
+    .n-base-selection:not(.n-base-selection--disabled):not(:focus-within):hover
+    :is(.n-base-selection-label, .n-base-selection-tags) {
+    background-color: var(--ui-hover-button) !important;
+  }
+
   // 浅色实心主按钮保持原底色，只叠一层 10% 黑，避免悬停突变成半透明白
   html
     body
@@ -402,6 +418,14 @@ html
 html body :where([class^="n-"], [class*=" n-"]),
 html body :where([class^="n-"], [class*=" n-"]) * {
   cursor: default !important;
+}
+
+// 禁用的普通按钮与 Naive 按钮显示不可用光标
+html body button:disabled,
+html body button:disabled *,
+html body .n-button.n-button--disabled,
+html body .n-button.n-button--disabled * {
+  cursor: not-allowed !important;
 }
 
 // 只有真实超链接和指定的可点击封面保留手形
