@@ -181,7 +181,7 @@
       >
         <template #icon>
           <Transition
-            :name="statusStore.playStatus ? 'play-switch-reverse' : 'play-switch'"
+            :name="statusStore.playStatus ? 'play-switch' : 'play-switch-reverse'"
             mode="out-in"
           >
             <SvgIcon

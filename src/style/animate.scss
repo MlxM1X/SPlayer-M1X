@@ -166,7 +166,7 @@
   animation: play-icon-leave 0.1s ease-in both;
 }
 
-// 播放切换到暂停时反向旋转
+// 暂停切换到播放时反向旋转
 @keyframes play-icon-enter-reverse {
   from {
     opacity: 0;
