@@ -420,11 +420,21 @@ html body :where([class^="n-"], [class*=" n-"]) * {
   cursor: default !important;
 }
 
-// 禁用的普通按钮与 Naive 按钮显示不可用光标
+// 禁用的普通按钮、Naive 按钮与表单控件显示不可用光标
 html body button:disabled,
 html body button:disabled *,
 html body .n-button.n-button--disabled,
-html body .n-button.n-button--disabled * {
+html body .n-button.n-button--disabled *,
+html body .n-switch.n-switch--disabled,
+html body .n-switch.n-switch--disabled *,
+html body .n-checkbox.n-checkbox--disabled,
+html body .n-checkbox.n-checkbox--disabled *,
+html body .n-radio.n-radio--disabled,
+html body .n-radio.n-radio--disabled *,
+html body .n-slider.n-slider--disabled,
+html body .n-slider.n-slider--disabled *,
+html body .n-base-selection.n-base-selection--disabled,
+html body .n-base-selection.n-base-selection--disabled * {
   cursor: not-allowed !important;
 }
 

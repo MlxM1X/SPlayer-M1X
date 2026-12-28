@@ -1,5 +1,6 @@
 import { app, BrowserWindow, ipcMain, screen, shell } from "electron";
 import { mainWinUrl } from "../utils/config";
+import { PREWARM_IDLE_TTL_MS, PREWARM_STARTUP_TTL_MS } from "../utils/prewarm-lifecycle";
 import { processLog } from "../logger";
 import { createWindow } from "./index";
 import mainWindow from "./main-window";
@@ -47,6 +48,8 @@ type PopupState = {
   pendingShow: boolean;
   payload: unknown;
   owner: BrowserWindow | null;
+  prewarmTimer: ReturnType<typeof setTimeout> | null;
+  destroyForIdle: boolean;
 };
 
 class PopupWindows {
@@ -59,6 +62,7 @@ class PopupWindows {
   constructor() {
     app.on("before-quit", () => {
       this.quitting = true;
+      for (const state of this.states.values()) this.clearPrewarmTimer(state);
     });
     ipcMain.handle("popup-window:init", (event) => this.initPayloads.get(event.sender.id) || null);
     ipcMain.on("popup-window:ready", (event) => {
@@ -155,6 +159,8 @@ class PopupWindows {
       pendingShow: false,
       payload,
       owner: owner && !owner.isDestroyed() ? owner : null,
+      prewarmTimer: null,
+      destroyForIdle: false,
     };
     this.states.set(key, state);
     this.initPayloads.set(webContentsId, { key, payload: payload ?? null });
@@ -181,6 +187,7 @@ class PopupWindows {
     const blockerId = meta.blocking ? this.registerBlocker(win) : null;
     win.on("closed", () => {
       const owner = this.getOwner(state);
+      this.clearPrewarmTimer(state);
       this.initPayloads.delete(webContentsId);
       if (blockerId !== null) this.unregisterBlocker(blockerId);
       if (this.states.get(key) === state) this.states.delete(key);
@@ -192,9 +199,14 @@ class PopupWindows {
           if (!BrowserWindow.getFocusedWindow()) this.restoreOwnerFocus(owner);
         });
       }
-      if (meta.prewarm && !this.quitting) {
+      const shouldPrewarmAgain = meta.prewarm && !this.quitting && !state.destroyForIdle;
+      state.destroyForIdle = false;
+      if (shouldPrewarmAgain) {
         setImmediate(() => {
-          if (!this.states.has(key)) this.create(key, meta, undefined);
+          if (!this.states.has(key)) {
+            const next = this.create(key, meta, undefined);
+            if (next) this.schedulePrewarmExpiry(next, PREWARM_IDLE_TTL_MS);
+          }
         });
       }
     });
@@ -225,6 +237,29 @@ class PopupWindows {
     }
   }
 
+  private clearPrewarmTimer(state: PopupState): void {
+    if (state.prewarmTimer === null) return;
+    clearTimeout(state.prewarmTimer);
+    state.prewarmTimer = null;
+  }
+
+  private schedulePrewarmExpiry(state: PopupState, delay: number): void {
+    this.clearPrewarmTimer(state);
+    state.prewarmTimer = setTimeout(() => {
+      state.prewarmTimer = null;
+      if (
+        this.quitting ||
+        this.states.get(state.key) !== state ||
+        state.win.isDestroyed() ||
+        state.win.isVisible()
+      ) {
+        return;
+      }
+      state.destroyForIdle = true;
+      state.win.destroy();
+    }, delay);
+  }
+
   /** 在模态窗口尚未销毁时把焦点交还父窗口 */
   private restoreOwnerFocus(owner: BrowserWindow | null): void {
     if (!owner || owner.isDestroyed()) return;
@@ -242,6 +277,7 @@ class PopupWindows {
     if (!meta) return;
     const existing = this.states.get(key);
     if (existing && !existing.win.isDestroyed()) {
+      this.clearPrewarmTimer(existing);
       existing.payload = payload;
       existing.owner = owner && !owner.isDestroyed() ? owner : existing.owner;
       this.initPayloads.set(existing.win.webContents.id, { key, payload: payload ?? null });
@@ -255,7 +291,10 @@ class PopupWindows {
 
   prewarm(key: string): void {
     const meta = POPUP_META[key];
-    if (meta && !this.states.has(key)) this.create(key, meta, undefined);
+    if (meta && !this.states.has(key)) {
+      const state = this.create(key, meta, undefined);
+      if (state) this.schedulePrewarmExpiry(state, PREWARM_STARTUP_TTL_MS);
+    }
   }
 
   registerBlocker(win: BrowserWindow): number {

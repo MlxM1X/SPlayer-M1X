@@ -2,6 +2,7 @@ import { app, BrowserWindow, screen, shell } from "electron";
 import { MODE_BACKGROUND_HEX, UI_TUNING } from "@shared";
 import { processLog } from "../logger";
 import { mainWinUrl } from "../utils/config";
+import { PREWARM_IDLE_TTL_MS, PREWARM_STARTUP_TTL_MS } from "../utils/prewarm-lifecycle";
 import { createWindow } from "./index";
 import mainWindow from "./main-window";
 
@@ -17,11 +18,30 @@ class SettingsWindow {
   private quitting = false;
   private pending: SettingsOpenPayload | null = null;
   private rememberedBounds: Electron.Rectangle | null = null;
+  private prewarmTimer: ReturnType<typeof setTimeout> | null = null;
+  private destroyForIdle = false;
 
   constructor() {
     app.on("before-quit", () => {
       this.quitting = true;
+      this.clearPrewarmTimer();
     });
+  }
+
+  private clearPrewarmTimer(): void {
+    if (this.prewarmTimer === null) return;
+    clearTimeout(this.prewarmTimer);
+    this.prewarmTimer = null;
+  }
+
+  private schedulePrewarmExpiry(win: BrowserWindow, delay: number): void {
+    this.clearPrewarmTimer();
+    this.prewarmTimer = setTimeout(() => {
+      this.prewarmTimer = null;
+      if (this.quitting || this.win !== win || win.isDestroyed() || win.isVisible()) return;
+      this.destroyForIdle = true;
+      win.destroy();
+    }, delay);
   }
 
   private getDefaultBounds(): Electron.Rectangle {
@@ -87,9 +107,13 @@ class SettingsWindow {
         this.win = null;
         this.ready = false;
       }
+      if (this.destroyForIdle) {
+        this.destroyForIdle = false;
+        return;
+      }
       if (!this.quitting) {
         setImmediate(() => {
-          if (!this.win) this.prewarm();
+          if (!this.win) this.prewarm(PREWARM_IDLE_TTL_MS);
         });
       }
     });
@@ -125,9 +149,10 @@ class SettingsWindow {
   }
 
   /** 应用启动时预建隐藏窗口，让首次点击尽量即时显示 */
-  prewarm(): void {
+  prewarm(ttl: number = PREWARM_STARTUP_TTL_MS): void {
     try {
-      this.create();
+      const win = this.create();
+      if (win) this.schedulePrewarmExpiry(win, ttl);
     } catch (error) {
       processLog.error("[SettingsWindow] 预建失败", error);
     }
@@ -145,6 +170,7 @@ class SettingsWindow {
 
   show(type: string = "general", scrollTo?: string): void {
     try {
+      this.clearPrewarmTimer();
       const win = this.create();
       if (!win) return;
       const payload = { type, scrollTo };
