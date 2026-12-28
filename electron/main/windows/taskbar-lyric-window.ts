@@ -17,6 +17,7 @@ import { isDev } from "../utils/config";
 import { isAppQuitting } from "../utils/lifecycle";
 import { loadNativeModule } from "../utils/native-loader";
 import { createWindow } from "./index";
+import { markPersistentVisualWindow } from "../utils/window-background-cleanup";
 
 type TaskbarLyricNative = typeof import("@native/taskbar-lyric");
 
@@ -268,6 +269,7 @@ export const createTaskbarLyricWindow = (): BrowserWindow | null => {
     cleanupWatchers();
     return null;
   }
+  markPersistentVisualWindow(taskbarLyricWindow);
 
   if (TASKBAR_LYRIC_URL) {
     taskbarLyricWindow.loadURL(TASKBAR_LYRIC_URL);

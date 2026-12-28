@@ -3,6 +3,7 @@ import { MODE_BACKGROUND_HEX, UI_TUNING } from "@shared";
 import { processLog } from "../logger";
 import { mainWinUrl } from "../utils/config";
 import { PREWARM_IDLE_TTL_MS, PREWARM_STARTUP_TTL_MS } from "../utils/prewarm-lifecycle";
+import { isBackgroundWindowCleanupActive } from "../utils/window-background-cleanup";
 import { createWindow } from "./index";
 import mainWindow from "./main-window";
 
@@ -116,7 +117,7 @@ class SettingsWindow {
         this.destroyForIdle = false;
         return;
       }
-      if (!this.quitting) {
+      if (!this.quitting && !isBackgroundWindowCleanupActive()) {
         setImmediate(() => {
           if (!this.win) this.prewarm(PREWARM_IDLE_TTL_MS);
         });

@@ -4,6 +4,7 @@ import { appName } from "../utils/config";
 import { loadNativeModule } from "../utils/native-loader";
 import { join } from "path";
 import icon from "../../../public/icons/favicon.png?asset";
+import { registerBackgroundCleanupWindow } from "../utils/window-background-cleanup";
 
 const tools = loadNativeModule("tools.node", "tools");
 
@@ -48,6 +49,7 @@ export const createWindow = (
     // 创建窗口
     const win = new BrowserWindow(options);
     const winLabel = `${options.title ?? appName}#${win.id}`;
+    registerBackgroundCleanupWindow(win);
     windowsLog.info(`[Window] 创建窗口: ${winLabel}`);
     win.webContents.on("did-finish-load", () => {
       windowsLog.info(`[Window] 页面加载完成: ${winLabel}`);

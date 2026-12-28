@@ -3,6 +3,7 @@ import { createWindow } from "./index";
 import { useStore } from "../store";
 import { lyricWinUrl } from "../utils/config";
 import mainWindow from "./main-window";
+import { markPersistentVisualWindow } from "../utils/window-background-cleanup";
 
 class LyricWindow {
   private win: BrowserWindow | null = null;
@@ -82,6 +83,7 @@ class LyricWindow {
       },
     });
     if (!this.win) return null;
+    markPersistentVisualWindow(this.win);
     // 加载地址
     const url = new URL(lyricWinUrl);
     url.searchParams.set("win", "desktop-lyric");

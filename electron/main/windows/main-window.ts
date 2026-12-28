@@ -5,6 +5,7 @@ import { isLinux, isWin, mainWinUrl } from "../utils/config";
 import { loadNativeModule } from "../utils/native-loader";
 import { createWindow } from "./index";
 import { MODE_BACKGROUND_HEX } from "@shared";
+import { setBackgroundMainWindow } from "../utils/window-background-cleanup";
 
 type toolModule = typeof import("@native/tools");
 const tools: toolModule = loadNativeModule("tools.node", "tools");
@@ -134,6 +135,7 @@ class MainWindow {
       backgroundColor: MODE_BACKGROUND_HEX.dark,
     });
     if (!this.win) return null;
+    setBackgroundMainWindow(this.win);
     // 加载地址
     this.win.loadURL(this.winURL);
     // 窗口事件

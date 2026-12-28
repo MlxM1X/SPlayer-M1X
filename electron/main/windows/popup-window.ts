@@ -1,6 +1,7 @@
 import { app, BrowserWindow, ipcMain, screen, shell } from "electron";
 import { mainWinUrl } from "../utils/config";
 import { PREWARM_IDLE_TTL_MS, PREWARM_STARTUP_TTL_MS } from "../utils/prewarm-lifecycle";
+import { isBackgroundWindowCleanupActive } from "../utils/window-background-cleanup";
 import { processLog } from "../logger";
 import { createWindow } from "./index";
 import mainWindow from "./main-window";
@@ -199,7 +200,11 @@ class PopupWindows {
           if (!BrowserWindow.getFocusedWindow()) this.restoreOwnerFocus(owner);
         });
       }
-      const shouldPrewarmAgain = meta.prewarm && !this.quitting && !state.destroyForIdle;
+      const shouldPrewarmAgain =
+        meta.prewarm &&
+        !this.quitting &&
+        !state.destroyForIdle &&
+        !isBackgroundWindowCleanupActive();
       state.destroyForIdle = false;
       if (shouldPrewarmAgain) {
         processLog.info(`[PopupWindow] ${key} 已关闭，重新创建隐藏预热实例`);
