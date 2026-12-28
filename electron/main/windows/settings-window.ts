@@ -68,6 +68,8 @@ class SettingsWindow {
       minWidth: cfg.minWidth,
       minHeight: cfg.minHeight,
       backgroundColor: MODE_BACKGROUND_HEX.dark,
+      // 预热窗口未显示前保持后台状态，进入效率模式并避免无意义绘制
+      paintWhenInitiallyHidden: false,
     });
     if (!win) return null;
     this.win = win;

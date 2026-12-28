@@ -29,6 +29,8 @@ export const createWindow = (
         allowRunningInsecureContent: true,
         // 禁用拼写检查
         spellcheck: false,
+        // 允许 Chromium 在窗口隐藏、最小化或被遮挡时使用后台节流与系统效率模式
+        backgroundThrottling: true,
         // 启用 Node.js
         nodeIntegration: true,
         nodeIntegrationInWorker: true,

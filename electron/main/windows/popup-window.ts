@@ -138,6 +138,12 @@ class PopupWindows {
       minHeight: meta.minHeight ?? Math.min(260, bounds.height),
       backgroundColor: MODE_BACKGROUND_HEX.dark,
       ...(meta.blocking && parent ? { parent, modal: true } : {}),
+      ...(meta.prewarm
+        ? {
+            // 主题配置预热窗在首次显示前保持后台状态，避免无效绘制
+            paintWhenInitiallyHidden: false,
+          }
+        : {}),
     });
     if (!win) return null;
     const webContentsId = win.webContents.id;

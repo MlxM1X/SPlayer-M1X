@@ -65,10 +65,6 @@ class MainProcess {
       app.commandLine.appendSwitch("disable-gpu-process-crash-limit");
     }
 
-    // 防止后台时渲染进程被休眠
-    app.commandLine.appendSwitch("disable-renderer-backgrounding");
-    app.commandLine.appendSwitch("disable-backgrounding-occluded-windows");
-
     // 程序单例锁
     if (!initSingleLock()) return;
     // 监听应用事件
