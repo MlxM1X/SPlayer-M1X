@@ -76,6 +76,10 @@ class SplashWindow {
         },
       });
       this.win = win;
+      const hwnd = win.getNativeWindowHandle();
+      const hwndText = hwnd.length >= 8 ? hwnd.readBigUInt64LE(0).toString() : hwnd.toString("hex");
+      console.info(`[Splash] 创建窗口 hwnd=${hwndText}`);
+      win.once("closed", () => console.info("[Splash] 窗口已销毁"));
       win.setSkipTaskbar(true);
       win.setIgnoreMouseEvents(true);
       const shown = new Promise<void>((resolve) => {
@@ -86,6 +90,7 @@ class SplashWindow {
           if (!win.isDestroyed()) {
             // 原生 show 保留 Windows 窗口打开动画
             win.show();
+            console.info("[Splash] 窗口已显示");
           }
           resolve();
         };
@@ -119,7 +124,10 @@ class SplashWindow {
   }
 
   destroy(): void {
-    if (this.win && !this.win.isDestroyed()) this.win.destroy();
+    if (this.win && !this.win.isDestroyed()) {
+      console.info("[Splash] 请求销毁窗口");
+      this.win.destroy();
+    }
     this.win = null;
   }
 }

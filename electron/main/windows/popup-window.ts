@@ -202,6 +202,7 @@ class PopupWindows {
       const shouldPrewarmAgain = meta.prewarm && !this.quitting && !state.destroyForIdle;
       state.destroyForIdle = false;
       if (shouldPrewarmAgain) {
+        processLog.info(`[PopupWindow] ${key} 已关闭，重新创建隐藏预热实例`);
         setImmediate(() => {
           if (!this.states.has(key)) {
             const next = this.create(key, meta, undefined);
@@ -237,14 +238,18 @@ class PopupWindows {
     }
   }
 
-  private clearPrewarmTimer(state: PopupState): void {
-    if (state.prewarmTimer === null) return;
+  private clearPrewarmTimer(state: PopupState): boolean {
+    if (state.prewarmTimer === null) return false;
     clearTimeout(state.prewarmTimer);
     state.prewarmTimer = null;
+    return true;
   }
 
   private schedulePrewarmExpiry(state: PopupState, delay: number): void {
     this.clearPrewarmTimer(state);
+    processLog.info(
+      `[PopupWindow] ${state.key} 预热实例已保留，${Math.round(delay / 60000)} 分钟内打开会取消销毁计时`,
+    );
     state.prewarmTimer = setTimeout(() => {
       state.prewarmTimer = null;
       if (
@@ -255,6 +260,7 @@ class PopupWindows {
       ) {
         return;
       }
+      processLog.info(`[PopupWindow] ${state.key} 预热闲置到期，销毁隐藏实例`);
       state.destroyForIdle = true;
       state.win.destroy();
     }, delay);
@@ -277,7 +283,9 @@ class PopupWindows {
     if (!meta) return;
     const existing = this.states.get(key);
     if (existing && !existing.win.isDestroyed()) {
-      this.clearPrewarmTimer(existing);
+      if (this.clearPrewarmTimer(existing)) {
+        processLog.info(`[PopupWindow] 打开预热实例 ${key}，取消销毁计时`);
+      }
       existing.payload = payload;
       existing.owner = owner && !owner.isDestroyed() ? owner : existing.owner;
       this.initPayloads.set(existing.win.webContents.id, { key, payload: payload ?? null });
@@ -285,6 +293,7 @@ class PopupWindows {
       else existing.pendingShow = true;
       return;
     }
+    processLog.info(`[PopupWindow] 无预热实例，按需创建窗口: ${key}`);
     const state = this.create(key, meta, payload, owner);
     if (state) state.pendingShow = true;
   }

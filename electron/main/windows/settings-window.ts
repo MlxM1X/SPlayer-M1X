@@ -28,17 +28,22 @@ class SettingsWindow {
     });
   }
 
-  private clearPrewarmTimer(): void {
-    if (this.prewarmTimer === null) return;
+  private clearPrewarmTimer(): boolean {
+    if (this.prewarmTimer === null) return false;
     clearTimeout(this.prewarmTimer);
     this.prewarmTimer = null;
+    return true;
   }
 
   private schedulePrewarmExpiry(win: BrowserWindow, delay: number): void {
     this.clearPrewarmTimer();
+    processLog.info(
+      `[SettingsWindow] 预热窗口已保留，${Math.round(delay / 60000)} 分钟内打开会取消销毁计时`,
+    );
     this.prewarmTimer = setTimeout(() => {
       this.prewarmTimer = null;
       if (this.quitting || this.win !== win || win.isDestroyed() || win.isVisible()) return;
+      processLog.info("[SettingsWindow] 预热窗口闲置到期，销毁隐藏实例");
       this.destroyForIdle = true;
       win.destroy();
     }, delay);
@@ -170,9 +175,14 @@ class SettingsWindow {
 
   show(type: string = "general", scrollTo?: string): void {
     try {
-      this.clearPrewarmTimer();
+      const hadPrewarmTimer = this.clearPrewarmTimer();
+      const isOnDemand = !this.win;
+      if (hadPrewarmTimer) {
+        processLog.info("[SettingsWindow] 打开预热窗口，取消销毁计时");
+      }
       const win = this.create();
       if (!win) return;
+      if (isOnDemand) processLog.info("[SettingsWindow] 无预热实例，按需创建窗口");
       const payload = { type, scrollTo };
       if (this.ready) {
         this.deliver(payload);

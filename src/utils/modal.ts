@@ -22,11 +22,15 @@ const syncPopupWaitCursor = () => {
 const beginPopupWindowWait = (key: string) => {
   const previous = popupWaitTimers.get(key);
   if (previous) clearTimeout(previous);
+  console.info(
+    previous ? `[WindowWait] 重置窗口等待计时: ${key}` : `[WindowWait] 开始等待窗口显示: ${key}`,
+  );
   popupWaitTimers.set(
     key,
     setTimeout(() => {
       popupWaitTimers.delete(key);
       syncPopupWaitCursor();
+      console.warn(`[WindowWait] 等待窗口显示超时: ${key}`);
     }, POPUP_WAIT_CURSOR_TIMEOUT),
   );
   syncPopupWaitCursor();
@@ -38,6 +42,7 @@ const finishPopupWindowWait = (key: string) => {
   clearTimeout(timer);
   popupWaitTimers.delete(key);
   syncPopupWaitCursor();
+  console.info(`[WindowWait] 窗口已显示，结束等待: ${key}`);
 };
 
 // Electron 中设置相关的弹窗和登录等改在独立原生窗口显示
