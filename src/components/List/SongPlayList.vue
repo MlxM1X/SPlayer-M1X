@@ -9,7 +9,7 @@
     :auto-focus="false"
     display-directive="show"
     id="main-playlist"
-    style="width: 400px"
+    style="width: var(--ui-queue-width)"
   >
     <n-drawer-content :native-scrollbar="false" closable>
       <template #header>
@@ -541,8 +541,20 @@ onBeforeUnmount(() => {
     }
   }
   .n-drawer-footer {
+    position: relative;
     height: 72px;
     padding: 16px;
+    border-top-color: transparent !important;
+    &::before {
+      position: absolute;
+      top: -2px;
+      right: 0;
+      left: 0;
+      height: 1px;
+      content: "";
+      pointer-events: none;
+      border-top: var(--n-footer-border-top);
+    }
   }
   &.full-player {
     --n-color: rgb(var(--main-cover-color));
@@ -554,6 +566,9 @@ onBeforeUnmount(() => {
     .n-drawer-header,
     .n-drawer-footer {
       border: none;
+    }
+    .n-drawer-footer::before {
+      display: none;
     }
     a,
     span,

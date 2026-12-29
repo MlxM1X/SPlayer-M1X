@@ -3,6 +3,7 @@ import { openUserLogin } from "@/utils/modal";
 import { isElectron } from "@/utils/env";
 import { isLogin } from "@/utils/auth";
 import routes from "./routes";
+import { cancelMainRouteScrollRestore, rememberMainScroll } from "@/utils/routeScrollMemory";
 
 // 基础配置
 const router: Router = createRouter({
@@ -29,6 +30,10 @@ const router: Router = createRouter({
 
 // 前置守卫
 router.beforeEach((to, from, next) => {
+  cancelMainRouteScrollRestore();
+  if (to.fullPath !== from.fullPath && from.matched[0]?.path === "/") {
+    rememberMainScroll(from.fullPath);
+  }
   // console.log("前置守卫", to, from);
   // 进度条
   if (!isElectron && to.path !== from.path) {
@@ -50,19 +55,9 @@ router.beforeEach((to, from, next) => {
 });
 
 // 后置守卫
-router.afterEach((to, from) => {
+router.afterEach(() => {
   // 进度条
   window.$loadingBar?.finish();
-  // 路由变化时重置滚动位置（排除仅 hash 变化的情况）
-  if (to.fullPath.split("#")[0] !== from.fullPath.split("#")[0]) {
-    requestAnimationFrame(() => {
-      const mainContent = document.getElementById("main-content");
-      if (mainContent) {
-        const scrollContainer = mainContent.querySelector(".n-scrollbar-container");
-        if (scrollContainer) scrollContainer.scrollTop = 0;
-      }
-    });
-  }
 });
 
 export default router;

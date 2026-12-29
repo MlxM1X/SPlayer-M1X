@@ -15,6 +15,7 @@ import { UI_TUNING } from "@/types/shared/ui";
 import { DARK_VISUAL_THEME } from "@/types/shared/visualThemeDark";
 import { LIGHT_VISUAL_THEME } from "@/types/shared/visualThemeLight";
 import { sendRegisterProtocol } from "@/utils/protocol";
+import { resolveStartupDestination } from "@/utils/startupDestination";
 import { whenMainWindowBackgroundReady } from "@/utils/mainWindowBoot";
 // 全局样式
 import "@/style/main.scss";
@@ -28,6 +29,21 @@ import { isElectron } from "./utils/env";
 const rootStyle = document.documentElement.style;
 // 主题色变量定义在 body：颜色 token 引用了 body 上的 primary/main-cover-color
 const colorStyle = document.body.style;
+
+// 下拉框选中文本不需要浏览器原生 title 提示
+const stripSelectNativeTitles = () => {
+  document
+    .querySelectorAll<HTMLElement>(".n-base-selection[title], .n-base-selection [title]")
+    .forEach((element) => element.removeAttribute("title"));
+};
+const selectTitleObserver = new MutationObserver(stripSelectNativeTitles);
+selectTitleObserver.observe(document.documentElement, {
+  subtree: true,
+  childList: true,
+  attributes: true,
+  attributeFilter: ["title"],
+});
+stripSelectNativeTitles();
 rootStyle.setProperty("--ui-scale", String(UI_TUNING.scale));
 rootStyle.setProperty("--ui-radius-large", `${UI_TUNING.radiusLarge}px`);
 rootStyle.setProperty("--ui-radius-small", `${UI_TUNING.radiusSmall}px`);
@@ -73,6 +89,7 @@ rootStyle.setProperty(
   `${Math.round(UI_TUNING.songRowHeight * UI_TUNING.queueRowHeightRatio)}px`,
 );
 rootStyle.setProperty("--ui-queue-info-gap-adjust", `${UI_TUNING.queueInfoGapAdjust}px`);
+rootStyle.setProperty("--ui-queue-width", `${UI_TUNING.playQueueWidth}px`);
 const contextMenuScale = UI_TUNING.scale * UI_TUNING.contextMenuItemHeightRatio;
 const contextMenuExtra = UI_TUNING.contextMenuItemExtraHeight;
 rootStyle.setProperty(
@@ -110,8 +127,25 @@ const isMainWindow =
 
 // 主窗口先显示主题底色，界面在遮罩下完成后淡出遮罩
 if (isMainWindow && isElectron) {
+  let cachedBackground: string | null = null;
+  try {
+    const value = await window.api.store.get("mainWindowBackground");
+    if (typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value)) cachedBackground = value;
+  } catch (error) {
+    console.warn("[Boot] 读取主窗口背景缓存失败", error);
+  }
+  if (cachedBackground) {
+    const rgb = [
+      parseInt(cachedBackground.slice(1, 3), 16),
+      parseInt(cachedBackground.slice(3, 5), 16),
+      parseInt(cachedBackground.slice(5, 7), 16),
+    ].join(", ");
+    colorStyle.setProperty("--background", rgb);
+    colorStyle.setProperty("--background-hex", cachedBackground);
+  }
   const bootCover = document.createElement("div");
   bootCover.className = "window-boot-cover";
+  if (cachedBackground) bootCover.style.backgroundColor = cachedBackground;
   bootCover.setAttribute("aria-hidden", "true");
   document.body.appendChild(bootCover);
   document.documentElement.classList.add("window-booting");
@@ -199,6 +233,14 @@ const app = createApp(App);
 const pinia = createPinia();
 pinia.use(piniaPluginPersistedstate);
 app.use(pinia);
+// 主窗口挂载前直接进入启动目标，避免先渲染“为我推荐”再切换
+if (isMainWindow && isElectron) {
+  try {
+    await router.replace(resolveStartupDestination(true));
+  } catch (error) {
+    console.warn("[Boot] 启动目标导航失败，回退默认页", error);
+  }
+}
 // router
 app.use(router);
 // 自定义指令

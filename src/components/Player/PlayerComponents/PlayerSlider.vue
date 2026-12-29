@@ -183,7 +183,9 @@ const formatTooltip = (value: number) => {
   &:not(.drag) {
     :deep(.n-slider-rail) {
       .n-slider-rail__fill {
-        transition: width 0.3s;
+        transition:
+          width 0.3s,
+          background-color var(--ui-hover-duration) ease;
       }
       .n-slider-handle-wrapper {
         will-change: left;

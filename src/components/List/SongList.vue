@@ -1,7 +1,14 @@
 <!-- 歌曲列表 - 虚拟列表 -->
 <template>
   <Transition name="fade">
-    <div v-if="!isEmpty(listData)" ref="songListRef" class="song-list">
+    <div
+      v-if="!isEmpty(listData)"
+      ref="songListRef"
+      class="song-list"
+      @dragover="handleNativeListDragOver"
+      @dragleave="handleNativeListDragLeave"
+      @drop="handleNativeListDrop"
+    >
       <Transition name="fade">
         <div
           :key="listKey"
@@ -37,7 +44,7 @@
                     name="sortField"
                     @update:value="(val) => handleSortFieldChange(val)"
                   >
-                    <n-flex :vertical="true" size="small">
+                    <n-flex :vertical="true" :size="0">
                       <n-radio v-for="(option, key) in sortFieldOptions" :key="key" :value="key">
                         {{ option.name }}
                       </n-radio>
@@ -52,7 +59,7 @@
                     name="sortOrder"
                     @update:value="(val) => handleSortOrderChange(val)"
                   >
-                    <n-flex :vertical="true" size="small">
+                    <n-flex :vertical="true" :size="0">
                       <n-radio v-for="(option, key) in sortOrderOptions" :key="key" :value="key">
                         {{ option.name }}
                       </n-radio>
@@ -90,7 +97,6 @@
             :items="virtualListItems"
             :height="`calc(100% - 40px)`"
             :padding-bottom="80"
-            :class="{ 'is-dragging-global': isDragging && draggable }"
             @scroll="onScroll"
           >
             <template #default="{ item, index }">
@@ -98,7 +104,7 @@
                 <!-- 拖拽放置指示线 -->
                 <div
                   v-if="
-                    isDragging &&
+                    isNativeDraggingList &&
                     draggable &&
                     dropIndicator.index === index &&
                     dropIndicator.position === 'top'
@@ -107,7 +113,7 @@
                 />
                 <div
                   v-if="
-                    isDragging &&
+                    isNativeDraggingList &&
                     draggable &&
                     dropIndicator.index === index &&
                     dropIndicator.position === 'bottom'
@@ -115,22 +121,12 @@
                   class="drop-line line-bottom"
                 />
                 <SongCard
-                  :class="{ 'is-dragging': isDragging && draggable && draggedIndex === index }"
                   :song="item.data"
                   :index="index"
                   :hiddenCover="hiddenCover || settingStore.hiddenCovers.list"
                   :hiddenAlbum="hiddenAlbum"
                   :hiddenSize="hiddenSize"
-                  @mousedown="
-                    draggable
-                      ? handlePointerDown($event, index, item.data.name || '未知曲目')
-                      : undefined
-                  "
-                  @touchstart="
-                    draggable
-                      ? handlePointerDown($event, index, item.data.name || '未知曲目')
-                      : undefined
-                  "
+                  :dragListId="dragListId"
                   @click.stop="handleSongClick(item.data)"
                   @dblclick.stop="handleSongPlay(item.data)"
                   @contextmenu.stop="handleShowMenu($event, item.data, index)"
@@ -171,21 +167,6 @@
           </div>
         </Transition>
       </Teleport>
-      <!-- 拖拽浮动标签 -->
-      <Teleport to="body">
-        <Transition name="fade">
-          <div
-            v-if="isDragging && draggable && dragLabelData"
-            class="drag-label"
-            :style="{
-              top: `${dragLabelPosition.top}px`,
-              left: `${dragLabelPosition.left}px`,
-            }"
-          >
-            <n-text class="drag-label-name">{{ dragLabelData.name }}</n-text>
-          </div>
-        </Transition>
-      </Teleport>
     </div>
     <!-- 列表加载 - 骨架屏 -->
     <div v-else-if="loading" class="song-list loading">
@@ -203,7 +184,11 @@ import { isEmpty } from "lodash-es";
 import { sortFieldOptions, sortOrderOptions } from "@/utils/meta";
 import { usePlayerController } from "@/core/player/PlayerController";
 import { useMobile } from "@/composables/useMobile";
-import { useDragSort } from "@/composables/List/useDragSort";
+import {
+  createPlaylistDragListId,
+  endPlaylistDrag,
+  playlistDragState,
+} from "@/composables/usePlaylistDrag";
 import { UI_TUNING } from "@/types/shared/ui";
 import SongListMenu from "@/components/Menu/SongListMenu.vue";
 import MobileSongMenu from "@/components/Menu/MobileSongMenu.vue";
@@ -278,22 +263,85 @@ const { isSmallScreen } = useMobile();
 const listRef = ref<InstanceType<typeof VirtualScroll> | null>(null);
 const songListRef = ref<HTMLElement | null>(null);
 
-// 拖拽排序
-const {
-  isDragging,
-  draggedIndex,
-  dropIndicator,
-  dragLabelData,
-  dragLabelPosition,
-  handlePointerDown,
-} = useDragSort({
-  virtualScrollRef: listRef,
-  itemCount: computed(() => props.data.length),
-  onReorder: (from, to) => emit("reorder", from, to),
-  paddingTop: 0,
-  triggerMode: "longpress",
-  longPressDelay: 300,
-});
+const dragListId = createPlaylistDragListId();
+const dropIndicator = reactive({ index: -1, position: "none" as "none" | "top" | "bottom" });
+
+const isNativeDraggingList = computed(
+  () =>
+    props.draggable && playlistDragState.active && playlistDragState.sourceListId === dragListId,
+);
+
+const clearDropIndicator = () => {
+  dropIndicator.index = -1;
+  dropIndicator.position = "none";
+};
+
+const getNativeDropGap = (clientY: number): number | null => {
+  const virtualList = listRef.value;
+  if (!virtualList) return null;
+  const rect = virtualList.wrapperRef?.getBoundingClientRect();
+  if (!rect) return null;
+  const scrollTop = virtualList.getScrollTop() || 0;
+  const offset = clientY - rect.top + scrollTop;
+  const dropInfo = virtualList.getDropInfoByOffset(offset);
+  const gap = dropInfo.index + (dropInfo.position === "bottom" ? 1 : 0);
+  return Math.max(0, Math.min(gap, listData.value.length));
+};
+
+const handleNativeListDragOver = (event: DragEvent) => {
+  if (!playlistDragState.active) return;
+  event.preventDefault();
+  event.stopPropagation();
+  if (!isNativeDraggingList.value) {
+    clearDropIndicator();
+    return;
+  }
+  const gap = getNativeDropGap(event.clientY);
+  const fromIndex = playlistDragState.sourceIndex;
+  if (gap === null || fromIndex < 0 || gap === fromIndex || gap === fromIndex + 1) {
+    clearDropIndicator();
+    return;
+  }
+  if (gap >= listData.value.length) {
+    dropIndicator.index = listData.value.length - 1;
+    dropIndicator.position = "bottom";
+  } else {
+    dropIndicator.index = gap;
+    dropIndicator.position = "top";
+  }
+};
+
+const handleNativeListDragLeave = (event: DragEvent) => {
+  const current = event.currentTarget as HTMLElement | null;
+  if (current?.contains(event.relatedTarget as Node | null)) return;
+  clearDropIndicator();
+};
+
+const handleNativeListDrop = (event: DragEvent) => {
+  if (!playlistDragState.active) return;
+  event.preventDefault();
+  event.stopPropagation();
+  if (!isNativeDraggingList.value) {
+    clearDropIndicator();
+    endPlaylistDrag();
+    return;
+  }
+  const gap = getNativeDropGap(event.clientY);
+  const fromIndex = playlistDragState.sourceIndex;
+  clearDropIndicator();
+  if (gap !== null && fromIndex >= 0 && gap !== fromIndex && gap !== fromIndex + 1) {
+    const toIndex = gap > fromIndex ? gap - 1 : gap;
+    emit("reorder", fromIndex, Math.max(0, Math.min(toIndex, listData.value.length - 1)));
+  }
+  endPlaylistDrag();
+};
+
+watch(
+  () => playlistDragState.active,
+  (active) => {
+    if (!active) clearDropIndicator();
+  },
+);
 
 // 处理移动端单击播放
 const handleSongClick = (song: SongType) => {
@@ -618,7 +666,7 @@ onBeforeUnmount(() => {
           left: -8px;
           width: 100%;
           height: 100%;
-          border-radius: var(--ui-radius-large);
+          border-radius: var(--ui-radius-small);
           background-color: rgba(var(--primary), 0.08);
           transition: opacity 0.3s;
         }
@@ -668,6 +716,10 @@ onBeforeUnmount(() => {
       position: sticky;
       top: 0;
       z-index: 10;
+    }
+    // 歌曲列表内容为右侧滚动条预留空间，避免滚动条压住歌曲卡片
+    :deep(.custom-virtual-list .n-scrollbar-content) {
+      padding-right: var(--ui-scrollbar-gutter);
     }
   }
   // 加载更多
@@ -738,51 +790,6 @@ onBeforeUnmount(() => {
       bottom: 0;
     }
   }
-
-  :deep(.song-card) {
-    transition:
-      opacity 0.2s,
-      transform 0.3s;
-
-    &.is-dragging {
-      opacity: 0.3;
-      transform: scale(0.98);
-      .song-content {
-        border-color: rgba(var(--primary), 0.5);
-      }
-    }
-  }
-}
-
-:deep(.is-dragging-global) {
-  cursor: grabbing;
-
-  * {
-    cursor: grabbing;
-  }
-
-  .song-card {
-    pointer-events: none;
-  }
-}
-
-.drag-label {
-  position: fixed;
-  z-index: 9999;
-  padding: 8px 16px;
-  border-radius: var(--ui-radius-round);
-  background-color: rgba(var(--primary), 0.15);
-  backdrop-filter: blur(8px);
-  pointer-events: none;
-  transform: translate(12px, 12px);
-
-  max-width: 260px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-size: calc(14px * var(--ui-scale));
-  font-weight: 500;
-  color: rgba(var(--text-color), 0.3);
 }
 
 .sort-menu {
@@ -801,7 +808,8 @@ onBeforeUnmount(() => {
       width: 120px;
       .n-radio {
         --n-font-size: calc(13px * var(--ui-scale));
-        padding: 4px 8px;
+        // 去掉选项之间的 4px 纵向 gap，每项上下各 +2px 保持整列总高度
+        padding: 6px 8px;
         border-radius: var(--ui-radius-small);
         transition: background-color var(--ui-hover-duration);
         &:hover {

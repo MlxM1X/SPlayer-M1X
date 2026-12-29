@@ -11,6 +11,20 @@
   }
 }
 
+// 自定义标记（M1X）不能被背景图模式的通用中性标签底色覆盖
+html body .setting-item-wrapper .n-tag.setting-custom-tag {
+  color: var(--setting-tag-color, #5e8fff) !important;
+  background-color: color-mix(
+    in srgb,
+    var(--setting-tag-color, #5e8fff) 8%,
+    transparent
+  ) !important;
+}
+
+html body .setting-item-wrapper .n-tag.setting-custom-tag .n-tag__border {
+  border-color: color-mix(in srgb, var(--setting-tag-color, #5e8fff) 50%, transparent) !important;
+}
+
 // 阻塞窗口打开时主窗口不可点击
 html.window-blocked #app {
   pointer-events: none;
@@ -68,15 +82,6 @@ html.window-blocked #app::after {
       background-color: rgba(var(--background), 0.2) !important;
       border-color: rgba(var(--primary), 0.1) !important;
       backdrop-filter: blur(20px);
-    }
-    // 上下文菜单及子菜单采用更实的底色
-    .n-dropdown-menu {
-      --n-color: rgba(var(--background), 0.4) !important;
-    }
-    .n-popover-shared.n-dropdown,
-    .n-popover-shared.n-dropdown-menu {
-      --n-color: rgba(var(--background), 0.4) !important;
-      background-color: var(--n-color) !important;
     }
     // 内置提示、协议、登录等窗口使用更不透明的背景
     .n-modal,
@@ -210,8 +215,47 @@ html.window-booting .window-boot-cover {
     transform 0.12s cubic-bezier(0.4, 0, 1, 1) !important;
 }
 
+// 对话框退场固定在自身中心缩小淡出，不再以点击坐标作为缩放原点
+.n-modal.n-dialog.fade-in-scale-up-transition-leave-active {
+  transform-origin: center center !important;
+  transition:
+    opacity 0.13s cubic-bezier(0.4, 0, 1, 1),
+    transform 0.1667s cubic-bezier(0.4, 0, 1, 1) !important;
+}
+
 .n-modal-mask {
   backdrop-filter: blur(16px);
+}
+.n-modal-mask.fade-in-transition-enter-active,
+.n-modal-mask.fade-in-transition-leave-active {
+  transition-property:
+    opacity,
+    backdrop-filter,
+    -webkit-backdrop-filter !important;
+  transition-timing-function: var(--n-bezier-ease-out, cubic-bezier(0.4, 0, 0.2, 1)) !important;
+}
+
+.n-modal-mask.fade-in-transition-enter-active {
+  transition-duration: 0.25s !important;
+}
+
+// 背景模糊与对话框淡出同步收得更快，缩放仍在 0.1667s 完成
+.n-modal-mask.fade-in-transition-leave-active {
+  transition-duration: 0.13s !important;
+}
+
+.n-modal-mask.fade-in-transition-enter-from,
+.n-modal-mask.fade-in-transition-leave-to {
+  opacity: 0;
+  backdrop-filter: blur(0) !important;
+  -webkit-backdrop-filter: blur(0) !important;
+}
+
+.n-modal-mask.fade-in-transition-enter-to,
+.n-modal-mask.fade-in-transition-leave-from {
+  opacity: 1;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
 }
 .n-modal-scroll-content {
   justify-content: center;
@@ -225,11 +269,6 @@ html.window-booting .window-boot-cover {
 // dropdown
 .n-dropdown {
   --n-border-radius: var(--ui-radius-small) !important;
-}
-
-// 未设置背景图的深色模式下，菜单比默认表面色略暗
-html[data-theme="dark"]:not(.image) body .n-dropdown-menu {
-  background-color: color-mix(in srgb, var(--n-color) 90%, black) !important;
 }
 
 // 仅右键菜单（歌曲/歌单/搜索框历史）缩减菜单项高度，普通下拉弹窗保持原尺寸

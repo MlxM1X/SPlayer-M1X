@@ -54,7 +54,7 @@
         </div>
       </div>
     </Transition>
-    <div class="set-right">
+    <div ref="setRightRef" class="set-right">
       <n-flex class="mobile-title" size="small" align="end">
         <n-button quaternary circle @click="showLeftMenu = !showLeftMenu">
           <template #icon>
@@ -65,17 +65,13 @@
         <n-text :depth="3">个性化与全局设置</n-text>
       </n-flex>
       <n-scrollbar
-        ref="setScrollbar"
         class="set-content"
         :content-style="{ overflow: 'hidden', padding: '40px 10px' }"
       >
         <Transition
           :name="`router-${settingStore.routeAnimation}`"
           mode="out-in"
-          @after-leave="
-            resetZoomOrigin($event);
-            setScrollbar?.scrollTo({ top: 0 });
-          "
+          @after-leave="handleSettingAfterLeave"
           @enter="captureZoomOrigin"
           @before-leave="captureZoomOrigin"
           @after-enter="resetZoomOrigin"
@@ -134,7 +130,7 @@
 
 <script setup lang="ts">
 import { captureZoomOrigin, resetZoomOrigin } from "@/composables/useZoomTransitionOrigin";
-import type { MenuOption, NScrollbar, SelectOption } from "naive-ui";
+import type { MenuOption, SelectOption } from "naive-ui";
 import { APP_AUTHOR, APP_NAME } from "@shared";
 import { SettingItem, SettingGroup } from "@/types/settings";
 import type { SettingType } from "@/types/main";
@@ -151,6 +147,7 @@ import { useLyricSettings } from "./config/lyric";
 import { useKeyboardSettings } from "./config/keyboard";
 import { useLocalSettings } from "./config/local";
 import { useNetworkSettings } from "./config/network";
+import { restoreScrollTop } from "@/utils/scrollMemory";
 
 const props = withDefaults(
   defineProps<{ type: SettingType; scrollTo?: string; standalone?: boolean }>(),
@@ -197,7 +194,12 @@ const displayVersion = getDisplayVersion();
 const { isSmallScreen } = useMobile();
 
 // 设置内容
-const setScrollbar = ref<InstanceType<typeof NScrollbar> | null>(null);
+const setRightRef = ref<HTMLElement | null>(null);
+const settingScrollPositions = new Map<string, number>();
+const getSettingScrollContainer = (): HTMLElement | null =>
+  setRightRef.value?.querySelector<HTMLElement>(".set-content .n-scrollbar-container") ?? null;
+let cancelSettingScrollRestore: (() => void) | null = null;
+let pendingSettingSearchJump = false;
 
 // 移动端菜单显示状态
 const showLeftMenu = ref(!isSmallScreen.value);
@@ -221,6 +223,9 @@ const onMenuSelect = () => {
 watch(
   activeKey,
   (newKey, oldKey) => {
+    if (oldKey && getSettingScrollContainer()) {
+      settingScrollPositions.set(oldKey, getSettingScrollContainer()!.scrollTop);
+    }
     // 触发销毁
     if (oldKey && configs[oldKey]?.onDeactivate) {
       configs[oldKey].onDeactivate();
@@ -232,6 +237,19 @@ watch(
   },
   { immediate: true },
 );
+
+const handleSettingAfterLeave = (element: Element) => {
+  resetZoomOrigin(element);
+  if (pendingSettingSearchJump) {
+    pendingSettingSearchJump = false;
+    return;
+  }
+  cancelSettingScrollRestore?.();
+  cancelSettingScrollRestore = restoreScrollTop(
+    getSettingScrollContainer,
+    settingScrollPositions.get(activeKey.value) ?? 0,
+  );
+};
 
 const highlightKey = ref<string>();
 const isSearchActive = ref(false);
@@ -285,6 +303,8 @@ const handleSearch = (value: string | number) => {
   highlightKey.value = targetKey;
   // 切换到对应标签页
   if (activeKey.value !== targetTab) {
+    pendingSettingSearchJump = true;
+    cancelSettingScrollRestore?.();
     activeKey.value = targetTab as SettingType;
   }
   // 移动端收起菜单

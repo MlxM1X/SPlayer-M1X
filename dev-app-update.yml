@@ -1,4 +1,4 @@
 provider: github
 owner: "MlxM1X"
 repo: "SPlayer-M1X"
-private: true
+private: false

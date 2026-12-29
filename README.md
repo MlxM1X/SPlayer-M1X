@@ -2,7 +2,7 @@
 
 基于 [SPlayer](https://github.com/SPlayer-Dev/SPlayer) 的独立修改版，由 [Morr1X莫锂](https://github.com/MlxM1X) 维护。本 fork 以 Naive UI 为基础，重点打磨桌面端的视觉一致性、主题适配、窗口体验与播放交互，不是上游官方发行版。
 
-- 当前版本：`0.1.3`（fork 独立版本号，上游基线版本为 `3.1.1`）
+- 当前版本：`0.2.0`（fork 独立版本号，上游基线版本为 `3.1.1`）
 - 上游基线：`SPlayer-Dev/SPlayer` 的 `dev` 分支，提交 [`40d9ec6`](https://github.com/SPlayer-Dev/SPlayer/commit/40d9ec606cc1e323c964ffea7bf0ab02f137e93b)，应用版本 `3.1.1`
 - 许可证：[AGPL-3.0](LICENSE)
 - 修改与版权声明：[NOTICE.md](NOTICE.md)
@@ -19,9 +19,9 @@
 ### 品牌与发行
 
 - 产品名、窗口标题、应用标识、安装包/快捷方式名称、Splash、用户协议与关于页改为 SPlayer-M1X；主窗口左上角保留 SPlayer 专用字标。
-- 应用标识使用 `com.morr1x.splayer-m1x`，更新源指向本 fork 的私有仓库。
-- 私有更新源仅在运行时提供 `GH_TOKEN` 或 `GITHUB_TOKEN` 时请求；未提供时跳过更新，不把令牌写入源码或配置文件。
-- 版本采用 fork 独立语义化版本，当前开发版本为 `0.1.3`；上游基线版本 `3.1.1` 单独在来源说明中记录。
+- 应用标识使用 `com.morr1x.splayer-m1x`，更新源指向本 fork 的公开 GitHub Releases。
+- 公开仓库无需令牌即可检查更新和读取发布日志；仍支持通过运行时 `GH_TOKEN` / `GITHUB_TOKEN` 提高 API 限额，不把令牌写入源码或配置文件。
+- 版本采用 fork 独立语义化版本，当前版本为 `0.2.0`；上游基线版本 `3.1.1` 单独在来源说明中记录。
 
 ### 启动与窗口
 
@@ -88,14 +88,14 @@ pnpm build:win
 ```
 
 - `pnpm build` 会构建原生模块、运行类型检查并执行 Electron 渲染层构建。
-- 安装包、便携版等输出到 `dist/`；文件名包含当前版本号，例如 `SPlayer-M1X-0.1.3-x64-setup.exe`（具体目标由构建参数决定）。
+- 安装包、便携版等输出到 `dist/`；文件名包含当前版本号，例如 `SPlayer-M1X-0.2.0-x64-setup.exe`（具体目标由构建参数决定）。
 - `pnpm build:mac`、`pnpm build:linux` 与 `pnpm build:web` 仍保留，但本 fork 未对它们做与 Windows 同等级的验收。
 
 ## 获取与更新
 
 - 本 fork 的开发仓库由维护者私有托管，未向公众开放匿名下载；请勿把上游 [SPlayer Releases](https://github.com/SPlayer-Dev/SPlayer/releases) 的安装包误认为 SPlayer-M1X。
 - 如需试用本修改版，请从源码自行构建，或使用维护者实际提供的构建产物。
-- 应用内更新只面向本 fork；私有仓库未配置令牌时检查更新会提示并跳过，这是预期行为，不是网络故障。配置方式见 [electron/main/update/index.ts](electron/main/update/index.ts)，令牌只从环境变量读取。
+- 应用内更新只面向本 fork 的公开 GitHub Releases；无需令牌即可检查版本并读取更新日志，短暂网络异常会显示可读提示。
 
 ## 仓库结构
 
@@ -117,7 +117,7 @@ SPlayer/
 
 - 本仓库以 **GNU Affero General Public License v3.0（AGPL-3.0）** 发布，完整条文见 [LICENSE](LICENSE)。该文件与上游基线逐字一致，未移除或替换。
 - 原始版权：`Copyright © imsyy 2023`。修改部分版权：`Copyright © 2026 Morr1X莫锂`。具体来源、修改范围与上游提交见 [NOTICE.md](NOTICE.md)。
-- 分发本修改版的安装包、可执行文件或其他二进制时，必须同时满足 AGPL-3.0：保留许可证与版权声明，并向接收者提供对应版本的完整源码及构建所需信息，使其能够复制、修改并重新构建。**仅提供一个私有仓库链接不等于履行源码提供义务。**
+- 分发本修改版的安装包、可执行文件或其他二进制时，必须同时满足 AGPL-3.0：保留许可证与版权声明，并向接收者提供对应版本的完整源码及构建所需信息，使其能够复制、修改并重新构建。**仅提供一个仓库链接不等于履行对应源码提供义务。**
 - 如将修改版作为网络服务提供给他人使用，也应按 AGPL-3.0 第 13 条提供对应源码的获取方式。
 - AGPL-3.0 允许商业使用；但本 fork 不因此授予任何第三方商标、网易云音乐接口、字体、图片、歌词或其他第三方内容的使用权。使用第三方服务时仍需遵守其条款。本项目与网易云音乐及上游作者不存在官方关联，不提供担保。
 - 本文件是项目层面的合规说明，不构成法律意见；对外发行前请结合实际分发方式核对 AGPL-3.0 义务。

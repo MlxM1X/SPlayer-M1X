@@ -1,4 +1,4 @@
-import { nextTick, ref } from "vue";
+import { nextTick, onScopeDispose, ref } from "vue";
 
 interface ManualDropdownRequest {
   x: number;
@@ -44,6 +44,23 @@ export const useManualDropdown = () => {
     pending = null;
     if (current) nextTick(() => present(current));
   };
+
+  const dismiss = () => {
+    pending = null;
+    show.value = false;
+  };
+  const dismissOnVisibilityChange = () => {
+    if (document.hidden) dismiss();
+  };
+  window.addEventListener("splayer:close-song-menus", dismiss);
+  // 焦点离开整个窗口（桌面、子窗口、其它应用）时收回菜单，不依赖判断点击了哪里
+  window.addEventListener("blur", dismiss);
+  document.addEventListener("visibilitychange", dismissOnVisibilityChange);
+  onScopeDispose(() => {
+    window.removeEventListener("splayer:close-song-menus", dismiss);
+    window.removeEventListener("blur", dismiss);
+    document.removeEventListener("visibilitychange", dismissOnVisibilityChange);
+  });
 
   return { show, x, y, open, beforeLeave, afterLeave };
 };

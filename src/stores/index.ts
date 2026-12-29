@@ -1,5 +1,6 @@
 export { useShortcutStore } from "./shortcut";
 export { useSettingStore } from "./setting";
+export type { ListenReportMode } from "./setting";
 export { useStatusStore } from "./status";
 export { useMusicStore } from "./music";
 export { useDataStore } from "./data";

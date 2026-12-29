@@ -27,6 +27,7 @@ import type { SettingType } from "@/types/main";
 import MainSetting from "@/components/Setting/MainSetting.vue";
 import { useStatusStore } from "@/stores";
 import { useSubwindowBackground } from "@/composables/useSubwindowBackground";
+import { initUpdateIpc } from "@/utils/updateIpc";
 
 const settingType = ref<SettingType>("general");
 const scrollTo = ref<string>();
@@ -41,6 +42,7 @@ const handleNavigate = (_event: unknown, type: SettingType = "general", target?:
 };
 
 onMounted(() => {
+  initUpdateIpc();
   window.electron?.ipcRenderer.on("setting-window-navigate", handleNavigate);
   window.electron?.ipcRenderer.send("settings-window-ready");
 });

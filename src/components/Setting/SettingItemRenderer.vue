@@ -17,10 +17,11 @@
         <n-text class="name">
           {{ resolve(item.label) }}
           <n-tag
-            v-if="item.tags"
-            v-for="tag in item.tags"
+            v-for="tag in resolvedTags"
             :key="tag.text"
             :type="tag.type"
+            :class="{ 'setting-custom-tag': Boolean(tag.color) }"
+            :style="tag.color ? { '--setting-tag-color': tag.color } : undefined"
             size="small"
             round
           >
@@ -190,6 +191,11 @@ const props = defineProps<{
   item: SettingItem;
   highlighted?: boolean;
 }>();
+
+// 按标签的显示条件过滤（M1X 标签由“高亮新增设置项”控制）
+const resolvedTags = computed(() =>
+  (props.item.tags ?? []).filter((tag) => tag.show === undefined || toValue(tag.show)),
+);
 
 // 基础数据双向绑定处理
 const baseModelValue = computed({

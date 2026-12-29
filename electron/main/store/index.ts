@@ -14,6 +14,8 @@ export interface StoreType {
   themeMode?: "auto" | "light" | "dark";
   /** 自定义背景固定使用深色界面 */
   themeForceDark?: boolean;
+  /** 主窗口启动底色与启动遮罩使用的最近一次有效背景色 */
+  mainWindowBackground?: string;
   /** 窗口 */
   window: {
     /** 窗口宽度 */

@@ -11,6 +11,7 @@ import { isElectron, isMac } from "@/utils/env";
 import { getPlayerInfoObj, getPlaySongData } from "@/utils/format";
 import { handleSongQuality, shuffleArray, sleep } from "@/utils/helper";
 import lastfmScrobbler from "@/utils/lastfmScrobbler";
+import { initListenReport } from "@/utils/listenReport";
 import { DJ_MODE_KEYWORDS } from "@/utils/meta";
 import { calculateProgress } from "@/utils/time";
 import type { LyricLine } from "@applemusic-like-lyrics/lyric";
@@ -71,6 +72,7 @@ class PlayerController {
     }
     // 绑定音频事件
     this.bindAudioEvents();
+    initListenReport(audioManager);
   }
 
   /**

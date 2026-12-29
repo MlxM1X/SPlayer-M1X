@@ -173,6 +173,7 @@ declare module 'vue' {
     SongListMenu: typeof import('./src/components/Menu/SongListMenu.vue')['default']
     SongPlayList: typeof import('./src/components/List/SongPlayList.vue')['default']
     SongUnlockManager: typeof import('./src/components/Modal/Setting/SongUnlockManager.vue')['default']
+    StartupDestinationSetting: typeof import('./src/components/Setting/components/StartupDestinationSetting.vue')['default']
     StreamingServerConfig: typeof import('./src/components/Modal/Setting/StreamingServerConfig.vue')['default']
     StreamingServerList: typeof import('./src/components/Setting/components/StreamingServerList.vue')['default']
     SvgIcon: typeof import('./src/components/Global/SvgIcon.vue')['default']

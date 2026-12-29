@@ -4,9 +4,9 @@
     <!-- 在线歌曲只能添加到在线歌单 -->
     <template v-if="!isLocal">
       <n-scrollbar style="max-height: 70vh">
-        <n-list class="playlists-list" hoverable clickable>
+        <n-list class="playlists-list" :show-divider="false" hoverable clickable>
           <!-- 新建歌单 -->
-          <n-list-item class="playlist add" @click="openCreatePlaylist">
+          <n-list-item class="playlist add playlist-picker-item" @click="openCreatePlaylist">
             <template #prefix>
               <SvgIcon name="Add" :size="20" />
             </template>
@@ -16,7 +16,7 @@
           <n-list-item
             v-for="(item, index) in onlinePlaylists"
             :key="index"
-            class="playlist"
+            class="playlist playlist-picker-item"
             @click="addToOnlinePlaylist(Number(item?.id), index)"
           >
             <template #prefix>
@@ -46,9 +46,9 @@
     <!-- 本地歌曲只能添加到本地歌单 -->
     <template v-else>
       <n-scrollbar style="max-height: 70vh">
-        <n-list class="playlists-list" hoverable clickable>
+        <n-list class="playlists-list" :show-divider="false" hoverable clickable>
           <!-- 新建本地歌单 -->
-          <n-list-item class="playlist add" @click="openCreatePlaylist(true)">
+          <n-list-item class="playlist add playlist-picker-item" @click="openCreatePlaylist(true)">
             <template #prefix>
               <SvgIcon name="Add" :size="20" />
             </template>
@@ -59,7 +59,7 @@
             <n-list-item
               v-for="item in localPlaylists"
               :key="item.id"
-              class="playlist"
+              class="playlist playlist-picker-item"
               @click="addToLocalPlaylist(item.id)"
             >
               <template #prefix>
@@ -186,6 +186,10 @@ const addToLocalPlaylist = debounce(
 </script>
 
 <style lang="scss" scoped>
+:deep(.n-scrollbar:has(.n-scrollbar-rail__scrollbar) .n-scrollbar-content) {
+  padding-right: var(--ui-scrollbar-gutter, 10px);
+}
+
 .playlists-list {
   .playlist {
     border-radius: var(--ui-radius-large);

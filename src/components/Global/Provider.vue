@@ -37,6 +37,7 @@ import {
   useMessage,
   useNotification,
   GlobalThemeOverrides,
+  type DialogOptions,
 } from "naive-ui";
 import { useSettingStore, useStatusStore } from "@/stores";
 import { setColorSchemes, MONOTONOUS_THEME } from "@/utils/color";
@@ -56,10 +57,26 @@ const toRGBA = (rgb: string, alpha: number) => `rgba(${rgb}, ${alpha})`;
 // 主题缓存键
 let lastThemeCacheKey: string | null = null;
 
+/** 按背景图黑色遮罩透明度压暗取色，使原生底色与界面可见明度一致 */
+const applyBackgroundMaskBrightness = (color: string, opacity: number): string => {
+  const factor = 1 - Math.max(0, Math.min(100, opacity)) / 100;
+  const channels = [1, 3, 5].map((offset) =>
+    Math.round(parseInt(color.slice(offset, offset + 2), 16) * factor),
+  );
+  return `#${channels.map((channel) => channel.toString(16).padStart(2, "0")).join("")}`;
+};
+
 // 尽早把解析出的主题背景和偏好同步给主窗口
 const syncMainWindowBackground = () => {
   if (!window.electron) return;
-  const background = document.body.style.getPropertyValue("--background-hex").trim();
+  let background = document.body.style.getPropertyValue("--background-hex").trim();
+  if (statusStore.isCustomBackground) {
+    const { themeColor, useCustomColor, customColor, maskOpacity } = statusStore.backgroundConfig;
+    const accentColor = useCustomColor ? customColor : themeColor;
+    if (accentColor && /^#[0-9a-f]{6}$/i.test(accentColor)) {
+      background = applyBackgroundMaskBrightness(accentColor, maskOpacity);
+    }
+  }
   if (/^#[0-9a-f]{6}$/i.test(background)) {
     window.electron.ipcRenderer.send(
       "main-window:background",
@@ -195,6 +212,7 @@ const changeGlobalTheme = () => {
       primaryColorHover: colors.primary78,
       primaryColorPressed: toRGBA(primaryRGB, 0.26),
       primaryColorSuppl: colors.primary12,
+      popoverColor: colors.surface,
     } as GlobalThemeOverrides["common"];
 
     /**
@@ -206,13 +224,13 @@ const changeGlobalTheme = () => {
         railHeight: uiSize(4),
         railWidthVertical: uiSize(4),
         handleSize: uiSize(18),
-        handleColor: colors.primary,
-        fillColor: colors.primary,
-        fillColorHover: colors.primary,
-        railColor: colors.primary20,
-        railColorHover: toRGBA(primaryRGB, 0.3),
+        handleColor: theme.value ? colors.primary : colors.accent,
+        fillColor: theme.value ? colors.primary : colors.accent,
+        fillColorHover: theme.value ? colors.primary : colors.accent,
+        railColor: toRGBA(theme.value ? primaryRGB : accentRGB, 0.2),
+        railColorHover: toRGBA(theme.value ? primaryRGB : accentRGB, 0.3),
         indicatorColor: colors.surface,
-        indicatorTextColor: colors.primary,
+        indicatorTextColor: theme.value ? colors.primary : colors.accent,
       },
       Icon: {
         color: colors.primary,
@@ -270,6 +288,14 @@ const changeGlobalTheme = () => {
             },
           }
         : {}),
+      ...(theme.value
+        ? {}
+        : {
+            Progress: {
+              fillColor: colors.accent,
+              railColor: toRGBA(accentRGB, 0.16),
+            },
+          }),
     });
 
     // 获取组件样式
@@ -324,7 +350,36 @@ const setupNaiveTools = () => {
   // 信息
   window.$message = useMessage();
   // 对话框
-  window.$dialog = useDialog();
+  const dialog = useDialog();
+  const withButtonStyles = (options: DialogOptions): DialogOptions => ({
+    ...options,
+    negativeButtonProps: {
+      type: "primary",
+      ghost: false,
+      secondary: true,
+      strong: true,
+      size: "medium",
+      bordered: false,
+      ...options.negativeButtonProps,
+    },
+    positiveButtonProps: {
+      type: "warning",
+      ghost: false,
+      secondary: true,
+      strong: true,
+      size: "medium",
+      bordered: false,
+      ...options.positiveButtonProps,
+    },
+  });
+  window.$dialog = {
+    destroyAll: () => dialog.destroyAll(),
+    create: (options) => dialog.create(withButtonStyles(options)),
+    success: (options) => dialog.success(withButtonStyles(options)),
+    warning: (options) => dialog.warning(withButtonStyles(options)),
+    error: (options) => dialog.error(withButtonStyles(options)),
+    info: (options) => dialog.info(withButtonStyles(options)),
+  };
   // 模态框
   window.$modal = useModal();
 };
@@ -365,6 +420,7 @@ watch(
     statusStore.backgroundConfig.useCustomColor,
     statusStore.backgroundConfig.customColor,
     statusStore.backgroundConfig.isSolid,
+    statusStore.backgroundConfig.maskOpacity,
     theme.value,
   ],
   () => changeGlobalTheme(),

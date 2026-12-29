@@ -1,5 +1,5 @@
 import { APP_NAME, UPDATE_REPOSITORY } from "@shared";
-import { net, type BrowserWindow } from "electron";
+import { BrowserWindow, net } from "electron";
 import { updateLog } from "../logger";
 import electronUpdater from "electron-updater";
 import { isDev } from "../utils/config";
@@ -17,24 +17,68 @@ autoUpdater.setFeedURL({
 
 // 禁用自动下载
 autoUpdater.autoDownload = false;
+// 底层英文日志与原始网络堆栈不直接刷控制台，由本模块输出可读结果
+autoUpdater.logger = {
+  info: () => {},
+  warn: () => {},
+  error: () => {},
+  debug: () => {},
+};
 
 // 是否初始化
 let isInit: boolean = false;
 
 // 是否提示
 let isShowTip: boolean = false;
+/** 本次检查更新由哪个窗口发起 */
+let targetWindow: BrowserWindow | null = null;
+let lastUpdateError: string | null = null;
 
-// 私有仓库需要运行时令牌，不把令牌写进源码或配置文件
+const broadcastUpdateEvent = (channel: string, ...args: unknown[]) => {
+  for (const win of BrowserWindow.getAllWindows()) {
+    if (!win.isDestroyed() && !win.webContents.isDestroyed()) {
+      win.webContents.send(channel, ...args);
+    }
+  }
+};
+
+const sendToTargetWindow = (channel: string, ...args: unknown[]) => {
+  if (targetWindow && !targetWindow.isDestroyed()) {
+    targetWindow.webContents.send(channel, ...args);
+    return;
+  }
+  broadcastUpdateEvent(channel, ...args);
+};
+
+const describeUpdateError = (error: unknown): string => {
+  const raw = error instanceof Error ? error.message : String(error ?? "");
+  const httpCode = raw.match(/HttpError:\s*(\d{3})/)?.[1];
+  if (httpCode) return `检查更新失败：更新服务暂时不可用（HTTP ${httpCode}），请稍后重试`;
+  if (/timed? ?out|ETIMEDOUT|ECONNRESET|ECONNREFUSED|ENOTFOUND|network|fetch failed/i.test(raw)) {
+    return "检查更新失败：网络连接异常，请检查网络后重试";
+  }
+  if (/Cannot parse releases feed|Unable to find latest version/i.test(raw)) {
+    return "检查更新失败：暂时无法获取版本信息，请稍后重试";
+  }
+  return "检查更新失败，请稍后重试";
+};
+
+const reportUpdateError = (error: unknown): void => {
+  const message = describeUpdateError(error);
+  // electron-updater 的 error 事件与 checkForUpdates reject 可能同时触发
+  if (message === lastUpdateError) return;
+  lastUpdateError = message;
+  updateLog.warn(message);
+  broadcastUpdateEvent("update-error", message);
+};
+
+// 公开仓库无需令牌；如环境提供令牌可用于提高 API 速率限制
 const getGithubToken = (): string | undefined =>
   process.env.GH_TOKEN || process.env.GITHUB_TOKEN || undefined;
 
-// 获取发布日志；私有仓库无令牌时静默跳过
+// 获取公开仓库的发布日志
 export const getUpdateLogs = async (): Promise<unknown[]> => {
   const token = getGithubToken();
-  if (UPDATE_REPOSITORY.private && !token) {
-    updateLog.info("私有仓库未配置 GH_TOKEN 或 GITHUB_TOKEN，跳过更新日志请求");
-    return [];
-  }
   try {
     const headers: Record<string, string> = {
       Accept: "application/vnd.github+json",
@@ -56,37 +100,36 @@ export const getUpdateLogs = async (): Promise<unknown[]> => {
 };
 
 // 事件监听
-const initUpdaterListeners = (win: BrowserWindow) => {
+const initUpdaterListeners = () => {
   if (isInit) return;
 
   // 当有新版本可用时
   autoUpdater.on("update-available", (info) => {
-    win.webContents.send("update-available", info);
+    sendToTargetWindow("update-available", info);
     updateLog.info(`🚀 New version available: ${info.version}`);
   });
 
   // 更新下载进度
   autoUpdater.on("download-progress", (progress) => {
-    win.webContents.send("download-progress", progress);
+    broadcastUpdateEvent("download-progress", progress);
     updateLog.info(`🚀 Downloading: ${progress.percent}%`);
   });
 
   // 当下载完成时
   autoUpdater.on("update-downloaded", (info) => {
-    win.webContents.send("update-downloaded", info);
+    broadcastUpdateEvent("update-downloaded", info);
     updateLog.info(`🚀 Update downloaded: ${info.version}`);
   });
 
   // 当没有新版本时
   autoUpdater.on("update-not-available", (info) => {
-    if (isShowTip) win.webContents.send("update-not-available", info);
+    if (isShowTip) broadcastUpdateEvent("update-not-available", info);
     updateLog.info(`✅ No new version available: ${info.version}`);
   });
 
   // 更新错误
   autoUpdater.on("error", (err) => {
-    win.webContents.send("update-error", err);
-    updateLog.error(`❌ Update error: ${err.message}`);
+    reportUpdateError(err);
   });
 
   isInit = true;
@@ -98,16 +141,11 @@ if (isDev) autoUpdater.forceDevUpdateConfig = true;
 // 检查更新
 export const checkUpdate = (win: BrowserWindow, showTip: boolean = false) => {
   // 初始化事件监听器
-  initUpdaterListeners(win);
+  initUpdaterListeners();
+  targetWindow = win;
+  lastUpdateError = null;
   // 更改提示
   isShowTip = showTip;
-
-  // 私有仓库没有令牌时跳过，避免把预期的无权限当成网络错误
-  if (UPDATE_REPOSITORY.private && !getGithubToken()) {
-    updateLog.info("私有仓库未配置 GH_TOKEN 或 GITHUB_TOKEN，跳过更新检查");
-    if (showTip) win.webContents.send("update-private-repository");
-    return;
-  }
 
   // 检查更新
   autoUpdater
@@ -117,7 +155,7 @@ export const checkUpdate = (win: BrowserWindow, showTip: boolean = false) => {
       // 则手动发送 update-not-available 以结束前端 loading
       if (!res) {
         if (isShowTip) {
-          win.webContents.send("update-not-available", {
+          broadcastUpdateEvent("update-not-available", {
             version: "0.0.0",
             files: [],
             path: "",
@@ -129,8 +167,7 @@ export const checkUpdate = (win: BrowserWindow, showTip: boolean = false) => {
       }
     })
     .catch((err) => {
-      updateLog.error(`Check update error: ${err}`);
-      win.webContents.send("update-error", err);
+      reportUpdateError(err);
     });
 };
 

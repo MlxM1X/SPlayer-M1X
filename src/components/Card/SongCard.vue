@@ -1,5 +1,10 @@
 <template>
-  <div class="song-card">
+  <div
+    class="song-card"
+    draggable="true"
+    @dragstart="handlePlaylistDragStart"
+    @dragend="endPlaylistDrag"
+  >
     <div :class="['song-content', { play: musicStore.playSong.id === song.id }]">
       <!-- 序号 -->
       <div class="num" @dblclick.stop>
@@ -213,6 +218,7 @@ import { usePlayerController } from "@/core/player/PlayerController";
 import { useMobile } from "@/composables/useMobile";
 import { EXPLICIT_CONTENT_MARK } from "@/utils/meta";
 import { UI_TUNING } from "@/types/shared/ui";
+import { endPlaylistDrag, startPlaylistDrag } from "@/composables/usePlaylistDrag";
 
 const props = defineProps<{
   // 歌曲
@@ -223,6 +229,7 @@ const props = defineProps<{
   hiddenCover?: boolean;
   hiddenAlbum?: boolean;
   hiddenSize?: boolean;
+  dragListId?: number;
 }>();
 
 const emit = defineEmits<{
@@ -237,6 +244,10 @@ const statusStore = useStatusStore();
 const settingStore = useSettingStore();
 
 const player = usePlayerController();
+
+const handlePlaylistDragStart = (event: DragEvent) => {
+  startPlaylistDrag(event, props.song, props.dragListId ?? null, props.index);
+};
 
 // 歌曲数据
 const song = toRef(props, "song");

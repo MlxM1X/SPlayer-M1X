@@ -100,10 +100,10 @@
             <Transition
               :name="`router-${settingStore.routeAnimation}`"
               mode="out-in"
-              @enter="captureZoomOrigin"
+              @enter="handleRouteEnter"
               @before-leave="captureZoomOrigin"
               @after-enter="resetZoomOrigin"
-              @after-leave="resetZoomOrigin"
+              @after-leave="handleRouteAfterLeave"
             >
               <KeepAlive v-if="settingStore.useKeepAlive" :max="20" :exclude="['layout']">
                 <component :is="Component" class="router-view" />
@@ -131,6 +131,7 @@
 
 <script setup lang="ts">
 import { captureZoomOrigin, resetZoomOrigin } from "@/composables/useZoomTransitionOrigin";
+import { restoreMainRouteScroll } from "@/utils/routeScrollMemory";
 import { useMusicStore, useStatusStore, useSettingStore, useDataStore } from "@/stores";
 import { useBlobURLManager } from "@/core/resource/BlobURLManager";
 import { isElectron } from "@/utils/env";
@@ -147,6 +148,17 @@ const settingStore = useSettingStore();
 const dataStore = useDataStore();
 
 const blobURLManager = useBlobURLManager();
+const route = useRoute();
+
+/** 新页进入时只设置缩放锚点，滚动恢复留到离场完全结束后的空白瞬间 */
+const handleRouteEnter = (element: Element) => {
+  captureZoomOrigin(element);
+};
+
+const handleRouteAfterLeave = (element: Element) => {
+  resetZoomOrigin(element);
+  restoreMainRouteScroll(route.fullPath);
+};
 
 const { isDesktop, isMobile } = useMobile();
 

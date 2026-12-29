@@ -6,6 +6,7 @@ import { openExcludeComment } from "@/utils/modal";
 import { sendRegisterProtocol } from "@/utils/protocol";
 import { SettingConfig } from "@/types/settings";
 import { NAlert } from "naive-ui";
+import StartupDestinationSetting from "@/components/Setting/components/StartupDestinationSetting.vue";
 
 export const useGeneralSettings = (): SettingConfig => {
   const dataStore = useDataStore();
@@ -268,6 +269,20 @@ export const useGeneralSettings = (): SettingConfig => {
               get: () => settingStore.checkUpdateOnStart,
               set: (v) => (settingStore.checkUpdateOnStart = v),
             }),
+          },
+          {
+            key: "startupDestination",
+            label: "启动时进入",
+            type: "custom",
+            tags: [
+              {
+                text: "M1X",
+                color: "#5E8FFF",
+                show: () => settingStore.highlightForkSettings,
+              },
+            ],
+            description: "软件启动后默认进入的界面",
+            component: StartupDestinationSetting,
           },
         ],
       },

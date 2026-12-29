@@ -32,6 +32,8 @@ class DecoderSession {
 
   private ringBuffer: SharedRingBuffer | null = null;
   private sabHeader: Int32Array | null = null;
+  /** 解码让出调度不依赖定时器，避免后台节流拖慢缓冲区填充 */
+  private yieldChannel: MessageChannel | null = null;
 
   constructor(
     private module: AudioDecoderModule,
@@ -177,8 +179,8 @@ class DecoderSession {
         this.post({ type: "EOF", id: this.req.id });
         this.isRunning = false;
       } else {
-        // 让出主线程，避免 UI 卡死
-        setTimeout(this.decodeLoop, 0);
+        // 用消息任务让出 Worker，不触发后台定时器节流
+        this.scheduleDecodeYield();
       }
     } catch (e) {
       this.handleError(e);
@@ -187,6 +189,15 @@ class DecoderSession {
 
   public pause() {
     this.isPaused = true;
+  }
+
+  private scheduleDecodeYield() {
+    if (!this.yieldChannel) {
+      const channel = new MessageChannel();
+      channel.port1.onmessage = () => this.decodeLoop();
+      this.yieldChannel = channel;
+    }
+    this.yieldChannel.port2.postMessage(null);
   }
 
   public resume() {
@@ -224,6 +235,9 @@ class DecoderSession {
 
   public destroy() {
     this.isRunning = false;
+    this.yieldChannel?.port1.close();
+    this.yieldChannel?.port2.close();
+    this.yieldChannel = null;
 
     if (this.decoder) {
       this.decoder.close();

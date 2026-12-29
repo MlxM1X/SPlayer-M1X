@@ -19,6 +19,7 @@
         <n-flex>
           <n-button
             :loading="statusStore.updateCheck"
+            class="update-check-button"
             type="primary"
             strong
             secondary
@@ -396,6 +397,13 @@ onMounted(() => {
 </script>
 
 <style lang="scss" scoped>
+.update-check-button {
+  // 在当前 9 的基础上再减三分之一，保持图标大小不变
+  :deep(.n-base-loading__icon circle) {
+    stroke-width: 6;
+  }
+}
+
 .about {
   .logo-name {
     font-size: calc(16px * var(--ui-scale));

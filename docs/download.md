@@ -8,7 +8,7 @@ SPlayer-M1X 是独立维护的修改版，**不是上游 SPlayer 的发行通道
 
 ## 安装包
 
-当前开发仓库为私有仓库，不提供匿名公开下载。若维护者向你提供了构建产物，请确认文件名带 `SPlayer-M1X` 与对应版本号（例如 `SPlayer-M1X-0.1.3-x64-setup.exe`）。未获得构建产物时，请按下文从源码构建。
+本 fork 的仓库与 [GitHub Releases](https://github.com/MlxM1X/SPlayer-M1X/releases) 已公开。请确认文件名带 `SPlayer-M1X` 与对应版本号（例如 `SPlayer-M1X-0.2.0-x64-setup.exe`），也可以按下文从源码构建。
 
 ## 从源码构建
 
@@ -24,6 +24,6 @@ pnpm build:win
 
 ## 版本与更新
 
-- fork 使用独立版本号，当前开发版本为 `0.1.3`；上游基线版本为 `3.1.1`。
-- 应用内更新只检查本 fork 的发布源；私有仓库需要运行时 `GH_TOKEN` / `GITHUB_TOKEN`，未配置时会提示并跳过。
+- fork 使用独立版本号，当前版本为 `0.2.0`；上游基线版本为 `3.1.1`。
+- 应用内更新只检查本 fork 的公开 GitHub Releases，无需令牌；可选提供 `GH_TOKEN` / `GITHUB_TOKEN` 提高 API 限额。
 - 许可证、版权与分发义务见仓库根目录的 [LICENSE](https://github.com/MlxM1X/SPlayer-M1X/blob/refactor/visual-system/LICENSE) 和 [NOTICE.md](https://github.com/MlxM1X/SPlayer-M1X/blob/refactor/visual-system/NOTICE.md)。

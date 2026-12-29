@@ -66,13 +66,13 @@ const getThemeSchema = (theme: Theme, variant: keyof Theme["palettes"] = "second
     main: getColor(90),
     light: {
       primary: getColor(10),
-      background: { ...MODE_BACKGROUND.light },
+      background: getColor(94),
       "surface-container": getColor(90),
       "theme-accent": accent,
     },
     dark: {
       primary: getColor(90),
-      background: { ...MODE_BACKGROUND.dark },
+      background: getColor(20),
       "surface-container": getColor(16),
       "theme-accent": accent,
     },
@@ -111,6 +111,7 @@ export const setColorSchemes = (
   clampAccent = false,
 ): { [key: string]: string } => {
   const settingStore = useSettingStore();
+  const statusStore = useStatusStore();
   const colorData =
     typeof color === "string" ? getThemeFromColor(color, settingStore.themeVariant) : color;
   if (!colorData) throw new Error("Color data not found");
@@ -130,8 +131,10 @@ export const setColorSchemes = (
       : accentSource
     : undefined;
   if (colorModeData) {
-    // 背景始终使用模式固定底色，不跟随动态取色
-    colorModeData.background = { ...MODE_BACKGROUND[mode] };
+    // 仅全局着色且未设置自定义背景时，背景跟随动态取色
+    if (!settingStore.themeGlobalColor || statusStore.isCustomBackground) {
+      colorModeData.background = { ...MODE_BACKGROUND[mode] };
+    }
   }
   // 非全局着色时容器也保持中性表面
   if (!settingStore.themeGlobalColor && colorModeData) {

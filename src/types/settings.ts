@@ -27,6 +27,10 @@ export type SettingItemType =
 export interface SettingTag {
   text: string;
   type?: "default" | "error" | "primary" | "info" | "success" | "warning";
+  /** 自定义标签底色（用于区分 fork 新增设置项的 M1X 标记） */
+  color?: string;
+  /** 标签显示条件（例如由“高亮新增设置项”开关控制） */
+  show?: MaybeRefOrGetter<boolean>;
 }
 
 /**

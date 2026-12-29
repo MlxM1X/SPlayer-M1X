@@ -123,6 +123,7 @@ class MainWindow {
   create(): BrowserWindow | null {
     const store = useStore();
     const { width, height, useBorderless = true } = store.get("window");
+    const cachedBackground = store.get("mainWindowBackground");
     this.win = createWindow({
       // 菜单栏
       titleBarStyle: useBorderless ? "customButtonsOnHover" : "default",
@@ -132,7 +133,12 @@ class MainWindow {
       minHeight: 600,
       minWidth: 800,
       show: false,
-      backgroundColor: MODE_BACKGROUND_HEX.dark,
+      // 全程关闭后台节流，避免效率模式影响音频与解码稳定性
+      webPreferences: { backgroundThrottling: false },
+      backgroundColor:
+        typeof cachedBackground === "string" && /^#[0-9a-f]{6}$/i.test(cachedBackground)
+          ? cachedBackground
+          : MODE_BACKGROUND_HEX.dark,
     });
     if (!this.win) return null;
     setBackgroundMainWindow(this.win);
@@ -174,10 +180,14 @@ class MainWindow {
    * 显示主窗口
    */
   showWindow() {
-    if (this.win) {
-      this.win.show();
-      if (this.win.isMinimized()) this.win.restore();
-      this.win.focus();
+    if (!this.win || this.win.isDestroyed()) return;
+    if (this.win.isMinimized()) this.win.restore();
+    if (!this.win.isVisible()) this.win.show();
+    this.win.focus();
+    try {
+      this.win.moveTop();
+    } catch {
+      // 某些桌面环境不支持时忽略
     }
   }
 }

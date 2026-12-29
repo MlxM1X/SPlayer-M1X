@@ -30,6 +30,8 @@ export const UI_TUNING = {
   /** 播放队列行高比例（相对主歌曲列表），以及队列歌名/歌手间距的微调量（px） */
   queueRowHeightRatio: 2 / 3,
   queueInfoGapAdjust: -3,
+  /** 播放队列抽屉宽度（普通模式与全屏模式共用） */
+  playQueueWidth: 370,
   /** 右键/下拉菜单项高度比例（相对缩放后的默认高度） */
   contextMenuItemHeightRatio: 0.75,
   /** 右键菜单项在缩放后的高度上额外增加的像素 */

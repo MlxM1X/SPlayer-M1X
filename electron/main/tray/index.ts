@@ -247,8 +247,6 @@ const createTrayMenu = (win: BrowserWindow): MenuItemConstructorOptions[] => {
       label: "全局设置",
       icon: getMenuIcon("setting"),
       click: () => {
-        win.show();
-        win.focus();
         win.webContents.send("openSetting");
       },
     },

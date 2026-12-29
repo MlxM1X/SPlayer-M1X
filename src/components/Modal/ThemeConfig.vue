@@ -241,17 +241,14 @@
           <div class="color-circle custom-trigger">
             <SvgIcon v-if="statusStore.backgroundConfig.useCustomColor" name="Check" :size="16" />
             <n-color-picker
-              v-model:value="statusStore.backgroundConfig.customColor"
+              :value="backgroundCustomColorDraft"
               :show-alpha="false"
               :modes="['hex']"
               placement="top"
               class="color-picker-overlay"
-              @update:show="
-                (show: boolean) =>
-                  show &&
-                  (statusStore.backgroundConfig.useCustomColor = true) &&
-                  (statusStore.backgroundConfig.isSolid = false)
-              "
+              @update:value="handleBackgroundColorUpdate"
+              @complete="commitBackgroundCustomColor"
+              @update:show="handleBackgroundColorShow"
             />
           </div>
           <n-text class="color-name" :depth="2">自定义</n-text>
@@ -284,6 +281,7 @@ const fileInputRef = ref<HTMLInputElement | null>(null);
 
 // 取色器拖动草稿，完成后再写回持久化设置，避免重建主题打断拖动
 const customColorDraft = ref(settingStore.themeCustomColor);
+const backgroundCustomColorDraft = ref(statusStore.backgroundConfig.customColor);
 
 watch(
   () => settingStore.themeCustomColor,
@@ -304,9 +302,39 @@ const commitCustomColor = (value?: string | null) => {
 
 const handleColorPickerShow = (show: boolean) => {
   if (show) {
+    customColorDraft.value = settingStore.themeCustomColor;
     selectColor("custom");
   } else {
     commitCustomColor();
+  }
+};
+
+watch(
+  () => statusStore.backgroundConfig.customColor,
+  (value) => {
+    backgroundCustomColorDraft.value = value;
+  },
+);
+
+const handleBackgroundColorUpdate = (value: string | null) => {
+  if (typeof value === "string") backgroundCustomColorDraft.value = value;
+};
+
+const commitBackgroundCustomColor = (value?: string | null) => {
+  const color = typeof value === "string" ? value : backgroundCustomColorDraft.value;
+  backgroundCustomColorDraft.value = color;
+  if (statusStore.backgroundConfig.customColor !== color) {
+    statusStore.backgroundConfig.customColor = color;
+  }
+};
+
+const handleBackgroundColorShow = (show: boolean) => {
+  if (show) {
+    backgroundCustomColorDraft.value = statusStore.backgroundConfig.customColor;
+    statusStore.backgroundConfig.useCustomColor = true;
+    statusStore.backgroundConfig.isSolid = false;
+  } else {
+    commitBackgroundCustomColor();
   }
 };
 

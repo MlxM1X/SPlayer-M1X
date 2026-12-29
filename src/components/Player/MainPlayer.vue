@@ -478,14 +478,11 @@ const showCreatorTip = () => window.$message.info("暂不支持查看主播主�
     --n-rail-height: var(--ui-slider-rail-base);
     --n-handle-size: var(--ui-slider-handle-base);
     :deep(.n-slider-rail__fill) {
-      background-color: var(--primary-hex);
+      background-color: var(--ui-progress-accent, var(--primary-hex));
       border-radius: 0 !important;
-      transition:
-        width 0.3s,
-        background-color var(--ui-hover-duration) ease !important;
     }
     :deep(.n-slider-handle) {
-      background-color: var(--primary-hex);
+      background-color: var(--ui-progress-accent, var(--primary-hex));
       transition:
         opacity var(--ui-hover-duration) ease,
         transform var(--ui-hover-duration) ease,

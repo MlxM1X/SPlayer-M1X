@@ -4,6 +4,7 @@ import { SettingConfig } from "@/types/settings";
 import { computed, ref, h, markRaw } from "vue";
 import { debounce } from "lodash-es";
 import { NA } from "naive-ui";
+import type { ListenReportMode } from "@/stores/setting";
 import { disableDiscordRpc, enableDiscordRpc, updateDiscordConfig } from "@/core/player/PlayerIpc";
 import { getAuthToken, getAuthUrl, getSession } from "@/api/lastfm";
 import StreamingServerList from "../components/StreamingServerList.vue";
@@ -456,6 +457,34 @@ export const useNetworkSettings = (): SettingConfig => {
                 }),
               },
             ],
+          },
+          {
+            key: "listenReportMode",
+            label: "听歌时长上报",
+            type: "select",
+            tags: [
+              {
+                text: "M1X",
+                color: "#5E8FFF",
+                show: () => settingStore.highlightForkSettings,
+              },
+              { text: "Beta", type: "warning" },
+            ],
+            description: [
+              "向网易云服务器上报听歌时长，推荐NCBL加密接口。",
+              "上报条件：仅已登录的网易云在线歌曲/播客；累计达到歌曲时长一半（最长240秒）后，切歌/播完/停止时按最终实际秒数上报。",
+              "网页日志接口：模拟网页端 startplay/play 日志。",
+              "NCBL 加密接口：模拟官方桌面端加密日志。",
+            ].join("<br>"),
+            options: [
+              { label: "关闭", value: "off" },
+              { label: "网页日志接口", value: "weblog" },
+              { label: "NCBL 加密接口", value: "ncbl" },
+            ],
+            value: computed({
+              get: () => settingStore.listenReportMode,
+              set: (v: ListenReportMode) => (settingStore.listenReportMode = v),
+            }),
           },
         ],
       },

@@ -110,6 +110,23 @@ export const useAppearanceSettings = (): SettingConfig => {
         title: "界面布局",
         items: [
           {
+            key: "highlightForkSettings",
+            label: "高亮新增设置项",
+            type: "switch",
+            tags: [
+              {
+                text: "M1X",
+                color: "#5E8FFF",
+                show: () => settingStore.highlightForkSettings,
+              },
+            ],
+            description: "在新增的设置项后面显示“M1X”标签",
+            value: computed({
+              get: () => settingStore.highlightForkSettings,
+              set: (v) => (settingStore.highlightForkSettings = v),
+            }),
+          },
+          {
             key: "sidebarHide",
             label: "侧边栏管理",
             type: "button",
@@ -350,6 +367,13 @@ export const useAppearanceSettings = (): SettingConfig => {
             key: "playerLyricSwitchAnimation",
             label: "播放器歌词切换动画",
             type: "switch",
+            tags: [
+              {
+                text: "M1X",
+                color: "#5E8FFF",
+                show: () => settingStore.highlightForkSettings,
+              },
+            ],
             description: "底部歌词的切换动画与全屏播放器打开评论区时，顶上歌词的切换动画。",
             value: computed({
               get: () => settingStore.playerLyricSwitchAnimation,

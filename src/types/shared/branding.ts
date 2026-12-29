@@ -19,9 +19,9 @@ export const PROJECT_REPO_URL = "https://github.com/MlxM1X/SPlayer-M1X";
 /** 上游原项目 */
 export const UPSTREAM_REPO_URL = "https://github.com/SPlayer-Dev/SPlayer";
 
-/** 更新源：当前为私有仓库，运行时从环境变量读取 GH_TOKEN 或 GITHUB_TOKEN */
+/** 更新源：公开仓库，直接通过 GitHub Releases 检查更新 */
 export const UPDATE_REPOSITORY = {
   owner: "MlxM1X",
   repo: "SPlayer-M1X",
-  private: true,
+  private: false,
 } as const;

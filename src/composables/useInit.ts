@@ -9,6 +9,7 @@ import { openUserAgreement } from "@/utils/modal";
 import { useEventListener } from "@vueuse/core";
 import { debounce } from "lodash-es";
 import { onMounted, watch } from "vue";
+import { applyStartupDestination } from "@/utils/startupDestination";
 
 /** 最终聚焦主窗口的延迟时间（毫秒） */
 const FINAL_FOCUS_DELAY_MS = 500;
@@ -38,6 +39,7 @@ export const useInit = () => {
     openUserAgreement();
     // 加载数据
     await dataStore.loadData();
+    await applyStartupDestination();
     // 初始化 MediaSession
     mediaSessionManager.init();
     // 初始化播放器

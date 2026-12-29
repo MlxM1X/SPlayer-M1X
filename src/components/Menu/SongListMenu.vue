@@ -19,7 +19,6 @@
 import type { SongType } from "@/types/main";
 import { NFlex, NText, type DropdownOption } from "naive-ui";
 import { getPlayerInfoObj } from "@/utils/format";
-import SImage from "../UI/s-image.vue";
 import { useSongMenu } from "@/composables/useSongMenu";
 import { useManualDropdown } from "@/composables/useManualDropdown";
 
@@ -52,6 +51,15 @@ const openDropdown = (
     e.preventDefault();
     // 当前歌曲信息
     const songData = getPlayerInfoObj(song);
+    const sourceCover = (e.currentTarget as HTMLElement | null)?.querySelector<HTMLImageElement>(
+      ".s-image img.cover",
+    );
+    const coverSrc =
+      sourceCover?.currentSrc ||
+      sourceCover?.src ||
+      song.coverSize?.s ||
+      song.cover ||
+      "/images/song.jpg?asset";
     // 生成基础菜单选项
     const baseOptions = getMenuOptions(
       song,
@@ -99,7 +107,16 @@ const openDropdown = (
                   },
                 ),
               ];
-              if (!props.hiddenCover) list.unshift(h(SImage, { src: song.coverSize?.s }));
+              if (!props.hiddenCover) {
+                list.unshift(
+                  h("img", {
+                    src: coverSrc,
+                    class: "song-list-card-cover",
+                    alt: "",
+                    draggable: false,
+                  }),
+                );
+              }
               return list;
             },
           },
@@ -133,7 +150,9 @@ defineExpose({ openDropdown });
   width: 100%;
   max-width: 180px;
   padding: 4px 10px;
-  .s-image {
+  .song-list-card-cover {
+    display: block;
+    object-fit: cover;
     border-radius: var(--ui-radius-small);
     overflow: hidden;
     width: 40px;

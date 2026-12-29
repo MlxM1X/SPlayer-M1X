@@ -12,6 +12,9 @@
     :collapsed-icon-size="22"
     :options="menuOptions"
     :render-label="renderMenuLabel"
+    :node-props="getMenuNodeProps"
+    @dragover="handlePlaylistZoneDragOver"
+    @drop="handlePlaylistZoneDrop"
     @update:value="menuUpdate"
   />
 </template>
@@ -28,16 +31,24 @@ import {
   useStatusStore,
 } from "@/stores";
 import type { CoverType } from "@/types/main";
-import { isLogin } from "@/utils/auth";
+import { isLogin, updateUserLikePlaylist } from "@/utils/auth";
 import { isElectron } from "@/utils/env";
 import { renderIcon } from "@/utils/helper";
 import { openCreatePlaylist } from "@/utils/modal";
+import { playlistTracks } from "@/api/playlist";
+import SvgIcon from "@/components/Global/SvgIcon.vue";
+import {
+  canDropToLocalPlaylist,
+  canDropToOnlinePlaylist,
+  endPlaylistDrag,
+  playlistDragState,
+} from "@/composables/usePlaylistDrag";
 import { debounce } from "lodash-es";
 import {
   type MenuGroupOption,
   type MenuInst,
+  type MenuNodeProps,
   type MenuOption,
-  NAvatar,
   NBadge,
   NButton,
   NEllipsis,
@@ -62,6 +73,24 @@ const { isDesktop } = useMobile();
 // 菜单数据
 const menuRef = ref<MenuInst | null>(null);
 const menuActiveKey = ref<string | number>((router.currentRoute.value.name as string) || "home");
+
+const handlePlaylistZoneDragOver = (event: DragEvent) => {
+  if (!playlistDragState.active) return;
+  event.preventDefault();
+  event.stopPropagation();
+};
+
+const handlePlaylistZoneDrop = (event: DragEvent) => {
+  if (!playlistDragState.active) return;
+  event.preventDefault();
+  event.stopPropagation();
+  endPlaylistDrag();
+};
+
+/** Naive NMenu 只读取 node-props 的整行属性，不会展开 option.props */
+const getMenuNodeProps: MenuNodeProps = (option) => {
+  return (option.props ?? {}) as ReturnType<MenuNodeProps>;
+};
 
 // 刷新私人漫游
 const handleRefreshFM = async (e: Event) => {
@@ -329,23 +358,173 @@ const menuOptions = computed<MenuOption[] | MenuGroupOption[]>(() => {
 });
 
 // 生成歌单列表
-const renderPlaylist = (playlist: CoverType[], showCover: boolean) => {
+const clearHoveredPlaylist = (key: string) => {
+  if (playlistDragState.hoveredKey === key) playlistDragState.hoveredKey = null;
+};
+
+let clearHoveredTimer: number | null = null;
+
+const scheduleClearHoveredPlaylist = (key: string) => {
+  if (clearHoveredTimer !== null) window.clearTimeout(clearHoveredTimer);
+  clearHoveredTimer = window.setTimeout(() => {
+    clearHoveredTimer = null;
+    clearHoveredPlaylist(key);
+  }, 200);
+};
+
+const handlePlaylistDragOver = (event: DragEvent, key: string, canAccept: () => boolean) => {
+  if (!canAccept()) return;
+  event.preventDefault();
+  event.stopPropagation();
+  if (clearHoveredTimer !== null) {
+    window.clearTimeout(clearHoveredTimer);
+    clearHoveredTimer = null;
+  }
+  if (playlistDragState.hoveredKey !== key) playlistDragState.hoveredKey = key;
+};
+
+const handlePlaylistDragLeave = (event: DragEvent, key: string) => {
+  const current = event.currentTarget as HTMLElement | null;
+  if (!current) return;
+  if (event.relatedTarget instanceof Node && current.contains(event.relatedTarget)) return;
+  const rect = current.getBoundingClientRect();
+  if (
+    event.clientX >= rect.left &&
+    event.clientX <= rect.right &&
+    event.clientY >= rect.top &&
+    event.clientY <= rect.bottom
+  ) {
+    return;
+  }
+  // 跨到相邻菜单项或经过内部子元素时，延迟 200ms 再清理旧状态
+  scheduleClearHoveredPlaylist(key);
+};
+
+const showDelayedAddMessage = (key: string, isLocal: boolean) => {
+  let messageTimer: number | null = null;
+  let loadingMessage: ReturnType<typeof window.$message.loading> | null = null;
+  messageTimer = window.setTimeout(() => {
+    loadingMessage = window.$message.loading(
+      isLocal ? "正在添加歌曲至本地歌单" : "正在添加歌曲至歌单",
+      { duration: 0 },
+    );
+  }, 1000);
+  return {
+    done: () => {
+      if (messageTimer !== null) window.clearTimeout(messageTimer);
+      loadingMessage?.destroy();
+      clearHoveredPlaylist(key);
+    },
+  };
+};
+
+const addDraggedSongToOnlinePlaylist = async (
+  playlistId: number | string,
+  playlistName: string,
+  key: string,
+) => {
+  const song = playlistDragState.song;
+  if (!song || !canDropToOnlinePlaylist()) return;
+  const delayedMessage = showDelayedAddMessage(key, false);
+  try {
+    const result = await playlistTracks(Number(playlistId), [Number(song.id)]);
+    if (result.status === 200 && result.body?.code === 200) {
+      window.$message.success(`已添加到歌单 "${playlistName}"`);
+      await updateUserLikePlaylist();
+    } else {
+      window.$message.error(result.body?.message || result.message || "添加失败，请重试");
+    }
+  } catch (error) {
+    window.$message.error("添加失败，请重试");
+  } finally {
+    delayedMessage.done();
+  }
+};
+
+const addDraggedSongToLocalPlaylist = async (
+  playlistId: number | string,
+  playlistName: string,
+  key: string,
+) => {
+  const song = playlistDragState.song;
+  if (!song || !canDropToLocalPlaylist()) return;
+  const delayedMessage = showDelayedAddMessage(key, true);
+  try {
+    const result = await localStore.addSongsToLocalPlaylist(Number(playlistId), [String(song.id)]);
+    if (result.success) {
+      if (result.addedCount > 0) {
+        window.$message.success(`已添加到歌单 "${playlistName}"`);
+      } else {
+        window.$message.info("所选歌曲已在歌单中");
+      }
+    } else {
+      window.$message.error("添加失败，歌单不存在");
+    }
+  } catch (error) {
+    window.$message.error("添加失败，请重试");
+  } finally {
+    delayedMessage.done();
+  }
+};
+
+const renderPlaylist = (playlist: CoverType[], showCover: boolean, droppable = false) => {
   if (!isLogin()) return [];
-  return playlist.map((playlist) => ({
-    key: playlist.id,
-    label: () =>
-      showCover
-        ? h("div", { class: "pl-cover" }, [
-            h(NAvatar, {
-              src: playlist.coverSize?.s || playlist.cover,
-              fallbackSrc: "/images/album.jpg?asset",
-              lazy: true,
-            }),
-            h(NEllipsis, null, () => playlist.name),
-          ])
-        : h(NEllipsis, null, () => playlist.name),
-    icon: showCover ? undefined : renderIcon("PlayList"),
-  }));
+  const dragActive = playlistDragState.active;
+  const dragHoveredKey = playlistDragState.hoveredKey;
+  return playlist.map((playlist) => {
+    const dropKey = `online:${playlist.id}`;
+    const canAccept = () => droppable && canDropToOnlinePlaylist();
+    const active = dragActive && droppable && canAccept();
+    const hovered = active && dragHoveredKey === dropKey;
+    return {
+      key: playlist.id,
+      props: {
+        class: {
+          "playlist-drop-target": active,
+          "playlist-drop-ready": hovered,
+        },
+        onDragover: (event: DragEvent) => handlePlaylistDragOver(event, dropKey, canAccept),
+        onDragleave: (event: DragEvent) => handlePlaylistDragLeave(event, dropKey),
+        onDrop: (event: DragEvent) => {
+          if (!canAccept()) return;
+          event.preventDefault();
+          event.stopPropagation();
+          void addDraggedSongToOnlinePlaylist(playlist.id, playlist.name, dropKey);
+        },
+      },
+      label: () =>
+        h("div", { class: showCover ? "pl-cover" : "playlist-text-label" }, [
+          ...(showCover
+            ? [
+                h("span", { class: "playlist-cover-box" }, [
+                  h("img", {
+                    class: "playlist-cover-image",
+                    src: playlist.coverSize?.s || playlist.cover || "/images/album.jpg?asset",
+                    alt: "",
+                    draggable: false,
+                    loading: "eager",
+                    onError: (event: Event) => {
+                      const img = event.currentTarget as HTMLImageElement;
+                      if (img.getAttribute("src") !== "/images/album.jpg?asset") {
+                        img.setAttribute("src", "/images/album.jpg?asset");
+                      }
+                    },
+                  }),
+                  ...(hovered
+                    ? [
+                        h("span", { class: "playlist-drop-check" }, [
+                          h(SvgIcon, { name: "Add", size: 20 }),
+                        ]),
+                      ]
+                    : []),
+                ]),
+              ]
+            : []),
+          h(NEllipsis, null, () => playlist.name),
+        ]),
+      icon: showCover ? undefined : renderIcon("PlayList"),
+    };
+  });
 };
 
 // 创建的歌单
@@ -354,7 +533,7 @@ const createPlaylist = computed<MenuOption[]>(() => {
   const list = dataStore.userLikeData.playlists
     .filter((playlist) => playlist?.userId === userId)
     .slice(1);
-  return renderPlaylist(list, settingStore.menuShowCover);
+  return renderPlaylist(list, settingStore.menuShowCover, true);
 });
 
 // 收藏的歌单
@@ -368,21 +547,62 @@ const likedPlaylist = computed<MenuOption[]>(() => {
 const localPlaylistMenu = computed<MenuOption[]>(() => {
   const playlists = localStore.localPlaylists;
   if (!playlists || playlists.length === 0) return [];
-  return playlists.map((playlist) => ({
-    key: `local-${playlist.id}`,
-    label: () =>
-      settingStore.menuShowCover
-        ? h("div", { class: "pl-cover" }, [
-            h(NAvatar, {
-              src: playlist.cover || "/images/album.jpg?asset",
-              fallbackSrc: "/images/album.jpg?asset",
-              lazy: true,
-            }),
-            h(NEllipsis, null, () => playlist.name),
-          ])
-        : h(NEllipsis, null, () => playlist.name),
-    icon: settingStore.menuShowCover ? undefined : renderIcon("PlayList"),
-  }));
+  const dragActive = playlistDragState.active;
+  const dragHoveredKey = playlistDragState.hoveredKey;
+  return playlists.map((playlist) => {
+    const dropKey = `local:${playlist.id}`;
+    const canAccept = () => canDropToLocalPlaylist();
+    const active = dragActive && canAccept();
+    const hovered = active && dragHoveredKey === dropKey;
+    return {
+      key: `local-${playlist.id}`,
+      props: {
+        class: {
+          "playlist-drop-target": active,
+          "playlist-drop-ready": hovered,
+        },
+        onDragover: (event: DragEvent) => handlePlaylistDragOver(event, dropKey, canAccept),
+        onDragleave: (event: DragEvent) => handlePlaylistDragLeave(event, dropKey),
+        onDrop: (event: DragEvent) => {
+          if (!canAccept()) return;
+          event.preventDefault();
+          event.stopPropagation();
+          void addDraggedSongToLocalPlaylist(playlist.id, playlist.name, dropKey);
+        },
+      },
+      label: () =>
+        h("div", { class: settingStore.menuShowCover ? "pl-cover" : "playlist-text-label" }, [
+          ...(settingStore.menuShowCover
+            ? [
+                h("span", { class: "playlist-cover-box" }, [
+                  h("img", {
+                    class: "playlist-cover-image",
+                    src: playlist.cover || "/images/album.jpg?asset",
+                    alt: "",
+                    draggable: false,
+                    loading: "eager",
+                    onError: (event: Event) => {
+                      const img = event.currentTarget as HTMLImageElement;
+                      if (img.getAttribute("src") !== "/images/album.jpg?asset") {
+                        img.setAttribute("src", "/images/album.jpg?asset");
+                      }
+                    },
+                  }),
+                  ...(hovered
+                    ? [
+                        h("span", { class: "playlist-drop-check" }, [
+                          h(SvgIcon, { name: "Add", size: 20 }),
+                        ]),
+                      ]
+                    : []),
+                ]),
+              ]
+            : []),
+          h(NEllipsis, null, () => playlist.name),
+        ]),
+      icon: settingStore.menuShowCover ? undefined : renderIcon("PlayList"),
+    };
+  });
 });
 
 // 渲染菜单路由
@@ -584,12 +804,75 @@ watch(
 .pl-cover {
   display: flex;
   align-items: center;
-  .n-avatar {
+  .playlist-cover-box {
+    position: relative;
+    display: inline-flex;
+    flex: 0 0 27px;
     width: 27px;
     height: 27px;
     min-width: 27px;
     margin-right: 10px;
+    overflow: hidden;
     border-radius: var(--ui-radius-small);
+  }
+  .playlist-cover-image {
+    display: block;
+    object-fit: cover;
+    width: 100%;
+    height: 100%;
+  }
+}
+.playlist-text-label {
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+.playlist-drop-target {
+  transition: color var(--ui-hover-duration) ease;
+}
+.playlist-drop-ready {
+  > .n-menu-item-content,
+  .n-menu-item-content {
+    transition-duration: var(--ui-hover-enter-duration) !important;
+    transition-delay: 0s !important;
+    &::before {
+      background-color: var(--n-item-color-hover) !important;
+      transition-duration: var(--ui-hover-enter-duration) !important;
+      transition-delay: 0s !important;
+    }
+  }
+}
+.playlist-drop-ready .playlist-cover-box::after {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  content: "";
+  pointer-events: none;
+  background-color: #494949;
+}
+html[data-theme="light"] body .playlist-drop-ready .playlist-cover-box::after {
+  background-color: #c8c8c8;
+}
+.n-menu-item-content.playlist-drop-ready {
+  transition-duration: var(--ui-hover-enter-duration) !important;
+  &::before {
+    background-color: var(--n-item-color-hover) !important;
+    transition-duration: var(--ui-hover-enter-duration) !important;
+  }
+}
+.playlist-drop-check {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  pointer-events: none;
+  svg {
+    stroke: currentColor;
+    stroke-width: 0.8px;
+    transform: scale(1.08);
   }
 }
 .roaming-label {

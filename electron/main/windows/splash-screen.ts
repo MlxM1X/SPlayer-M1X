@@ -69,16 +69,29 @@ class SplashWindow {
         skipTaskbar: true,
         alwaysOnTop: true,
         show: false,
+        // 关闭 Windows 原生窗口过渡动画，显示和销毁都立即完成
+        thickFrame: false,
         webPreferences: {
           sandbox: true,
           contextIsolation: true,
           nodeIntegration: false,
+          backgroundThrottling: false,
         },
       });
       this.win = win;
       const hwnd = win.getNativeWindowHandle();
       const hwndText = hwnd.length >= 8 ? hwnd.readBigUInt64LE(0).toString() : hwnd.toString("hex");
       console.info(`[Splash] 创建窗口 hwnd=${hwndText}`);
+      try {
+        const { loadNativeModule } = await import("../utils/native-loader");
+        const tools = loadNativeModule("tools.node", "tools") as {
+          disableWindowTransitions?: (handle: Buffer) => boolean;
+        } | null;
+        const disabled = tools?.disableWindowTransitions?.(hwnd) ?? false;
+        console.info(`[Splash] 禁用 DWM 过渡${disabled ? "成功" : "失败"}`);
+      } catch (error) {
+        console.error("[Splash] 禁用 DWM 过渡失败", error);
+      }
       win.once("closed", () => console.info("[Splash] 窗口已销毁"));
       win.setSkipTaskbar(true);
       win.setIgnoreMouseEvents(true);
@@ -88,14 +101,15 @@ class SplashWindow {
           if (revealed) return;
           revealed = true;
           if (!win.isDestroyed()) {
-            // 原生 show 保留 Windows 窗口打开动画
             win.show();
             console.info("[Splash] 窗口已显示");
           }
           resolve();
         };
         win.once("ready-to-show", reveal);
-        setTimeout(reveal, 1200);
+        // 正常只走 ready-to-show；仅在第一帧事件异常缺失时兜底，避免抢在绘制前显示
+        const fallbackTimer = setTimeout(reveal, 5000);
+        win.once("closed", () => clearTimeout(fallbackTimer));
       });
       const imgUrl = image.toDataURL();
       const html = [
@@ -124,9 +138,10 @@ class SplashWindow {
   }
 
   destroy(): void {
-    if (this.win && !this.win.isDestroyed()) {
-      console.info("[Splash] 请求销毁窗口");
-      this.win.destroy();
+    const win = this.win;
+    if (win && !win.isDestroyed()) {
+      console.info("[Splash] 立即销毁窗口");
+      win.destroy();
     }
     this.win = null;
   }

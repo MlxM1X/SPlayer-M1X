@@ -58,6 +58,9 @@ const initWindowsIpc = (): void => {
       if (!mainWin || event.sender.id !== mainWin.webContents.id) return;
       if (typeof color === "string" && /^#[0-9a-f]{6}$/i.test(color)) {
         mainWin.setBackgroundColor(color);
+        if (store.get("mainWindowBackground") !== color) {
+          store.set("mainWindowBackground", color);
+        }
       }
       if (
         (themeMode === "auto" || themeMode === "light" || themeMode === "dark") &&

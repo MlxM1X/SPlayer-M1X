@@ -7,6 +7,9 @@ import { CURRENT_SETTING_SCHEMA_VERSION, settingMigrations } from "./migrations/
 import { ThemeColorType } from "@/types/color";
 import type { LyricPriority } from "@/types/lyric";
 
+/** 网易云听歌时长上报协议；关闭时不创建任何上报任务 */
+export type ListenReportMode = "off" | "weblog" | "ncbl";
+
 export interface SettingState {
   /** Schema 版本号 */
   schemaVersion?: number;
@@ -299,10 +302,16 @@ export interface SettingState {
   realIP: string;
   /** 是否打卡歌曲 */
   scrobbleSong: boolean;
+  /** 网易云听歌时长上报协议（关闭 / 网页日志 / NCBL） */
+  listenReportMode: ListenReportMode;
   /** 动态封面 */
   dynamicCover: boolean;
   /** 是否使用 keep-alive */
   useKeepAlive: boolean;
+  /** 启动后默认进入的页面或歌单 */
+  startupDestination: string;
+  /** 是否在 fork 新增的设置项后显示 M1X 标签 */
+  highlightForkSettings: boolean;
   /** 是否启用排除歌词 */
   enableExcludeLyrics: boolean;
   /** 「排除歌词」是否适用于 TTML */
@@ -508,6 +517,7 @@ export const useSettingStore = defineStore("setting", {
     menuShowCover: true,
     menuExpandedKeys: [],
     routeAnimation: "slide",
+    highlightForkSettings: true,
     playerExpandAnimation: "up",
     playerLyricSwitchAnimation: true,
     useOnlineService: true,
@@ -519,6 +529,7 @@ export const useSettingStore = defineStore("setting", {
     checkUpdateOnStart: true,
     preventSleep: false,
     useKeepAlive: true,
+    startupDestination: "home",
     songLevel: "exhigh",
     playDevice: "default",
     audioEngine: "element",
@@ -555,6 +566,7 @@ export const useSettingStore = defineStore("setting", {
     smtcOpen: true,
     playSongDemo: false,
     scrobbleSong: false,
+    listenReportMode: "off",
     dynamicCover: false,
     lyricFontSizeMode: "adaptive",
     lyricFontSize: 46,
