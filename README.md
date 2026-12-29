@@ -1,5 +1,7 @@
 # SPlayer-M1X
 
+> README有时间再改......
+
 基于 [SPlayer](https://github.com/SPlayer-Dev/SPlayer) 的独立修改版，由 [Morr1X莫锂](https://github.com/MlxM1X) 维护。本 fork 以 Naive UI 为基础，重点打磨桌面端的视觉一致性、主题适配、窗口体验与播放交互，不是上游官方发行版。
 
 - 当前版本：`0.2.0`（fork 独立版本号，上游基线版本为 `3.1.1`）
